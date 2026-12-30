@@ -1,0 +1,1038 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 2: SAP BTP security architecture | SAP Security, End to End</title>
+<meta name="description" content="Module 2: SAP BTP security architecture">
+<meta name="author" content="John Kayode-Abusi">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../viewer.css">
+<style>:root{--accent:#3b39c9}</style>
+</head>
+<body>
+<header class="bar"><div class="wrap"><a class="brand" href="../index.html">SAP Security, End to End</a><nav aria-label="Pages"><a href="../index.html">Map</a><a href="../s4hana.html">S/4HANA</a><a href="../hana.html">HANA</a><a href="../btp.html">BTP</a><a href="../grc-iag.html">GRC + IAG</a><a href="../diagram.html">Diagram</a><a href="../library.html" aria-current="page">Library</a></nav></div></header>
+<div class="hero" style="padding:28px 0 18px"><div class="wrap"><p class="kicker"><a href="../library.html" style="color:inherit">Library</a> / Study material</p>
+<h1 style="font-size:clamp(26px,4vw,38px)">Module 2: SAP BTP security architecture</h1>
+<div class="btns"><a class="btn" href="https://github.com/jkayodeabusi/sap-security-learning/raw/main/study-material/Module2_SAP_BTP_Security_Architecture.docx">Download the .docx</a></div></div></div>
+<section><div class="wrap"><details class="toc"><summary>Contents (27 sections)</summary><ol><li><a href="#how-this-module-fits-the-series">How This Module Fits the Series</a></li><li><a href="#differentiating-between-saps-cloud-offerings-and-deployment-models">Differentiating Between SAP&#x27;s Cloud Offerings and Deployment Models</a></li><li><a href="#explaining-security-responsibilities-across-delivery-models">Explaining Security Responsibilities Across Delivery Models</a></li><li><a href="#how-sap-addresses-security-and-compliance-in-its-cloud-offerings">How SAP Addresses Security and Compliance in Its Cloud Offerings</a></li><li><a href="#assessing-security-implications-across-different-cloud-environments">Assessing Security Implications Across Different Cloud Environments</a></li><li><a href="#explaining-sap-btp-accounts">Explaining SAP BTP Accounts</a></li><li><a href="#managing-sap-btp-accounts">Managing SAP BTP Accounts</a></li><li><a href="#explaining-identity-and-access-management-in-sap-environments">Explaining Identity and Access Management in SAP Environments</a></li><li><a href="#explaining-identity-management-reference-architecture">Explaining Identity Management Reference Architecture</a></li><li><a href="#explaining-authorization-reference-architecture">Explaining Authorization Reference Architecture</a></li><li><a href="#explaining-authentication-reference-architecture">Explaining Authentication Reference Architecture</a></li><li><a href="#explaining-identity-provisioning-reference-architecture">Explaining Identity Provisioning Reference Architecture</a></li><li><a href="#exploring-secure-connectivity-in-sap-btp">Exploring Secure Connectivity in SAP BTP</a></li><li><a href="#describing-how-identity-management-works-in-hybrid-scenarios">Describing How Identity Management Works in Hybrid Scenarios</a></li><li><a href="#managing-apis-securely-in-sap-btp">Managing APIs Securely in SAP BTP</a></li><li><a href="#adapting-your-ui-strategy-for-security">Adapting Your UI Strategy for Security</a></li><li><a href="#understanding-effective-monitoring-of-sap-systems">Understanding Effective Monitoring of SAP Systems</a></li><li><a href="#using-tools-for-security-monitoring">Using Tools for Security Monitoring</a></li><li><a href="#understanding-data-protection-and-privacy">Understanding Data Protection and Privacy</a></li><li><a href="#describing-ssdlc-and-devsecops-in-sap-btp">Describing SSDLC and DevSecOps in SAP BTP</a></li><li><a href="#exploring-devsecops-tools-for-sap-btp">Exploring DevSecOps Tools for SAP BTP</a></li><li><a href="#understanding-relevant-security-information-on-sap-cloud-products-and-services">Understanding Relevant Security Information on SAP Cloud Products and Services</a></li><li><a href="#leveraging-sap-btp-security-recommendations">Leveraging SAP BTP Security Recommendations</a></li><li><a href="#differentiating-ai-vulnerabilities-and-attack-vectors">Differentiating AI Vulnerabilities and Attack Vectors</a></li><li><a href="#using-ai-securely">Using AI Securely</a></li><li><a href="#understanding-the-customers-security-responsibilities-using-ai">Understanding the Customer&#x27;s Security Responsibilities Using AI</a></li><li><a href="#module-2-summary-bridge-to-later-modules">Module 2 Summary &amp;amp; Bridge to Later Modules</a></li></ol></details><article class="reading"><p><strong>SAP CLOUD SECURITY ARCHITECT</strong></p>
+<p><strong>STUDENT LEARNING GUIDE — MODULE 2</strong></p>
+<p><em>Architecting Security for SAP Business Technology Platform</em></p>
+<p>Cloud architecture, identity reference models, hybrid connectivity, monitoring, DevSecOps, and AI security for SAP BTP</p>
+<p>Prepared for</p>
+<p><strong>John Kayode-Abusi</strong></p>
+<p>Product Security Leader | AI, Data, Cloud &amp; SWE</p>
+
+<h1 id="how-this-module-fits-the-series">How This Module Fits the Series</h1>
+<p>This is Module 2 of the SAP Cloud Security Architect learning guide series, built entirely from SAP Learning's official course pages. It covers all 20 lessons of “Architecting Security for SAP Business Technology Platform,” in original course sequence, across eight units: Introducing SAP Security Architecture for Cloud, Introducing SAP BTP, Managing Identity and Access in SAP Cloud Offerings, Managing Hybrid SAP Landscapes, Monitoring Cloud Security, Securing Code in SAP BTP, Understanding Security Measures and Recommendations, and Understanding AI Security.</p>
+<p>Where Module 1 (ADM940) covered classic, on-premise, transaction-driven ABAP authorization, this module is architecture-driven: reference models, cloud service design decisions, and platform-level security posture. The click-through format is adapted accordingly — where the source material describes a console screen or configuration path, it is documented as such; where it describes a reference architecture or design principle, the guide documents the decision points an architect actually has to make.</p>
+<div class="tablewrap"><table>
+
+<tbody>
+<tr class="odd">
+<td><p><strong>How this guide is organized</strong></p>
+<ul>
+<li><p>Each lesson follows: Concept, Where to Find This (console/config path or reference architecture), Automation &amp; Tooling Equivalent, and Architect's Note.</p></li>
+<li><p>“Automation &amp; Tooling Equivalent” maps to real BTP CLI, Terraform provider, or CI/CD mechanisms where they exist — not forced onto lessons that are purely conceptual.</p></li>
+<li><p>This module cross-validates and substantially deepens the BTP-focused domains from your earlier 8-domain study guide — overlaps are flagged, and new material is clearly marked.</p></li>
+</ul></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>UNIT 1 · LESSON 1</strong></p>
+<h1 id="differentiating-between-saps-cloud-offerings-and-deployment-models">Differentiating Between SAP's Cloud Offerings and Deployment Models</h1>
+<p><em>RISE with SAP vs. GROW with SAP — the two commercial/deployment tracks that determine everything downstream.</em></p>
+<p><strong>Key references:</strong> SAP.com RISE/GROW product pages</p>
+<h2 id="concept">Concept</h2>
+<p>RISE with SAP is business transformation as a service for existing SAP installed-base customers migrating from on-premise ERP to the cloud. Its core components: SAP S/4HANA Cloud, a business process transformation starter pack, embedded services/tools, SAP BTP cloud credits, and an SAP Business Network starter pack. It runs on a “one hand to shake” commercial model — hyperscaler infrastructure, SAP technical managed services, SAP software, and support unified under a single SAP contract and SLA. Deployment is SAP S/4HANA Cloud Private Edition (greenfield or brownfield), offering high customization and control, with flexible implementation timelines and Base/Premium/Premium Plus editions.</p>
+<p>GROW with SAP is a tailored cloud transformation program for small and midsize businesses. It uses SAP S/4HANA Cloud Public Edition (greenfield only) with standardized, always-on-latest-release processes. Two package options: Base Edition (smaller organizations/emerging economies, complimentary BTP licenses, Ariba Buying base edition) and Premium Edition (midsize/larger organizations, adds SAP Analytics Cloud planning, SAP Sales Cloud, Concur Expense). Both editions include SAP BTP Enterprise Agreement credits and SAP Build entitlements. GROW enables go-live in as little as four weeks.</p>
+<h2 id="where-to-find-this">Where to Find This</h2>
+<p>This is a pre-sales/commercial distinction, not a console setting — it is determined at contract signature and shapes which deployment model (Private vs. Public Edition) and BTP entitlement structure you inherit. Architects should confirm which track a given engagement falls under before making any account-model or security-architecture recommendation, since customization latitude differs substantially between them.</p>
+<h2 id="automation-tooling-equivalent">Automation &amp; Tooling Equivalent</h2>
+<p>Not applicable at this stage — this is a commercial/contractual decision made before any technical provisioning begins. It does, however, determine which IaC/automation patterns are even viable later: Private Edition's higher customization latitude supports more aggressive custom automation; Public Edition's standardized processes constrain what you can script around.</p>
+<h2 id="architects-note">Architect's Note</h2>
+<p>Knowing whether an engagement is RISE or GROW immediately tells you the deployment model (Private vs. Public Edition), which cascades into every later security decision — extensibility strategy, Clean Core enforcement level, and how much BTP account-model flexibility you actually have. This is the first question to ask in any new SAP security engagement.</p>
+<p><em>Source: Architecting Security for SAP BTP — “Differentiating Between SAP's Various Cloud Offerings and the Underlying Deployment Model”</em></p>
+<p><strong>UNIT 1 · LESSON 2</strong></p>
+<h1 id="explaining-security-responsibilities-across-delivery-models">Explaining Security Responsibilities Across Delivery Models</h1>
+<p><em>The shared responsibility model, and how it changes shape across IaaS, PaaS, and SaaS.</em></p>
+<p><strong>Key references:</strong> None (conceptual/architecture)</p>
+<h2 id="concept-1">Concept</h2>
+<p>SAP's shared responsibility model splits across six areas: Infrastructure &amp; System Management (SAP manages hardware, physical security, provisioning), Application &amp; Data Management (customer manages business logic, data, authentication/authorization/RBAC configuration), User Management (customer manages user identities, consent, authentications), Security Monitoring (customer reviews audit logs; SAP provides third-party assurance via ISO27001, ISO22301, SOC1, SOC2), Communication &amp; Updates (customer appoints an English-speaking contact and subscribes to SAP's channels; SAP informs of disruptions), and Change Management (SAP applies biweekly product increments and prompt security patches).</p>
+<p>The split shifts materially by service model. IaaS: customer manages business processes through OS; provider manages virtualization/servers/storage/networking. PaaS: customer manages processes/data/applications; provider adds middleware/platform to their managed scope. SaaS: customer manages only business processes; provider manages everything else including the application itself.</p>
+<h2 id="where-to-find-this-1">Where to Find This</h2>
+<p>Documented per-service in SAP's Trust Center and in each service's specific security guide (see Unit 7). There is no single console screen for this — it is a documentation and contractual artifact you reference during architecture design, not something you configure.</p>
+<h2 id="automation-tooling-equivalent-1">Automation &amp; Tooling Equivalent</h2>
+<p>Not directly automatable — but the practical translation is: any control that falls on the “customer” side of this line (authentication config, RBAC, data protection settings) is exactly the set of things that belong in your Terraform/IaC pipeline for BTP, since SAP will never automate your side of the line for you.</p>
+<h2 id="architects-note-1">Architect's Note</h2>
+<p>The single most common architecture-review finding is an organization assuming SaaS-level “provider manages everything” coverage while actually running PaaS (Cloud Foundry/Kyma) workloads, where authentication, authorization, and RBAC configuration are unambiguously the customer's job. Confirm the actual service model per BTP service, not per contract, since a single subaccount often mixes SaaS subscriptions with PaaS-level custom development.</p>
+<p><em>Source: Architecting Security for SAP BTP — “Explaining the Security Responsibilities Across Various Delivery Models”</em></p>
+<p><strong>UNIT 1 · LESSON 3</strong></p>
+<h1 id="how-sap-addresses-security-and-compliance-in-its-cloud-offerings">How SAP Addresses Security and Compliance in Its Cloud Offerings</h1>
+<p><em>Build Securely, Run Securely, Act Securely — SAP's own three-pillar security mission, grounded in Zero Trust.</em></p>
+<p><strong>Key references:</strong> SAP Trust Center</p>
+<h2 id="concept-2">Concept</h2>
+<p>SAP's security mission rests on Zero Trust Architecture — trust no one inside or outside the network until identity is proven — built on seven security pillars, shared fate/shared responsibility with customers, and alignment with NIST and ISO frameworks. Three pillars organize the mission:</p>
+<h3 id="build-securely-six-stages">Build Securely (six stages)</h3>
+<ul>
+<li><p>Secure Design and Development: threat modeling, secure coding guides, SAST tools integrated into the developer toolchain, reuse of well-secured components</p></li>
+<li><p>Authentication and Authorization: SAP Cloud Identity Services for auth/lifecycle, SAP Authorization and Trust Management service (XSUAA) for authorizations</p></li>
+<li><p>Data Protection: encryption at rest and in transit, SAP Credential Store service for passwords/keys</p></li>
+<li><p>Secure APIs: OAuth 2.0 protection, API keys for public endpoints</p></li>
+<li><p>Monitoring and Logging: comprehensive activity logging, SIEM integration</p></li>
+<li><p>Compliance and Validation: sprint-review security verification, central security validation, third-party software compliance checks</p></li>
+<li><p>Secure Build and Deployment: SAP Product Standard Security-mandated build processes, secure defaults, customer security guides</p></li>
+</ul>
+<h3 id="run-securely-nine-components">Run Securely (nine components)</h3>
+<ul>
+<li><p>Network security: isolated network, firewalls, DMZ, communication proxies, TLS for all user access</p></li>
+<li><p>Physical security: surveillance, employee background checks, restricted data center access</p></li>
+<li><p>Host/infrastructure security: firewalls, gateways, DDoS mitigation, intrusion detection, regular penetration testing</p></li>
+<li><p>Compliance certifications: ISO 27001, ISO 22301, SOC 1/2/3, German BSI C5</p></li>
+<li><p>Application security: XSS/XSRF protection per SAP product security standards</p></li>
+<li><p>IAM: MFA, SSO support</p></li>
+<li><p>SSDLC: continuous security assessments throughout development</p></li>
+<li><p>Data protection: contractual assurances for GDPR, HIPAA compliance</p></li>
+<li><p>Monitoring/logging: detailed activity logs, continuous anomaly monitoring</p></li>
+</ul>
+<h3 id="act-securely">Act Securely</h3>
+<p>Proactive measures and incident response: IAM practices, data protection/privacy compliance, continuous monitoring, and incident response processes. Security governance runs through SAP Global Security under a Chief Security Officer accountable to the CEO/Board, disseminated via the SAP BISO (Business Information Security Officer) network, with role-based security training and two distinct customer feedback channels: SAP Customer Connection (project-mode enhancement requests for mature on-premise products) and SAP Continuous Influence (continuous cloud-solution improvement suggestions, cloud security focus).</p>
+<h2 id="where-to-find-this-2">Where to Find This</h2>
+<p>SAP Trust Center (public) documents the Build/Run/Act framework and links to the underlying certifications and audit reports (2,300+ preventative/detective controls reviewed through 130+ internal and external audits annually). This is reference material for due-diligence and vendor-assessment conversations, not a configuration surface.</p>
+<h2 id="automation-tooling-equivalent-2">Automation &amp; Tooling Equivalent</h2>
+<p>The SAST integration mentioned under “Build Securely” maps directly to the CVA/ATC tooling covered in Unit 6 — this lesson is the strategic framing that Unit 6 makes concrete and actionable.</p>
+<h2 id="architects-note-2">Architect's Note</h2>
+<p>The distinction between SAP Customer Connection and SAP Continuous Influence is a genuinely useful piece of process knowledge: know which channel to use when advocating for a security enhancement, since submitting a cloud-security suggestion through the wrong (on-premise-oriented) channel will get deprioritized.</p>
+<p><em>Source: Architecting Security for SAP BTP — “Describing How SAP Addresses Security and Compliance Issues in Its Cloud Offerings”</em></p>
+<p><strong>UNIT 1 · LESSON 4</strong></p>
+<h1 id="assessing-security-implications-across-different-cloud-environments">Assessing Security Implications Across Different Cloud Environments</h1>
+<p><em>Cloud Foundry vs. Kyma vs. ABAP Environment — the security posture differs meaningfully by runtime choice.</em></p>
+<p><strong>Key references:</strong> None (architecture)</p>
+<h2 id="concept-3">Concept</h2>
+<h3 id="cloud-foundry-environment-seven-security-specifics">Cloud Foundry environment (seven security specifics)</h3>
+<ul>
+<li><p>Application layer: input validation, XSS/XSRF protection, SAP Authorization and Trust Management service</p></li>
+<li><p>Service layer: IAM practices, data protection, regulatory compliance management</p></li>
+<li><p>Infrastructure: firewalls/gateways/proxies, intrusion detection, penetration testing</p></li>
+<li><p>User and authorization management: distinguishing platform vs. business users; managing at global account, subaccount, and space levels via role collections</p></li>
+<li><p>Identity provider integration: trust configuration to an application IdP per subaccount; role collections assigned directly to users or mapped to groups</p></li>
+<li><p>Secure communication: token/certificate/basic auth as appropriate; trust relationships with external systems/IdPs</p></li>
+<li><p>Development best practices: SAP tutorials for Node.js/Java/Spring Boot/J2EE; JWT and OAuth token validation libraries per language</p></li>
+</ul>
+<h3 id="kyma-environment-nine-security-specifics">Kyma environment (nine security specifics)</h3>
+<ul>
+<li><p>Cloud infrastructure security: deployed on SAP-managed IaaS accounts with strict guidelines; preventive controls revert critical configuration drift</p></li>
+<li><p>Authentication/authorization: strict password policy, MFA, RBAC, least privilege</p></li>
+<li><p>Data protection: storage not publicly accessible; AES-256 minimum encryption</p></li>
+<li><p>Kubernetes security: managed via Gardener; control plane hosted as Pods in the Gardener environment</p></li>
+<li><p>DDoS protection: default protection from the underlying IaaS provider, varying by Azure/AWS/GCP</p></li>
+<li><p>Secure development: Pod security recommendations, Kubernetes Network Policies for traffic restriction, Istio sidecar proxy injection, Istio + API Gateway for secure workload exposure</p></li>
+<li><p>Vulnerability management: regular Kyma runtime scans, severity analysis by Kyma dev teams</p></li>
+<li><p>Custom security config: custom identity provider option, role assignment/management within Kyma</p></li>
+<li><p>Auditing and logging: available natively in Kyma</p></li>
+</ul>
+<h3 id="abap-environment">ABAP Environment</h3>
+<p>A dedicated Cloud Foundry space for cloud-native ABAP development — extensions for S/4HANA Cloud, new cloud apps, and migration of existing ABAP custom code. Based on the latest ABAP platform cloud release, leveraging HANA innovations. Supports the ABAP RESTful Application Programming Model, Fiori, CDS, and integrates with Destination service, Build Work Zone, and Workflow Management. Each ABAP system uses a dedicated, 1:1-linked HANA database managed by the environment itself — enhancing isolation. Uses a “released objects” approach, maintaining a clear separation between custom code and SAP code (directly parallels Module 1's Business User “principle of one” design philosophy: strict, enforced boundaries rather than flexible-but-riskier alternatives).</p>
+<h2 id="where-to-find-this-3">Where to Find This</h2>
+<p>Environment selection happens at subaccount creation in the BTP Cockpit (Cloud Foundry, Kyma, or ABAP environment enablement) — see Module 2's own Unit 2 (“Managing SAP BTP Accounts”) for the account-model mechanics. This lesson is the security-posture comparison you should run before choosing.</p>
+<h2 id="automation-tooling-equivalent-3">Automation &amp; Tooling Equivalent</h2>
+<p>Kyma's Kubernetes-native security controls (Network Policies, Istio sidecar injection) are directly expressible as Kubernetes YAML manifests / Helm charts — the most IaC-native of the three environments. Cloud Foundry security config (role collections, trust) is expressible via the BTP CLI and Cloud Foundry CLI. ABAP Environment security is managed primarily through classic ABAP tooling (Module 1) layered on top of the BTP account model.</p>
+<h2 id="architects-note-3">Architect's Note</h2>
+<p>Kyma's security posture is the most “cloud-native security engineer”-legible of the three — Kubernetes Network Policies and Istio are directly transferable skills from any other K8s environment. This makes Kyma the natural on-ramp for security engineers coming from a non-SAP cloud background, worth noting when planning team skill development.</p>
+<p><em>Source: Architecting Security for SAP BTP — “Assessing the Security Implications Across Different Cloud Environments”</em></p>
+<p><strong>UNIT 2 · LESSON 1</strong></p>
+<h1 id="explaining-sap-btp-accounts">Explaining SAP BTP Accounts</h1>
+<p><em>Global accounts, directories (up to 5 levels deep), subaccounts, regions, and the platform-vs-business user distinction.</em></p>
+<p><strong>Key references:</strong> SAP Discovery Center, BTP Cockpit</p>
+<h2 id="concept-4">Concept</h2>
+<p>SAP BTP is an open PaaS providing in-memory processing, core platform services, and microservices for three scenarios: Integration (connecting on-premise, SaaS, and hyperscaler systems), Data to Value (consolidated data views for real-time decisions), and Extensibility (feature flags, continuous delivery, cloud transport management — embracing extension over on-premise-style modification).</p>
+<p>Account architecture: a Global Account is the realization of your SAP contract, managing subaccounts, members, entitlements, and quotas (consumption-based or subscription-based commercial models). Directories are an optional grouping layer for subaccounts — the hierarchy can go seven levels deep total (global account at the top, subaccount at the bottom, meaning up to five levels of nested directories in between). Directories can optionally enable Manage Entitlements (quota distribution to child subaccounts, with optional auto-assignment) and Manage Authorizations (delegated entitlement-management rights) — the latter requires the former.</p>
+<p>Two user categories, consistently distinguished throughout the entire course: Platform users (developers, administrators, operators who deploy/administer/troubleshoot — access via BTP Cockpit, BTP CLI, or environment-specific CLIs like the CF CLI) and Business users (end users of deployed applications or subscribed apps/services like SAP Business Application Studio). Application developers create application-specific security artifacts (scopes) for business users; administrators use these to build role collections and assign them.</p>
+<p>Role collections (not individual roles) are what gets assigned to users — they bundle roles combining authorizations for resources/services. Role collections are strictly scoped per level: global account role collections don't exist at subaccount level and vice versa. Predefined role collections ship for both platform and application users; custom role collections can be built for custom applications.</p>
+<p>The SAP Identity Management and Access Governance portfolio spans: SAP Single Sign-On, SAP Cloud Identity Authentication Service (formerly Cloud Identity service), SAP Identity Management (on-premise/cloud HR-integrated lifecycle — flagged with an EOL timeline to watch), SAP Cloud Identity Provisioning, SAP Cloud Identity Access Governance (IAG — SoD scenarios similar to GRC AC, plus cloud-native business role building), and SAP GRC Access Control (works as an integrated solution with SAP Identity Management).</p>
+<h2 id="where-to-find-this-btp-cockpit">Where to Find This — BTP Cockpit</h2>
+<p><strong>BTP Cockpit</strong> Central entry point for account structure and member management</p>
+<blockquote>
+<p><strong>1.</strong> Global Account level: view/manage directories, subaccounts, entitlements, billing info, admins, license type.</p>
+<p><strong>2.</strong> Directory level (if used): manage entitlements (quota distribution) and authorizations (delegated admin) for the directory's subaccounts.</p>
+<p><strong>3.</strong> Subaccount level: manage quotas, environment, admins, region, and business user IdP configuration.</p>
+</blockquote>
+<h3 id="member-management-table-from-source">Member management table (from source)</h3>
+<div class="tablewrap"><table>
+
+<thead>
+<tr class="header">
+<th><strong>Level</strong></th>
+<th><strong>Predefined Role Collections</strong></th>
+<th><strong>Assigned Via</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Global Account</td>
+<td>Global Account Administrator, Global Account Viewer</td>
+<td>Cockpit or CLI</td>
+</tr>
+<tr class="even">
+<td>Directory</td>
+<td>Directory Administrator, Directory Viewer</td>
+<td>Cockpit or CLI</td>
+</tr>
+<tr class="odd">
+<td>Subaccount</td>
+<td>Subaccount Administrator, Subaccount Viewer (Neo subaccounts don't use role collections)</td>
+<td>Cockpit (Cloud Identity Services UI) or CLI</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="automation-tooling-equivalent-4">Automation &amp; Tooling Equivalent</h2>
+<p>Global account, directory, and subaccount creation/configuration is fully scriptable via the BTP CLI (`btp` command) and the official SAP BTP Terraform provider — this is the most IaC-mature part of the entire BTP security surface. Role collection assignment at each level is likewise CLI/Terraform-manageable, making a full account-model bootstrap (global account → directories → subaccounts → entitlements → role collections) a realistic single pipeline.</p>
+<h2 id="architects-note-4">Architect's Note</h2>
+<p>The seven-level depth limit on the directory/subaccount hierarchy is a real constraint worth designing around early — an organization that naively nests directories by business-unit × region × environment × project can hit the ceiling faster than expected. Model your hierarchy depth before building it.</p>
+<p><em>Source: Architecting Security for SAP BTP — “Explaining SAP BTP Accounts”</em></p>
+<p><strong>UNIT 2 · LESSON 2</strong></p>
+<h1 id="managing-sap-btp-accounts">Managing SAP BTP Accounts</h1>
+<p><em>Cloud Foundry Organizations and Spaces, plus the complete default role-collection-to-role-template mapping.</em></p>
+<p><strong>Key references:</strong> BTP Cockpit, BTP CLI, CF CLI</p>
+<h2 id="concept-5">Concept</h2>
+<p>Enabling Cloud Foundry on a subaccount auto-creates a 1:1-linked CF Organization; you then create one or more Spaces within it to further subdivide account structure for actual service/function usage.</p>
+<p>Organizations are development accounts owned by one or more collaborators, with roles like Org Manager or Org Auditor. Spaces provide a shared location for app development/deployment/maintenance — every application, service, and route is linked to a specific space, and space roles apply only within that space.</p>
+<h3 id="complete-default-administrator-role-collection-catalog">Complete default administrator role collection catalog</h3>
+<div class="tablewrap"><table>
+
+<thead>
+<tr class="header">
+<th><strong>Role Collection</strong></th>
+<th><strong>Roles Included</strong></th>
+<th><strong>Scope</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Global Account Administrator</td>
+<td>Global Account Admin, Global Account Usage Reporting Viewer, User and Role Administrator, System Landscape Administrator</td>
+<td>Global Account</td>
+</tr>
+<tr class="even">
+<td>Subaccount Administrator</td>
+<td>Cloud Connector Administrator, Destination Administrator, Subaccount Admin, Subaccount Service Administrator, User and Role Administrator</td>
+<td>Subaccount</td>
+</tr>
+<tr class="odd">
+<td>Cloud Connector Administrator</td>
+<td>Cloud Connector Administrator</td>
+<td>Subaccount</td>
+</tr>
+<tr class="even">
+<td>Connectivity and Destination Administrator</td>
+<td>Cloud Connector Administrator, Destination Administrator</td>
+<td>Subaccount</td>
+</tr>
+<tr class="odd">
+<td>Destination Administrator</td>
+<td>Destination Administrator</td>
+<td>Subaccount</td>
+</tr>
+<tr class="even">
+<td>Subaccount Service Administrator</td>
+<td>Subaccount Service Administrator</td>
+<td>Subaccount</td>
+</tr>
+<tr class="odd">
+<td>Directory Administrator</td>
+<td>Directory Admin, Directory Usage Reporting Viewer, User and Role Administrator</td>
+<td>Directory</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="viewer-role-collections">Viewer role collections</h3>
+<ul>
+<li><p>Global Account Viewer: Global Account Viewer, Global Account Usage Reporting Viewer, User and Role Auditor</p></li>
+<li><p>Subaccount Viewer: Cloud Connector Auditor, Destination Viewer, Subaccount Service Auditor, Subaccount Viewer, User and Role Auditor</p></li>
+<li><p>Directory Viewer: Directory Usage Reporting Viewer, Directory Viewer, User and Role Auditor</p></li>
+</ul>
+<h3 id="role-to-role-template-to-application-identifier-mapping-selected">Role-to-role-template-to-application-identifier mapping (selected)</h3>
+<div class="tablewrap"><table>
+
+<thead>
+<tr class="header">
+<th><strong>Role</strong></th>
+<th><strong>Role Template</strong></th>
+<th><strong>Application Identifier</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Global Account Admin</td>
+<td>GlobalAccount_Admin</td>
+<td>cis-central!&lt;suffix&gt;</td>
+</tr>
+<tr class="even">
+<td>Subaccount Admin</td>
+<td>Subaccount_Admin</td>
+<td>cis-local!&lt;suffix&gt;</td>
+</tr>
+<tr class="odd">
+<td>User and Role Administrator</td>
+<td>xsuaa_admin</td>
+<td>xsuaa!&lt;suffix&gt;</td>
+</tr>
+<tr class="even">
+<td>User and Role Auditor</td>
+<td>xsuaa_auditor</td>
+<td>xsuaa!&lt;suffix&gt;</td>
+</tr>
+<tr class="odd">
+<td>Cloud Connector Administrator</td>
+<td>Cloud_Connector_Administrator</td>
+<td>connectivity!&lt;suffix&gt;</td>
+</tr>
+<tr class="even">
+<td>Destination Administrator</td>
+<td>Destination_Administrator</td>
+<td>destination-xsappname!&lt;suffix&gt;</td>
+</tr>
+<tr class="odd">
+<td>Subaccount Service Administrator</td>
+<td>Subaccount_Service_Administrator</td>
+<td>service-manager!&lt;suffix&gt;</td>
+</tr>
+<tr class="even">
+<td>System Landscape Administrator</td>
+<td>GlobalAccount_System_Landscape_Administrator</td>
+<td>cmp!&lt;suffix&gt;</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="where-to-find-this-btp-cockpit-1">Where to Find This — BTP Cockpit</h2>
+<p><strong>Subaccount → Instances/Subscriptions</strong> Enable Cloud Foundry environment</p>
+<blockquote>
+<p><strong>1.</strong> Enabling Cloud Foundry auto-generates the 1:1 CF Organization for that subaccount.</p>
+<p><strong>2.</strong> Create Spaces within the org to structure actual service/application usage.</p>
+</blockquote>
+<p><strong>Subaccount → Security → Trust Configuration</strong> Configure the identity provider for platform/business users</p>
+<p><strong>Subaccount → Security → Role Collections</strong> Assign role collections built from the catalog above</p>
+<h2 id="automation-tooling-equivalent-5">Automation &amp; Tooling Equivalent</h2>
+<p>This is the same territory covered in your earlier BTP-focused study guide (Domain 1) — this lesson adds the exact role-template-to-application-identifier mapping table, which is the level of precision needed to actually script role collection creation via the BTP CLI (`btp create role-collection`, `btp assign role-collection`) rather than clicking through the cockpit.</p>
+<h2 id="architects-note-5">Architect's Note</h2>
+<p>The rule that role collections are strictly account-level-scoped (a global account role collection literally does not exist at subaccount level) is easy to assume away when scripting IaC — make sure your Terraform/CLI pipeline creates role collections at every level independently rather than assuming inheritance.</p>
+<p><em>Source: Architecting Security for SAP BTP — “Managing SAP BTP Accounts” (cross-references your existing Domain 1 material with exact role-template mappings)</em></p>
+<p><strong>UNIT 3 · LESSON 1</strong></p>
+<h1 id="explaining-identity-and-access-management-in-sap-environments">Explaining Identity and Access Management in SAP Environments</h1>
+<p><em>The identity lifecycle from recruitment to retirement, and why SAP Cloud Identity Services exists as a central hub.</em></p>
+<p><strong>Key references:</strong> SAP Cloud Identity Services</p>
+<h2 id="concept-6">Concept</h2>
+<p>IAM is a framework of policies and technologies ensuring the right users have appropriate access across heterogeneous environments while meeting compliance requirements. The Identity Lifecycle spans onboarding, position changes, promotion, and offboarding — each requiring create/assign/update/de-provision actions, concluding with archiving user data for a defined revision period.</p>
+<p>Automating this lifecycle matters for three reasons: quick provisioning gets new employees productive day one and promptly revokes access on departure without manual intervention; automation enforces compliance with data privacy laws via standardized access protocols and periodic reviews; and it frees IT staff from routine processes for more strategic work.</p>
+<p>SAP Cloud Identity Services are a BTP service group enabling user authentication, identity federation, SSO, and lifecycle management, comprising Identity Authentication, Identity Provisioning, Identity Directory, and Authorization Management. They act as a central integration point — eliminating the need to connect every SAP SaaS application individually to your identity provider — and generate a unique, standardized user identifier across applications with differing internal naming conventions, enabling seamless identity propagation and credential trust across systems (Secure Login Service for SAP GUI SSO, covered in Unit 3 Lesson 4, is a concrete example of this trend).</p>
+<h2 id="where-to-find-this-4">Where to Find This</h2>
+<p>SAP Cloud Identity Services is subscribed per subaccount and administered via its own dedicated admin console (separate from BTP Cockpit) — this is the same IAS/IPS architecture covered in your earlier BTP study guide's Domain 3, now framed explicitly as the strategic “central hub” rationale.</p>
+<h2 id="automation-tooling-equivalent-6">Automation &amp; Tooling Equivalent</h2>
+<p>Identity lifecycle automation is what Identity Provisioning's scheduled/real-time sync jobs exist to deliver (detailed further in Unit 3 Lesson 5) — the SCIM-based automation described later in this unit is the concrete mechanism behind this lesson's “automating identity management” argument.</p>
+<h2 id="architects-note-6">Architect's Note</h2>
+<p>The unique, standardized Global User ID that Cloud Identity Services generates is the single most important technical detail for anyone doing cross-system identity correlation in a hybrid landscape — without it, you're stuck matching users by name or email across systems with genuinely different internal ID schemes, which is fragile and audit-unfriendly.</p>
+<p><em>Source: Architecting Security for SAP BTP — “Explaining Identity and Access Management in SAP Environments”</em></p>
+<p><strong>UNIT 3 · LESSON 2</strong></p>
+<h1 id="explaining-identity-management-reference-architecture">Explaining Identity Management Reference Architecture</h1>
+<p><em>Why reference architectures exist, and the four-step process for adopting one against your actual landscape.</em></p>
+<p><strong>Key references:</strong> SAP Architecture Center, SAP Discovery Center</p>
+<h2 id="concept-7">Concept</h2>
+<p>Reference architectures matter for six reasons: they encode predefined industry best practices (reducing design-from-scratch time), streamline decision-making (a clear blueprint reduces analysis paralysis), ensure consistency across SAP systems (ECC, S/4HANA, Fiori), reduce ad hoc design errors, scale as businesses add modules/systems, and stay aligned with SAP's technology roadmap.</p>
+<p>The four-step adoption process: (1) map your current landscape at a rough level — don't try to capture everything, focus on the topic at hand; (2) identify your delta against the reference architecture — why do you have two components instead of one, what pain points exist and at what priority; (3) decide whether adoption makes sense and what an intermediate mode of operation looks like before reaching the target state, consulting other teams since security is inherently cross-functional; (4) run POCs to surface prerequisites you hadn't considered.</p>
+<p>The core reference architecture places SAP BTP and SAP Cloud Identity Services at the center, interfacing with cloud and on-premise solutions. SAP explicitly recommends integrating through Cloud Identity Services rather than direct point-to-point connections from applications to your own IAM solution — an increasing number of scenarios require it, and direct connections don't scale as well.</p>
+<h2 id="where-to-find-this-5">Where to Find This</h2>
+<p>SAP Architecture Center (architecture.learning.sap.com) and SAP Discovery Center's reference architecture catalog (discovery-center.cloud.sap/refArchCatalog, filtered to the security category) host the practical, implementation-focused versions of the Authentication, Authorization, and Identity Provisioning reference architectures covered in the next three lessons.</p>
+<h2 id="automation-tooling-equivalent-7">Automation &amp; Tooling Equivalent</h2>
+<p>Not directly automatable — this is a design-process lesson. The practical output of following this four-step process should be an architecture decision record (ADR) documenting your delta from the reference architecture and the rationale, which then drives your actual IaC/CLI implementation choices in later lessons.</p>
+<h2 id="architects-note-7">Architect's Note</h2>
+<p>Step 2's explicit instruction to interrogate “why are you using two instead of one component” is a genuinely useful discipline against architecture sprawl — use it as a standing question in every SAP security architecture review, not just initial design.</p>
+<p><em>Source: Architecting Security for SAP BTP — “Explaining Identity Management Reference Architecture”</em></p>
+<p><strong>UNIT 3 · LESSON 3</strong></p>
+<h1 id="explaining-authorization-reference-architecture">Explaining Authorization Reference Architecture</h1>
+<p><em>SCIM-compliant Identity Directory as the authorization hub, plus the full SAP Cloud IAG feature breakdown.</em></p>
+<p><strong>Key references:</strong> SAP Architecture Center, SAP Authorization Management Service (AMS)</p>
+<h2 id="concept-8">Concept</h2>
+<p>Authorizations are domain-specific but should be centrally assigned to identities for effective management — traditionally, authorizations live inside individual applications, making least-privilege enforcement across systems difficult. SAP's answer: the SCIM-compliant Identity Directory serves as the central hub for authorization assignments and identity lifecycle management. Cloud Identity Services function as a trusted anchor providing authentication, authorization, and third-party federation.</p>
+<p>For new applications, Identity Directory serves as the user/group store, integrating with the SAP Authorization Management Service (AMS) — letting developers define policies centrally assigned to users in the Identity Directory. This is new, forward-looking architecture: a policy-centric authorization model distinct from XSUAA's role-collection model (see Unit 3 Lesson 5 for how SAP is bridging the two).</p>
+<h3 id="sap-cloud-identity-access-governance-five-components">SAP Cloud Identity Access Governance — five components</h3>
+<ul>
+<li><p>Access Analysis: risk assessments identifying SoD violations and critical access risks</p></li>
+<li><p>Access Certification: periodic access reviews, removing unused access, policy enforcement</p></li>
+<li><p>Role Design: creating/maintaining business roles aligned to user roles</p></li>
+<li><p>Access Request: user-initiated requests via self-service or HR system integration, automated risk assessment, workflow approvals</p></li>
+<li><p>Privileged Access Management: stricter controls and activity monitoring for elevated-rights accounts</p></li>
+</ul>
+<h2 id="where-to-find-this-6">Where to Find This</h2>
+<p>This maps directly onto your earlier BTP study guide's Domain 4 (IAG) content — the five components listed here match your existing Access Analysis/Role Design/Access Request/Access Certification/PAM structure exactly, confirming that material's accuracy. The new element is AMS, which sits architecturally alongside (not replacing) IAG.</p>
+<h2 id="automation-tooling-equivalent-8">Automation &amp; Tooling Equivalent</h2>
+<p>AMS policies are designed to be centrally defined by developers and assigned to Identity Directory users — this is a policy-as-code-friendly model in principle, though SAP's public tooling maturity for AMS automation was still evolving as of this course's writing. IAG's five components have varying automation surfaces: Access Request workflows integrate with SAP BTP Workflow service (scriptable); Access Analysis rulesets can be bulk-uploaded (as covered in your IAG-specific study guide).</p>
+<h2 id="architects-note-8">Architect's Note</h2>
+<p>AMS is worth watching closely — it represents SAP's long-term direction of centralizing authorization policy definition away from per-application XSUAA scopes, which is a genuinely different mental model from what most current BTP security engineers have learned. Flag this in any forward-looking architecture roadmap.</p>
+<p><em>Source: Architecting Security for SAP BTP — “Explaining Authorization Reference Architecture”</em></p>
+<p><strong>UNIT 3 · LESSON 4</strong></p>
+<h1 id="explaining-authentication-reference-architecture">Explaining Authentication Reference Architecture</h1>
+<p><em>Identity Authentication as broker, Secure Login Service for SAP GUI SSO via X.509, and OAuth-secured service-to-service calls.</em></p>
+<p><strong>Key references:</strong> SAP Architecture Center</p>
+<h2 id="concept-9">Concept</h2>
+<p>Identity providers assert user information to service providers, issuing security tokens to avoid repeated authentication. Identity Authentication can act as a standalone IdP or as a broker redirecting to a configured IdP — the common pattern when using a central IdP across target systems, working with new applications via the Identity Directory. It supports Resource Provider- and Service Provider-initiated SAML 2.0 and OIDC flows; Identity Provider-initiated SAML 2.0 is supported but explicitly not recommended, since it reduces authentication control, complicates security policy enforcement, and hinders federation management.</p>
+<h3 id="secure-login-service-sls-x.509-based-sso-for-sap-gui">Secure Login Service (SLS) — X.509-based SSO for SAP GUI</h3>
+<p>SLS is the recommended way to enable SSO for classic SAP GUI applications, using X.509 certificates instead of SAML/OIDC. The flow: (1) user activates SSO in SAP GUI and logs in via IAS; (2) IAS generates an OIDC token with user attributes from its directory or a third-party IdP and sends it to SLS; (3) SLS creates a short-term X.509 certificate, stores it in the SAP GUI certificate store, and SAP GUI uses it to access the SAP application. SLS eliminates the need for additional on-premise servers, works with Entra ID or Okta, supports MFA/biometric auth, and provides a consistent SSO experience across platforms.</p>
+<h3 id="service-to-service-calls">Service-to-service calls</h3>
+<p>When one application calls another on a user's behalf (e.g., SAP Task Center calling target applications), OAuth secures the exchange: the calling system is the OAuth client, the target is the OAuth resource server. Both the client's and user's identities must be verified before token issuance — typically via a SAML bearer assertion or OIDC identity token exchanged with Cloud Identity Services or a corporate IdP, especially for third-party integrations.</p>
+<h2 id="where-to-find-this-7">Where to Find This</h2>
+<p><strong>BTP Cockpit → Subaccount → Trust Configuration</strong> Establish Identity Authentication as broker or standalone IdP</p>
+<p><strong>IAS Admin Console → Applications</strong> Configure OIDC/SAML flows and Secure Login Service integration</p>
+<h2 id="automation-tooling-equivalent-9">Automation &amp; Tooling Equivalent</h2>
+<p>Trust configuration and IdP-broker setup are scriptable via IAS's REST APIs and the BTP CLI's trust-configuration commands. SLS certificate lifecycle (short-term X.509 issuance) is inherently automated by design — there's no manual cert-management step in the intended flow, which is itself the security benefit.</p>
+<h2 id="architects-note-9">Architect's Note</h2>
+<p>SLS is the single cleanest bridge between Module 1's classic SAP GUI world and this module's cloud-identity world — it's the concrete mechanism letting a classic SAP GUI user authenticate through modern cloud identity infrastructure without either a legacy on-prem SSO server or forcing a full application rewrite. Cite this explicitly when explaining hybrid-landscape identity strategy to a classic-SAP-background audience.</p>
+<p><em>Source: Architecting Security for SAP BTP — “Explaining Authentication Reference Architecture”</em></p>
+<p><strong>UNIT 3 · LESSON 5</strong></p>
+<h1 id="explaining-identity-provisioning-reference-architecture">Explaining Identity Provisioning Reference Architecture</h1>
+<p><em>Source/Target vs. Proxy mode, and SAP's long-term strategy to centralize user/group management in the Identity Directory.</em></p>
+<p><strong>Key references:</strong> SAP Architecture Center, IPS Admin Console</p>
+<h2 id="concept-10">Concept</h2>
+<p>The cloud-driven identity lifecycle centralizes user management: employees, consumers, and business partners are stored in the central Identity Directory, synchronized via SCIM2 for replication, with attributes merged into tokens during authentication. Identity Directory integrates with AMS for policy management and supports replication via Identity Provisioning to SAP and external systems. Digital identities are derived from workforce data in systems like SuccessFactors or Fieldglass, replicated into Identity Directory, then distributed to target systems via IPS — with optional IAG-driven access requests and analysis layered on top.</p>
+<h3 id="sourcetarget-mode-vs.-proxy-mode">Source/Target Mode vs. Proxy Mode</h3>
+<p>Source/Target Mode is standard provisioning: IPS reads users/groups from a Source System (HR system, Active Directory, or any user-data-originating system) and provisions them to a Target System (S/4HANA, SuccessFactors, third-party systems). This is the mode covered extensively in your existing IAG study guide material.</p>
+<p>Proxy Mode is a distinct configuration: IPS synchronizes user data between a central identity management system (e.g., on-premise SAP Identity Management) and a provisioning system called the proxy system (example given: SAP Analytics Cloud, embedded edition). In this setup, IPS acts as an intermediary between the identity management solution and the proxy-configured system — this is architecturally different from Source/Target and was not covered in your earlier IAG-specific research.</p>
+<h3 id="btp-cloud-identity-services-integration-strategy">BTP + Cloud Identity Services integration strategy</h3>
+<p>Platform users authenticate to BTP account management tools via OIDC trust with Cloud Identity Services. Business users in subaccounts use the “Establish Trust” option (OIDC or SAML 2.0), supporting custom domains, application-specific authentication, and principal propagation. SAP's stated long-term direction: centralize BTP authorization management across subaccounts via the Identity Directory service, and let administrators manage XSUAA application policies centrally through Cloud Identity Services rather than per-application. Currently, most applications/subaccounts maintain separate user stores, complicating remote management and compliance — initial Cloud Identity Services setup requires more effort, but subsequent integrations get progressively easier since no additional application-specific user store needs populating.</p>
+<h2 id="where-to-find-this-8">Where to Find This</h2>
+<p><strong>IPS Admin Console</strong> Configure source/target systems or proxy-mode integration</p>
+<blockquote>
+<p><strong>1.</strong> For Source/Target: define the source system connection, the target system connection, and the sync schedule (manual, scheduled, or real-time).</p>
+<p><strong>2.</strong> For Proxy Mode: configure the proxy system (e.g., SAC embedded edition) and the central identity management system it intermediates for.</p>
+</blockquote>
+<h2 id="automation-tooling-equivalent-10">Automation &amp; Tooling Equivalent</h2>
+<p>IPS provisioning jobs are natively schedulable/real-time and configurable via IPS's own admin console and REST API — this is already an automation-first service by design, not something layered onto a manual process.</p>
+<h2 id="architects-note-10">Architect's Note</h2>
+<p>Proxy Mode is a genuine gap in your existing IAG/IPS material and worth flagging explicitly: if you encounter an SAP Analytics Cloud embedded-edition integration or any scenario where an on-premise IDM system needs to reach a cloud proxy-configured system, this is architecturally distinct from the Source/Target pattern you've documented elsewhere — don't force-fit it into that model.</p>
+<p><em>Source: Architecting Security for SAP BTP — “Explaining Identity Provisioning Reference Architecture”</em></p>
+<p><strong>UNIT 4 · LESSON 1</strong></p>
+<h1 id="exploring-secure-connectivity-in-sap-btp">Exploring Secure Connectivity in SAP BTP</h1>
+<p><em>Cloud Connector as reverse-invoke proxy, plus the four BTP Connectivity Service components.</em></p>
+<p><strong>Key references:</strong> Cloud Connector Admin UI, BTP Cockpit → Connectivity</p>
+<h2 id="concept-11">Concept</h2>
+<p>Connecting BTP to on-premise systems requires ten security considerations: sensitive data protection, secure communication channels (Cloud Connector's persistent TLS tunnel), access control (fine-grained system/resource restriction), identity management (secure identity propagation for SSO), compliance (ISO 27001, SOC 1/2/3, PCI DSS), network security (reverse-invoke proxy — no inbound firewall ports needed), audit logging (inbound traffic and config changes), high availability (master/slave Cloud Connector setups), cyberattack protection, and separation of responsibilities (clean cloud/on-premise boundary).</p>
+<h3 id="cloud-connector-six-key-aspects">Cloud Connector — six key aspects</h3>
+<ul>
+<li><p>Purpose: reverse invoke proxy; secure connectivity without firewall changes; one instance can support multiple back-end SAP systems</p></li>
+<li><p>Security: TLS-encrypted tunnel; fine-grained access control; connects isolated on-premise systems without major firewall adjustment</p></li>
+<li><p>Installation: runs on a machine within the back-end network; initial config includes password change and installation type; supports HA master/slave setups</p></li>
+<li><p>Integration: HTTP, SOAP, OData, LDAP, IDoc protocols; enables hybrid landscapes; supports remote table replication</p></li>
+<li><p>Configuration: web-based admin interface; pairing with multiple BTP accounts; per-backend access control</p></li>
+<li><p>Use cases: Cloud Integration on-premise connections, SAP Digital Manufacturing integration, Cloud Foundry and Neo environment subaccount connectivity</p></li>
+</ul>
+<h3 id="btp-connectivity-services-four-components">BTP Connectivity Services — four components</h3>
+<ul>
+<li><p>Connectivity Service: connectivity proxy for on-premise resource access; backbone for Connectivity Proxy and Cloud Connector instances</p></li>
+<li><p>Destination Service: manages/stores technical connection configurations (“destinations”); retrieves connection details for remote access</p></li>
+<li><p>Cloud Connector: links BTP applications to on-premise systems via secure tunnel, with fine-grained resource control</p></li>
+<li><p>Transparent Proxy: unified, virtually transparent connectivity to destinations; available as an integrated Kyma module and on Docker Hub</p></li>
+</ul>
+<h2 id="where-to-find-this-9">Where to Find This</h2>
+<p><strong>Cloud Connector Admin UI</strong> Web-based interface for tunnel and access-control configuration</p>
+<blockquote>
+<p><strong>1.</strong> Install Cloud Connector on a machine inside the on-premise network hosting your back-end systems.</p>
+<p><strong>2.</strong> Complete initial setup: change default password, define installation type.</p>
+<p><strong>3.</strong> Pair the Cloud Connector instance with your BTP subaccount(s).</p>
+<p><strong>4.</strong> Configure per-backend access control — which on-premise systems/resources are exposed to which BTP applications.</p>
+<p><strong>5.</strong> For HA: configure a master/slave pair.</p>
+</blockquote>
+<p><strong>BTP Cockpit → Connectivity → Destinations</strong> Configure Destination Service entries for remote system access</p>
+<h2 id="automation-tooling-equivalent-11">Automation &amp; Tooling Equivalent</h2>
+<p>Cloud Connector's own configuration has a documented REST API for scripted setup, and destination configuration is manageable via the BTP CLI/Terraform provider — the Cloud Connector installation and initial pairing step, however, remains a manual, on-premise-network-resident action that doesn't fit cleanly into a cloud-only IaC pipeline. This is an intentional architecture boundary, not a tooling gap.</p>
+<h2 id="architects-note-11">Architect's Note</h2>
+<p>The Transparent Proxy option — available as both a Kyma module and a Docker Hub image — is worth knowing about specifically for Kubernetes-native shops who want connectivity without deploying and maintaining a full Cloud Connector instance; it's a lighter-weight option for simpler unified-connectivity needs.</p>
+<p><em>Source: Architecting Security for SAP BTP — “Exploring Secure Connectivity in SAP BTP”</em></p>
+<p><strong>UNIT 4 · LESSON 2</strong></p>
+<h1 id="describing-how-identity-management-works-in-hybrid-scenarios">Describing How Identity Management Works in Hybrid Scenarios</h1>
+<p><em>Best practices for consistent hybrid identity, and a full breakdown of Principal Propagation.</em></p>
+<p><strong>Key references:</strong> Cloud Connector, IPS Admin Console</p>
+<h2 id="concept-12">Concept</h2>
+<h3 id="six-best-practices-for-hybrid-identity-consistency">Six best practices for hybrid identity consistency</h3>
+<ul>
+<li><p>Use Cloud Identity Services as the central hub (Identity Authentication for auth/SSO, Identity Provisioning for lifecycle)</p></li>
+<li><p>Connect on-premise systems: install/configure Cloud Connector for Cloud Foundry; subscribe to the Cloud Identity Services connectivity plan; configure on-premise provisioning systems in the IPS admin console</p></li>
+<li><p>Implement identity federation: store business users in a custom IdP (e.g., corporate Active Directory); map role collections to IdP-defined user groups/attributes so permissions flow automatically on group membership</p></li>
+<li><p>Use Identity Provisioning's SCIM connector to replicate users to target applications, triggered manually, on a schedule, or in real time</p></li>
+<li><p>Store and distribute the Global User ID: Identity Directory generates a unique ID per user, distributed by IPS to SAP cloud applications for cross-landscape identity correlation — must be distributed manually if third-party IDM solutions are in use</p></li>
+<li><p>For existing on-premise IDM: replicate users into Identity Directory to properly integrate with cloud applications/services like SAP Task Center — again requiring manual Global User ID distribution</p></li>
+</ul>
+<p>SAP Cloud Identity Services are the default for authenticating and provisioning users in both SAP Cloud and on-premise solutions (authentication, provisioning, authorization management, integrated through the common Identity Directory) — no separate license is required when used with SAP Cloud solutions. SAP provisions two default tenants: one test, one production.</p>
+<h3 id="principal-propagation-full-mechanics">Principal Propagation — full mechanics</h3>
+<p>Definition: forwarding a user's identity (principal) across systems/components without re-authentication, for seamless secure SSO. Process: (1) user authenticates at the front-end app or IdP; (2) the authenticated identity is serialized into a security token; (3) the token is securely forwarded to back-end services; (4) back-end systems validate the token and authenticate without re-requesting credentials. Key components: the security token (standardized identity representation) and a trust relationship (ensuring only authorized sources can send user information).</p>
+<p>SAP implementation: commonly used with Cloud Connector for cloud-to-on-premise connections, using SAML assertions or X.509 certificates to represent identity. User IDs don't need to be identical across systems — a unique attribute like email address is sufficient for mapping. Supported for both cloud-to-on-premise and system-to-system communication within SAP landscapes. Benefits: reduced re-authentication, improved UX, and a standardized approach for distributed multi-cloud architectures.</p>
+<h2 id="where-to-find-this-10">Where to Find This</h2>
+<p><strong>IAS Admin Console → Identity Providers</strong> Configure the corporate IdP as the federation source</p>
+<p><strong>IPS Admin Console</strong> Configure SCIM-based replication to target applications</p>
+<p><strong>Cloud Connector → Principal Propagation settings</strong> Configure SAML assertion or X.509-based identity forwarding to on-premise systems</p>
+<h2 id="automation-tooling-equivalent-12">Automation &amp; Tooling Equivalent</h2>
+<p>SCIM-based provisioning is inherently automatable (manual/scheduled/real-time trigger options are native IPS features, not a workaround). Principal propagation trust relationships are configured once and then operate automatically per-request — the ongoing operational task is certificate/assertion lifecycle monitoring, not repeated manual intervention.</p>
+<h2 id="architects-note-12">Architect's Note</h2>
+<p>The repeated warning to “distribute the Global User ID manually if third-party IDM solutions are used” appears twice in the source material — this is SAP flagging a real, easy-to-miss gap for any organization not using SAP's own IDM/IPS stack end-to-end. If your landscape includes a non-SAP identity management tool anywhere in the chain, audit explicitly for this manual step.</p>
+<p><em>Source: Architecting Security for SAP BTP — “Describing How Identity Management Works in Hybrid Scenarios”</em></p>
+<p><strong>UNIT 4 · LESSON 3</strong></p>
+<h1 id="managing-apis-securely-in-sap-btp">Managing APIs Securely in SAP BTP</h1>
+<p><em>SAP Integration Suite's security best practices, and the SAP Edge Integration Cell for private-landscape API execution.</em></p>
+<p><strong>Key references:</strong> SAP Integration Suite, Edge Integration Cell</p>
+<h2 id="concept-13">Concept</h2>
+<h3 id="sap-integration-suite-core-capabilities">SAP Integration Suite — core capabilities</h3>
+<ul>
+<li><p>Cloud Integration: hybrid/cloud app integration with built-in A2A and B2B/B2G templates</p></li>
+<li><p>API Management: design/develop/protect/monitor APIs on open standards</p></li>
+<li><p>Open Connectors: 170+ pre-built non-SAP application connectors</p></li>
+<li><p>Integration Advisor: AI-powered interface/mapping creation and maintenance</p></li>
+</ul>
+<h3 id="eight-best-practices-for-using-integration-suite-securely">Eight best practices for using Integration Suite securely</h3>
+<ul>
+<li><p>Apply highest security standards: strip sensitive content before logging/forwarding; disable external entity resolution; encode dynamic parameters; use CSRF protection; apply message-level security; protect data integrity</p></li>
+<li><p>Use secure authentication: avoid no-auth or Basic Auth where possible; prefer OAuth, client certificates, or public key authentication</p></li>
+<li><p>Secure communication: TLS; enable SNC; implement firewalls/RFCs</p></li>
+<li><p>Manage access control: role-based groups; access-monitoring provisioning; SSO; segregation of duties</p></li>
+<li><p>Keep the system updated: apply patches promptly — SAP releases security patches on the second Tuesday of each month</p></li>
+<li><p>Monitor and manage vulnerabilities: regular internal protocol review, continuous system monitoring</p></li>
+<li><p>Secure data transfer: use Cloud Connector to secure inbound data transfer from Integration Suite to on-premise ERP</p></li>
+<li><p>Comply with SAP's security standards and certifications throughout development, maintenance, and operations</p></li>
+</ul>
+<h3 id="sap-edge-integration-cell">SAP Edge Integration Cell</h3>
+<p>An optional hybrid integration runtime within Integration Suite for managing APIs and running integration scenarios inside a customer's private landscape. Design/monitor content in the cloud; deploy/run in your private Kubernetes environment (Azure AKS, Amazon EKS, SUSE Rancher, Red Hat OpenShift). Primary use cases: security/compliance scenarios requiring sensitive data to stay behind the enterprise firewall, and a migration path for SAP PI/PO customers moving to Integration Suite while retaining on-premise scenario execution. Components: edge lifecycle management software, runtime/operations components for scenario and API proxy execution, and backing services (PostgreSQL, Redis) for persistence and policies.</p>
+<h3 id="securing-edge-integration-cell-eight-measures">Securing Edge Integration Cell — eight measures</h3>
+<ul>
+<li><p>Encrypted communication only, with internal mutual TLS (mTLS) — follows a zero-trust paradigm</p></li>
+<li><p>Secure authentication/authorization: Edge Local Authentication for inbound requests; Certificate/External Certificate service keys, rotated regularly</p></li>
+<li><p>Network security: Cloud Connector for the secure cloud-to-edge tunnel; Load Balancer for endpoint exposure and traffic balancing across K8s nodes</p></li>
+<li><p>Data protection: sensitive data stays in the private landscape; option to prevent log records leaving the local network (planned feature at time of writing)</p></li>
+<li><p>Access control: Access Policies restrict who views sensitive payloads; multiple Edge Integration Cells manageable from one Integration Suite instance</p></li>
+<li><p>Monitoring/logging: optional central monitoring stack; SSO via IAS tenant for secure monitoring access</p></li>
+<li><p>Regular updates: keep Edge Integration Cell software current; rotate service keys on schedule</p></li>
+<li><p>Secure deployment: dedicated Kubernetes clusters recommended for Edge Integration Cell deployments</p></li>
+</ul>
+<h2 id="where-to-find-this-11">Where to Find This</h2>
+<p><strong>Integration Suite → Design → Integrations and APIs</strong> Design integration content and API proxies (cloud-side)</p>
+<p><strong>Edge Integration Cell lifecycle management</strong> Deploy/run designed content in your private K8s cluster</p>
+<h2 id="automation-tooling-equivalent-13">Automation &amp; Tooling Equivalent</h2>
+<p>Edge Integration Cell deployment onto Kubernetes is Helm-chart/manifest-driven by design — the most IaC-native deployment path in the entire Integration Suite offering. Service key rotation should be scripted into a scheduled pipeline given the explicit “rotate regularly” requirement, rather than left as a manual reminder.</p>
+<h2 id="architects-note-13">Architect's Note</h2>
+<p>Edge Integration Cell is the concrete answer to “how do we use SAP Integration Suite if compliance says our data literally cannot leave our firewall” — a common blocker in regulated industries. Know this exists before defaulting to “SAP Integration Suite isn't an option for us,” since the cloud-design/private-execution split solves exactly this problem.</p>
+<p><em>Source: Architecting Security for SAP BTP — “Managing APIs Securely in SAP BTP”</em></p>
+<p><strong>UNIT 4 · LESSON 4</strong></p>
+<h1 id="adapting-your-ui-strategy-for-security">Adapting Your UI Strategy for Security</h1>
+<p><em>Direct vs. Tunneled access, SAP Task Center, and why Cloud Connector beats a reverse proxy for network segmentation.</em></p>
+<p><strong>Key references:</strong> SAP Fiori, CAP, Destination Service, Cloud Connector</p>
+<h2 id="concept-14">Concept</h2>
+<h3 id="ui-strategy-recommendations">UI strategy recommendations</h3>
+<ul>
+<li><p>Leverage SAP Fiori and Fiori tools for accelerated UI development</p></li>
+<li><p>Use the Cloud Application Programming Model (CAP) as the strategic programming model, including for serving UIs</p></li>
+<li><p>Implement client isolation — each client gets access only to dedicated resources within its failure unit</p></li>
+<li><p>Apply request throttling: client quotas, API prioritization, deferred operations</p></li>
+<li><p>Plan both vertical and horizontal scaling for request volume</p></li>
+<li><p>Monitor incoming requests per failure unit for effective scaling control</p></li>
+<li><p>Secure data in transit: HTTPS for mobile communication; a mobile-device data-protection strategy</p></li>
+<li><p>Implement authentication via OAuth 2.0/SAML 2.0-supporting components</p></li>
+</ul>
+<h3 id="direct-access-vs.-tunneled-access">Direct Access vs. Tunneled Access</h3>
+<div class="tablewrap"><table>
+
+<thead>
+<tr class="header">
+<th><strong>Aspect</strong></th>
+<th><strong>Direct Access</strong></th>
+<th><strong>Tunneled Access</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Network reach</td>
+<td>Corporate network or VPN; resource must be internet-exposed</td>
+<td>Both corporate network and Internet, via Cloud Connector</td>
+</tr>
+<tr class="even">
+<td>Primary use</td>
+<td>Cloud apps (always); on-premise apps with dynamic-tile limitations unless internet-open</td>
+<td>On-premise apps (primarily)</td>
+</tr>
+<tr class="odd">
+<td>Destination URL target</td>
+<td>Points directly to the internal network host</td>
+<td>Points to the Virtual Host defined in Cloud Connector</td>
+</tr>
+<tr class="even">
+<td>Proxy Type setting</td>
+<td>Internet</td>
+<td>On Premise</td>
+</tr>
+</tbody>
+</table></div>
+<p>Tunneled access uses SSH tunneling: encrypts traffic in transit, enables secure client-to-remote-server communication, and connects to remote services without direct internet exposure. Neither approach is mandated purely by a “no business data over cloud services” requirement — both can be configured securely; the choice depends on network architecture, application type, and accessibility needs.</p>
+<h3 id="sap-task-center">SAP Task Center</h3>
+<p>Aggregates tasks from multiple SAP/non-SAP applications into one centralized inbox. Access points: Task Center Web app, SAP Mobile Start, SAP Start. Task Federation pulls tasks from provider applications via a unified REST interface, cached for resilience/quick access. Runs in SAP BTP Cloud Foundry environment. Security considerations: SAP Authorization and Trust Management service for authorizations/trust; SAML/OIDC SSO; TLS for all access; Cloud Connector for cloud-to-on-premise connections (reverse invoke, no inbound firewall ports needed); Cloud Identity Services — Identity Authentication as a hub when business users span multiple corporate IdPs; platform-role-based segregation of duties between development and administration.</p>
+<h3 id="why-cloud-connector-beats-a-reverse-proxy-for-network-segmentation">Why Cloud Connector beats a reverse proxy for network segmentation</h3>
+<div class="tablewrap"><table>
+
+<thead>
+<tr class="header">
+<th><strong>Factor</strong></th>
+<th><strong>Cloud Connector</strong></th>
+<th><strong>Reverse Proxy</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Exposure</td>
+<td>On-premise systems never exposed to Internet</td>
+<td>Services generally accessible via Internet</td>
+</tr>
+<tr class="even">
+<td>Implementation</td>
+<td>Simple setup</td>
+<td>Requires significant IT involvement, longer timeline</td>
+</tr>
+<tr class="odd">
+<td>IP filtering</td>
+<td>Fine-grained, per-application access control</td>
+<td>Limited — one IP address for all outbound BTP traffic</td>
+</tr>
+<tr class="even">
+<td>Protocol support</td>
+<td>HTTP + RFC (WebSocket RFC for S/4HANA 1909+)</td>
+<td>SAP-proprietary RFC only for newer systems via WebSocket RFC</td>
+</tr>
+<tr class="odd">
+<td>Principal propagation</td>
+<td>Natively supported</td>
+<td>Not easily supported</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="securing-inbound-traffic-six-methods">Securing inbound traffic — six methods</h3>
+<ul>
+<li><p>Use Cloud Connector as the recommended secure connection method</p></li>
+<li><p>Encrypted communication: cloud-VM-to-Cloud-Connector route always encrypted; Cloud-Connector-to-on-premise route should use TLS (HTTPS) or SNC (RFC)</p></li>
+<li><p>Establish trust between Cloud Connector and connected on-premise systems</p></li>
+<li><p>Access control: physical host names mapped to virtual host names, hiding internal system details from the cloud; access restricted to only required resources</p></li>
+<li><p>Configure trusted applications: only specific subaccount applications get on-premise access</p></li>
+<li><p>Separate environments: use different Cloud Connector instances for productive vs. non-productive scenarios</p></li>
+</ul>
+<h2 id="where-to-find-this-12">Where to Find This</h2>
+<p><strong>BTP Cockpit → Connectivity → Destinations</strong> Configure Proxy Type: Internet (direct) or On Premise (tunneled)</p>
+<p><strong>Cloud Connector → Access Control</strong> Map physical to virtual host names; restrict per-application resource access</p>
+<h2 id="automation-tooling-equivalent-14">Automation &amp; Tooling Equivalent</h2>
+<p>Destination configuration (direct vs. tunneled, proxy type) is fully Terraform/CLI-manageable. The separate-Cloud-Connector-instance-per-environment recommendation is a strong candidate for an IaC pattern: provision distinct Cloud Connector deployments per environment tier as part of your standard environment bootstrap, rather than retrofitting separation later.</p>
+<h2 id="architects-note-14">Architect's Note</h2>
+<p>The direct-vs-tunneled decision table above is one of the most practical, interview-ready artifacts in this entire module — it directly answers the “when would you choose X over Y” question a hiring panel is likely to ask, and it's sourced verbatim from SAP's own guidance rather than inferred.</p>
+<p><em>Source: Architecting Security for SAP BTP — “Adapting Your UI Strategy for Security”</em></p>
+<p><strong>UNIT 5 · LESSON 1</strong></p>
+<h1 id="understanding-effective-monitoring-of-sap-systems">Understanding Effective Monitoring of SAP Systems</h1>
+<p><em>Why SAP monitoring is uniquely hard, the CIA-triad consequences of an attack, and the full log-source catalog.</em></p>
+<p><strong>Key references:</strong> None (conceptual)</p>
+<h2 id="concept-15">Concept</h2>
+<p>Three factors make SAP monitoring distinctly challenging: SAP systems hold the “company's crown jewels” (know-how, customer data, financials, strategic plans) demanding careful safeguarding; SAP systems generate vast daily data volumes requiring advanced technology (HANA) to detect both simple and complex attacks; and SAP systems are often a “black box” to security professionals — effective alarming requires understanding SAP-specific business process complexity, not generic infrastructure monitoring skill alone.</p>
+<h3 id="consequences-of-an-attack-by-cia-triad-component">Consequences of an attack, by CIA triad component</h3>
+<ul>
+<li><p>Availability: processes/systems unavailable when needed — cannot create contracts, process customer requests, process bills, change contracts, process new orders</p></li>
+<li><p>Integrity: system modified — configuration changes, business document/data modification, business-config modification (e.g., tax information)</p></li>
+<li><p>Confidentiality: unauthorized data disclosure — reputational damage, financial/business loss, legal action</p></li>
+</ul>
+<h3 id="complete-log-source-catalog">Complete log source catalog</h3>
+<div class="tablewrap"><table>
+
+<thead>
+<tr class="header">
+<th><strong>Category</strong></th>
+<th><strong>Log Sources</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>ABAP Systems</td>
+<td>Security Audit Log, System Log, Business Transaction Log, HTTP Server Log, RFC Gateway Log, User Change Log, Change Document Log, Read Access Log, UI Data Protection Log, SOAP-based Web Services Log</td>
+</tr>
+<tr class="even">
+<td>HANA</td>
+<td>SAP HANA Audit Trail</td>
+</tr>
+<tr class="odd">
+<td>BTP</td>
+<td>Audit Log Service</td>
+</tr>
+<tr class="even">
+<td>OS Level</td>
+<td>System Logs, SAP Host Agent Logs, Daemon Logs</td>
+</tr>
+<tr class="odd">
+<td>Other</td>
+<td>Network Device Logs, Third-party System Logs, Custom Application Logs</td>
+</tr>
+</tbody>
+</table></div>
+<p>Effective tools aggregate and normalize logs from all layers — application, infrastructure, network, security — into a unified view, using a common log-independent framework so forensic analysis and use-case creation stay standardized and reusable even as log sources or formats change. The source material's own worked example: detecting a changed vendor in a production system requires correlating system logs, access logs, user change logs, and business documents across DEV, QAS, and PROD systems over a multi-month timeline — no single log source alone would surface the pattern.</p>
+<h2 id="where-to-find-this-13">Where to Find This</h2>
+<p>Each log source in the catalog above is enabled/configured in its native system: Security Audit Log via transaction SM19/RSAU_CONFIG (ABAP), HANA Audit Trail via HANA Cockpit or SQL console, BTP Audit Log Service via the subaccount's Audit Log Viewer or the Audit Log Retrieval API.</p>
+<h2 id="automation-tooling-equivalent-15">Automation &amp; Tooling Equivalent</h2>
+<p>This lesson is the case-for-tooling that Unit 5 Lesson 2 (SIEM/SOAR/Enterprise Threat Detection) answers directly — the log catalog above is the raw material any SAP-aware SIEM integration needs to ingest.</p>
+<h2 id="architects-note-15">Architect's Note</h2>
+<p>The multi-log-source vendor-change detection example is worth using verbatim as a portfolio/interview talking point: it demonstrates concretely why generic infrastructure SIEM tooling alone is insufficient for SAP-specific fraud/threat detection, and why SAP-aware tooling (Unit 5 Lesson 2) has a real, defensible reason to exist rather than being vendor lock-in.</p>
+<p><em>Source: Architecting Security for SAP BTP — “Understanding Effective Monitoring of SAP Systems”</em></p>
+<p><strong>UNIT 5 · LESSON 2</strong></p>
+<h1 id="using-tools-for-security-monitoring">Using Tools for Security Monitoring</h1>
+<p><em>The three-layer monitoring model, SAP Enterprise Threat Detection, and the GRC/IAG/Risk-Assurance tool family.</em></p>
+<p><strong>Key references:</strong> SAP Enterprise Threat Detection, SAP GRC Suite</p>
+<h2 id="concept-16">Concept</h2>
+<h3 id="three-monitoring-layers">Three monitoring layers</h3>
+<ul>
+<li><p>Business Process Layer: fraud/internal-threat protection via transactional workflow and user-activity monitoring across business-critical processes</p></li>
+<li><p>Application Layer: inherent SAP application logic — privileged actions within SAP ERP systems</p></li>
+<li><p>Infrastructure Layer: servers, networks, databases — the layer most organizations already monitor via generic tooling</p></li>
+</ul>
+<p>SIEM (Security Information and Event Management) tools handle infrastructure-layer monitoring by combining Security Information Management and Security Event Management for real-time event monitoring and multi-source analysis. SOAR (Security Orchestration, Automation, and Response) platforms extend SIEM by automating threat detection/response, often with machine learning for complex behavioral analysis, reducing IT team effort.</p>
+<p>Application and business-process-layer monitoring is harder: SAP processes span multiple applications (the source's “Order-to-Cash” example: order entered in CRM → flows to SAP ERP for fulfillment/inventory/billing/accounting → potentially integrates with third-party logistics for shipping/tracking). These cross-application workflows demand SAP-specific interdependency knowledge that generic tools lack.</p>
+<h3 id="sap-enterprise-threat-detection-six-features">SAP Enterprise Threat Detection — six features</h3>
+<ul>
+<li><p>Real-time threat detection: continuous monitoring, alerting on suspicious behavior as it occurs</p></li>
+<li><p>Forensic analysis and threat hunting: chronological system-activity view tracing attack patterns, uncovering previously-unknown attack variants</p></li>
+<li><p>SIEM integration: forwards security alerts/logs to external SIEM systems for centralized monitoring</p></li>
+<li><p>Advanced analytics and anomaly detection: pattern identification in system and audit logs</p></li>
+<li><p>Compliance support: tracking/reporting for audits</p></li>
+<li><p>Scalability: designed to minimize SAP system performance impact at enterprise scale</p></li>
+</ul>
+<h3 id="business-process-layer-tool-family">Business-process-layer tool family</h3>
+<div class="tablewrap"><table>
+
+<thead>
+<tr class="header">
+<th><strong>Tool</strong></th>
+<th><strong>Focus</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>SAP GRC Suite</td>
+<td>Access Control (unauthorized access prevention, SoD), Process Control (automated key-process monitoring), Risk Management (real-time risk ID/assessment/response)</td>
+</tr>
+<tr class="even">
+<td>SAP Cloud Identity Access Governance</td>
+<td>Identity/access management across hybrid environments; centralized cross-cloud/on-premise policy management; role/activity risk analytics; “just-in-time” access for critical activities</td>
+</tr>
+<tr class="odd">
+<td>SAP Risk and Assurance Management</td>
+<td>Fraud detection via anomaly identification; real-time risk dashboards; industry/regulatory-specific configuration</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="where-to-find-this-14">Where to Find This</h2>
+<p>SAP Enterprise Threat Detection is a dedicated SAP product requiring its own deployment/subscription — not a BTP Cockpit-native feature. GRC Suite and IAG are likewise separately licensed/subscribed products layered on top of your BTP and S/4HANA landscape.</p>
+<h2 id="automation-tooling-equivalent-16">Automation &amp; Tooling Equivalent</h2>
+<p>SAP Enterprise Threat Detection's SIEM-forwarding capability is the direct automation bridge: it lets application/business-process-layer anomalies (which generic SIEM can't detect on its own) get correlated alongside infrastructure-layer events in your existing SOC tooling, rather than requiring a SOC team to separately monitor a dedicated SAP-only console.</p>
+<h2 id="architects-note-16">Architect's Note</h2>
+<p>The three-layer model (Business Process / Application / Infrastructure) is a genuinely useful framework for scoping any SAP security monitoring engagement — use it explicitly when assessing an organization's current monitoring maturity: most orgs have solved Infrastructure, many have solved Application, very few have solved Business Process. That gap is where SAP Enterprise Threat Detection and the GRC/IAG/Risk-Assurance family earn their keep.</p>
+<p><em>Source: Architecting Security for SAP BTP — “Using Tools for Security Monitoring”</em></p>
+<p><strong>UNIT 5 · LESSON 3</strong></p>
+<h1 id="understanding-data-protection-and-privacy">Understanding Data Protection and Privacy</h1>
+<p><em>GDPR, NIS2, DORA, and RCE — the four EU directives, and SAP's four-product data protection toolkit.</em></p>
+<p><strong>Key references:</strong> SAP ILM, SAP Data Custodian, HANA Anonymization &amp; Masking</p>
+<h2 id="concept-17">Concept</h2>
+<h3 id="four-key-eu-directives">Four key EU directives</h3>
+<ul>
+<li><p>GDPR: lawful personal data management; prompt access/rectification/erasure; 72-hour breach notification to authorities</p></li>
+<li><p>NIS2 Directive: robust cybersecurity measures; prompt incident detection/reporting; end-to-end supply chain security across the EU</p></li>
+<li><p>DORA (Digital Operational Resilience Act): for financial services — high availability/integrity/confidentiality; regular stress testing; immediate incident reporting; third-party provider compliance evaluation</p></li>
+<li><p>RCE Directive (Resilience of Critical Entities): for energy/healthcare/transport — business continuity and disaster recovery plans; vulnerability identification and safeguards; cross-border coordination and information sharing</p></li>
+</ul>
+<h3 id="four-sap-data-protection-products">Four SAP data protection products</h3>
+<div class="tablewrap"><table>
+
+<thead>
+<tr class="header">
+<th><strong>Product</strong></th>
+<th><strong>Core Capability</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>SAP Information Lifecycle Management (ILM)</td>
+<td>Data retention policy enforcement; secure/compliant legacy system decommissioning while preserving essential data; GDPR-compliant deletion on request</td>
+</tr>
+<tr class="even">
+<td>SAP Data Custodian</td>
+<td>Encryption key management (Encryption Management is its core capability) — ensures only authorized parties access sensitive data; especially valuable in highly regulated industries</td>
+</tr>
+<tr class="odd">
+<td>SAP HANA Data Anonymization &amp; Masking</td>
+<td>Dynamic Data Masking (role-based field-level restriction); Anonymized Data for Analytics (converts identifiable info to anonymized datasets for analysis without exposing personal data)</td>
+</tr>
+<tr class="even">
+<td>SAP UI Data Protection Logging &amp; Masking</td>
+<td>User Activity Logging (audit trail of sensitive-data interactions); Dynamic Masking (real-time field obfuscation); Compliance Audits (detailed access logs for regulatory transparency)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="where-to-find-this-15">Where to Find This</h2>
+<p>Each product is separately licensed and configured within its own admin surface: ILM within the relevant ABAP/S4 system, Data Custodian via its own cloud console, HANA Anonymization &amp; Masking within HANA Cockpit, and UI Data Protection Logging &amp; Masking within Fiori/UI5 application configuration.</p>
+<h2 id="automation-tooling-equivalent-17">Automation &amp; Tooling Equivalent</h2>
+<p>This directly complements and cross-validates your existing Domain 7 (Data &amp; AI Security) material — the dynamic masking mechanics described here (“restricts access based on user roles”, “converts identifiable information into anonymized datasets”) match the HANA Cloud masking/anonymization detail you already have, confirmed from a second, independent SAP source.</p>
+<h2 id="architects-note-17">Architect's Note</h2>
+<p>DORA and RCE are worth flagging specifically if your client work touches financial services or critical infrastructure (energy, healthcare, transport) — these are less commonly discussed than GDPR in general SAP security content, but carry immediate regulatory weight for those sectors and are a differentiator to name explicitly in relevant engagements.</p>
+<p><em>Source: Architecting Security for SAP BTP — “Understanding Data Protection and Privacy”</em></p>
+<p><strong>UNIT 6 · LESSON 1</strong></p>
+<h1 id="describing-ssdlc-and-devsecops-in-sap-btp">Describing SSDLC and DevSecOps in SAP BTP</h1>
+<p><em>SSDLC as structural foundation; DevSecOps as the automation layer that keeps security continuous, not an afterthought.</em></p>
+<p><strong>Key references:</strong> SAP Secure Development and Operations Lifecycle</p>
+<h2 id="concept-18">Concept</h2>
+<p>Securing code matters acutely in SAP because breaking an application requires only one flaw across any component, function, or infrastructure layer — while securing it requires understanding all of them. SSDLC (Secure Software Development Lifecycle) is a systematic process for planning, creating, testing, deploying, and maintaining software — note its primary objective is producing high-quality software meeting time/cost/functional expectations, not security first; security is integrated throughout its defined phases (planning, analysis, design, implementation, testing, maintenance) as a structural discipline, not the sole purpose.</p>
+<p>DevSecOps (Development, Security, Operations) integrates security practices within DevOps, automating security at every SSDLC stage rather than treating it as an afterthought, making security a shared responsibility across development, operations, and security teams. DevSecOps enhances SSDLC by embedding security as continuous, automated, and collaborative — SSDLC provides the structural foundation; DevSecOps ensures security isn't bolted on at the end.</p>
+<p>SAP's own Secure Development and Operations Lifecycle is modeled as an infinity loop: the Dev side (Plan, Develop, Test, Pre-Release) and Ops side (Release, Adapt, Prevent, Detect, Respond) with monitoring integrated throughout every stage — not just at release.</p>
+<h2 id="where-to-find-this-16">Where to Find This</h2>
+<p>This is SAP's internal product-development methodology, described here as context for why SAP's own BTP services are built the way they are — not a customer-configurable process, though the same infinity-loop discipline (continuous monitoring integrated at every stage, not just pre-release) is the model worth adopting for your own custom BTP application development.</p>
+<h2 id="automation-tooling-equivalent-18">Automation &amp; Tooling Equivalent</h2>
+<p>The DevSecOps tooling that operationalizes this lesson's principles — SAST via CVA/ATC, CI/CD pipeline gates — is covered concretely in the next lesson. This lesson is the strategic rationale; the next is the toolchain.</p>
+<h2 id="architects-note-18">Architect's Note</h2>
+<p>The explicit statement that SSDLC's primary objective is quality/timeliness, not security, is a useful nuance: it means SSDLC alone is necessary but insufficient for security outcomes — DevSecOps is what actually closes that gap. Don't conflate the two when explaining your security process maturity to stakeholders.</p>
+<p><em>Source: Architecting Security for SAP BTP — “Describing Secure Software Development Lifecycle (SSDLC) and DevSecOps in SAP BTP”</em></p>
+<p><strong>UNIT 6 · LESSON 2</strong></p>
+<h1 id="exploring-devsecops-tools-for-sap-btp">Exploring DevSecOps Tools for SAP BTP</h1>
+<p><em>SAST vs. DAST, the two ABAP-specific SAST tools (CVA and ATC), and the honest gap in SAP-specific DAST tooling.</em></p>
+<p><strong>Key references:</strong> SAP Code Vulnerability Analyzer, ABAP Test Cockpit</p>
+<h2 id="concept-19">Concept</h2>
+<p>SAST (Static Application Security Testing) is white-box testing: analyzing source/byte/binary code without execution, to catch vulnerabilities early in the development lifecycle. SAST tools use data flow analysis, control flow analysis, and pattern matching to detect SQL injection, XSS, buffer overflows, and more — integrated into CI/CD, they automate security checks continuously.</p>
+<h3 id="two-abap-specific-sast-tools">Two ABAP-specific SAST tools</h3>
+<ul>
+<li><p>SAP Code Vulnerability Analyzer (CVA): SAP's integrated tool analyzing ABAP code for security vulnerabilities — scans source within the SAP environment, identifying injection vulnerabilities, XSS, and SAP-application-specific security weaknesses</p></li>
+<li><p>ABAP Test Cockpit (ATC): SAP's built-in static analysis tool — performs static code checks for coding-standard compliance, runtime error detection, performance issue detection, and security vulnerability detection; integrates into the development process to enforce secure coding guidelines</p></li>
+</ul>
+<p>ATC's deployment architecture integrates SAP GUI and Eclipse ADT with the ATC engine, which performs checks (including security and performance) on connected systems while interacting with Solution Manager for result extraction — this is the same CVA+ATC pairing and transport-gate mechanics detailed at the transaction level in Module 1's DevSecOps-adjacent material, now confirmed as SAP's own official framing of the tool pairing.</p>
+<h3 id="dast-dynamic-application-security-testing">DAST (Dynamic Application Security Testing)</h3>
+<p>Black-box testing: analyzes a running application by simulating attacks, without requiring source code access — testing through the same interfaces real users interact with. Checks include SQL injection attempts, XSS attacks, command injection, and other malicious inputs, uncovering configuration errors and runtime vulnerabilities that only appear live.</p>
+<p>Notably, and stated plainly by SAP's own course material: there are no SAP DAST tools designed specifically for SAP applications. For CAP apps (built on JS/Node.js), the practical option is generic JS/Node.js scanning tools — SonarQube or ESLint with appropriate security plugins — not an SAP-native DAST product.</p>
+<h2 id="where-to-find-this-17">Where to Find This</h2>
+<p><strong>ATC / transaction ATC</strong> Configure check variants including CVA rules; view findings</p>
+<p><strong>Eclipse ADT + SAP GUI</strong> Developer-facing integration points where ATC checks surface during development</p>
+<p><strong>Solution Manager</strong> Central result extraction/aggregation point for ATC across connected systems</p>
+<h2 id="automation-tooling-equivalent-19">Automation &amp; Tooling Equivalent</h2>
+<p>CVA/ATC integrate into CI/CD as automated quality gates — this is the exact transport-release-blocking mechanism documented at the transaction level in Module 1. For CAP/Node.js applications, SonarQube and ESLint are standard, non-SAP-specific CI/CD pipeline integrations — there is no SAP-native equivalent to substitute.</p>
+<h2 id="architects-note-19">Architect's Note</h2>
+<p>The explicit “no SAP-specific DAST tools exist” admission is genuinely important and worth stating plainly in any architecture recommendation: don't imply SAP-native DAST coverage exists when scoping a security testing program for CAP-based BTP applications. Budget for and recommend generic JS/Node.js DAST tooling explicitly, and set that expectation with stakeholders up front rather than letting it surface as a gap during an audit.</p>
+<p><em>Source: Architecting Security for SAP BTP — “Exploring DevSecOps Tools for SAP BTP” (directly cross-validates and confirms Module 1-era CVA/ATC research from an official SAP source)</em></p>
+<p><strong>UNIT 7 · LESSON 1</strong></p>
+<h1 id="understanding-relevant-security-information-on-sap-cloud-products-and-services">Understanding Relevant Security Information on SAP Cloud Products and Services</h1>
+<p><em>SAP Trust Center vs. My Trust Center — public transparency vs. personalized, subscribable detail.</em></p>
+<p><strong>Key references:</strong> sap.com/about/trust-center.html, SAP Support Portal</p>
+<h2 id="concept-20">Concept</h2>
+<p>SAP Trust Center addresses cloud-adoption trust concerns across five areas: Cloud service status (24/7 availability/downtime/maintenance/release info), Compliance (SAP's international-standard-based framework with regular external audits), Security in the cloud (product/cyber/physical security details), Data protection and privacy (personal data handling policies and legal compliance), and Cloud contract agreements (order forms, data processing agreements, terms and conditions).</p>
+<p>For SAP customers, Trust Center integrates into the SAP ONE Support Launchpad, adding the Cloud Availability Center (CAC), a personalized system overview, and an incident dashboard across hybrid landscapes. The Technical and Organizational Measures (TOMs) documented in Trust Center span: authentication, authorizations, physical access control, data separation, disclosure control, change control, pseudonymization, encryption, job control, availability control, and transmission control.</p>
+<h3 id="trust-center-vs.-my-trust-center">Trust Center vs. My Trust Center</h3>
+<div class="tablewrap"><table>
+
+<thead>
+<tr class="header">
+<th><strong>Aspect</strong></th>
+<th><strong>SAP Trust Center</strong></th>
+<th><strong>SAP My Trust Center</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Accessibility</td>
+<td>Public website, open to everyone</td>
+<td>Requires valid S-User ID; via SAP Support Portal</td>
+</tr>
+<tr class="even">
+<td>Content</td>
+<td>General cloud service availability, security approach, compliance standards</td>
+<td>Detailed, tailored documents and resources</td>
+</tr>
+<tr class="odd">
+<td>Features</td>
+<td>Real-time cloud service availability/performance info</td>
+<td>Subscription functionality — email notifications on resource changes</td>
+</tr>
+<tr class="even">
+<td>Sections</td>
+<td>—</td>
+<td>Policies/Frameworks/TOMs, Sub-processors, Compliance Documents, Tools and Documentation</td>
+</tr>
+<tr class="odd">
+<td>Integration</td>
+<td>Standalone public site</td>
+<td>Fully integrated into SAP ONE Support Launchpad (adds Cloud Availability Center, personalized overview)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="where-to-find-this-18">Where to Find This</h2>
+<p>Public Trust Center: sap.com/about/trust-center.html — no login required. My Trust Center: accessible via the SAP Support Portal with a valid S-User ID, offering subscribable notifications.</p>
+<h2 id="automation-tooling-equivalent-20">Automation &amp; Tooling Equivalent</h2>
+<p>My Trust Center's subscription/notification feature is the practical automation hook here — subscribe your security team to relevant TOM and compliance-document update notifications rather than manually re-checking periodically.</p>
+<h2 id="architects-note-20">Architect's Note</h2>
+<p>Know the difference between these two portals cold — in a client engagement, being asked to pull a specific Data Processing Agreement or sub-processor list means going to My Trust Center (S-User required), not the public Trust Center, which only has general compliance framework information.</p>
+<p><em>Source: Architecting Security for SAP BTP — “Understanding Relevant Security Information on SAP Cloud Products and Services”</em></p>
+<p><strong>UNIT 7 · LESSON 2</strong></p>
+<h1 id="leveraging-sap-btp-security-recommendations">Leveraging SAP BTP Security Recommendations</h1>
+<p><em>SAP's living, continuously expanding BTP configuration security checklist — and how to actually use it as a review process.</em></p>
+<p><strong>Key references:</strong> help.sap.com BTP Security Recommendations</p>
+<h2 id="concept-21">Concept</h2>
+<p>SAP maintains a comprehensive, continuously expanding set of security recommendations for BTP, covering core services, to help customers evaluate and enhance their configuration security posture and align with industry best practices. Each recommendation entry includes: component, priority, secure operations map placement, title, default setting/behavior, the recommendation itself, additional information, last-update date, and an index number.</p>
+<p>The recommended usage process: first identify every component/service currently used, installed, or provisioned in your landscape; review the security recommendations for each carefully; based on your specific requirements and each recommendation's priority, decide whether to implement it. Track “Last Update” and “Index” fields specifically for your recurring review cadence — Index helps you spot obsolete or newly added recommendations, while Last Update flags whether a recommendation has changed since your last pass.</p>
+<h2 id="where-to-find-this-19">Where to Find This</h2>
+<p>help.sap.com → SAP BTP Security Recommendations (help.sap.com/docs/btp/sap-btp-security-recommendations). This is a living document, not a point-in-time PDF — treat it accordingly.</p>
+<h2 id="automation-tooling-equivalent-21">Automation &amp; Tooling Equivalent</h2>
+<p>The recommendations themselves aren't API-queryable as structured data in a way this lesson describes, but the discipline of tracking Index and Last-Update fields is directly automatable as a periodic scraping/diffing job feeding into your security review cadence — flag new or changed recommendations automatically rather than relying on someone remembering to re-read the whole document.</p>
+<h2 id="architects-note-21">Architect's Note</h2>
+<p>Treat this document as a living checklist integrated into your recurring security review cycle, not a one-time onboarding read — the explicit “continuously expanding” framing means a recommendations review that was complete six months ago is not necessarily complete today. Build a recurring calendar reminder or automated diff check tied to the Index/Last-Update fields.</p>
+<p><em>Source: Architecting Security for SAP BTP — “Leveraging SAP BTP Security Recommendations”</em></p>
+<p><strong>UNIT 8 · LESSON 1</strong></p>
+<h1 id="differentiating-ai-vulnerabilities-and-attack-vectors">Differentiating AI Vulnerabilities and Attack Vectors</h1>
+<p><em>A complete AI vulnerability taxonomy — twelve distinct threat categories, mapped onto the LLM training/retrieval pipeline.</em></p>
+<p><strong>Key references:</strong> None (conceptual, LLM security)</p>
+<h2 id="concept-22">Concept</h2>
+<h3 id="twelve-ai-vulnerability-categories">Twelve AI vulnerability categories</h3>
+<ul>
+<li><p>Prompt injection: malicious/unexpected input manipulating model output or behavior. Direct: explicit instructions given directly in the input prompt. Indirect: subtly guiding output without explicitly stating the desired outcome in the prompt</p></li>
+<li><p>Adversarial AI attacks: specially crafted inputs designed to cause an ML model to make mistakes or behave unintentionally</p></li>
+<li><p>Data poisoning: deliberately introducing corrupted/misleading data into training data to manipulate the model's learning and behavior</p></li>
+<li><p>Backdoor poisoning: a data poisoning variant — carefully crafted malicious training data inserted specifically to create a hidden trigger/backdoor</p></li>
+<li><p>Model exposure: making a model accessible (often via API) in ways that introduce security risk if not done carefully</p></li>
+<li><p>Misaligned inputs: data/information provided to an AI system that doesn't properly align with its intended purpose, design, or expectations</p></li>
+<li><p>Evasion of detection: crafting inputs specifically to cause AI-based detection systems to misclassify or fail to detect malicious activity</p></li>
+<li><p>Sensitive information disclosure: unintended exposure of private, confidential, or PII through AI systems/models</p></li>
+<li><p>Model theft: unauthorized attempts to steal/extract a model's architecture, parameters, or training data</p></li>
+<li><p>AI hallucination: generation of false, nonsensical, or non-reality-grounded content — plausible-sounding but inaccurate/fabricated, from training data gaps, architecture flaws, or overextrapolation</p></li>
+<li><p>Model drift: gradual accuracy/reliability decline as real-world data patterns diverge from original training data</p></li>
+</ul>
+<h3 id="where-vulnerabilities-map-onto-the-llm-pipeline">Where vulnerabilities map onto the LLM pipeline</h3>
+<div class="tablewrap"><table>
+
+<thead>
+<tr class="header">
+<th><strong>Pipeline Stage</strong></th>
+<th><strong>Primary Risks</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Training: collect data from external sources</td>
+<td>Data security &amp; privacy</td>
+</tr>
+<tr class="even">
+<td>Training: store in central data store/lake</td>
+<td>Data security &amp; privacy, data poisoning</td>
+</tr>
+<tr class="odd">
+<td>Training: train the model</td>
+<td>Data security &amp; privacy</td>
+</tr>
+<tr class="even">
+<td>Retrieval: user prompts the model</td>
+<td>Prompt injection</td>
+</tr>
+<tr class="odd">
+<td>Retrieval: model responds</td>
+<td>Hallucinations, data privacy</td>
+</tr>
+</tbody>
+</table></div>
+<p>Four cross-cutting security aspects for LLM training/retrieval: protection of training data and feedback learning; data security, privacy, and confidentiality; embedding of data into the model itself; and malicious/irresponsible user behavior.</p>
+<h3 id="new-attack-vectors-an-important-precise-distinction">New attack vectors — an important, precise distinction</h3>
+<p>SAP's course material states plainly: there are currently no genuinely new attack vectors caused by AI. Rather, AI simplifies and automates existing attack categories — AI-powered social engineering (more sophisticated, harder-to-detect phishing/impersonation), automated vulnerability discovery (AI-driven identification/analysis/reporting of software vulnerabilities), and AI-powered password cracking (AI algorithms for password guessing/cracking).</p>
+<h2 id="where-to-find-this-20">Where to Find This</h2>
+<p>This taxonomy is architectural/conceptual — apply it as a threat-modeling checklist during any AI feature design review, mapped against the specific pipeline stage(s) the feature touches.</p>
+<h2 id="automation-tooling-equivalent-22">Automation &amp; Tooling Equivalent</h2>
+<p>This maps directly onto and validates the OWASP Top 10 for LLMs framing already present in your earlier Domain 7 (Data &amp; AI Security) material — this SAP-specific taxonomy and OWASP's are describing largely the same threat landscape from two authoritative angles, which strengthens rather than duplicates your existing content.</p>
+<h2 id="architects-note-22">Architect's Note</h2>
+<p>The “no genuinely new attack vectors, only automated/accelerated existing ones” framing is a useful, precise talking point for AI security discussions — it reframes AI security as an intensification of known problems (social engineering, credential attacks, vulnerability discovery) rather than an entirely novel threat category, which is both more accurate and more actionable for teams already running a mature security program.</p>
+<p><em>Source: Architecting Security for SAP BTP — “Differentiating AI Vulnerabilities and Attack Vectors”</em></p>
+<p><strong>UNIT 8 · LESSON 2</strong></p>
+<h1 id="using-ai-securely">Using AI Securely</h1>
+<p><em>SAP's ‘3 R's’ principle, the ten-point AI Ethics framework, and the specific regulations governing SAP Business AI.</em></p>
+<p><strong>Key references:</strong> SAP AI Ethics Policy, SAP Trust Center</p>
+<h2 id="concept-23">Concept</h2>
+<h3 id="saps-ai-security-measures-eleven-points">SAP's AI security measures — eleven points</h3>
+<ul>
+<li><p>Embedded security across all functional areas: HR, finance, procurement, supply chain</p></li>
+<li><p>Ethics/security/compliance focus guided by the AI Ethics Policy, AI Ethics Steering Committee, and AI Ethics Advisory Panel</p></li>
+<li><p>The “3 R's” principle: Relevant (AI enhances business performance), Reliable (operates on integrated organizational data), Responsible (highest ethics/security/privacy standards)</p></li>
+<li><p>Explainable AI (XAI) and LLM technologies for transparency in self-learning algorithm operation</p></li>
+<li><p>Automated compliance monitoring and customer dashboards demonstrating cloud environment/data security</p></li>
+<li><p>AI-maintained knowledge base and Digital Library for document inventory/version/metadata management</p></li>
+<li><p>Detailed security protocols via SAP Trust Center: data protection procedures, internal compliance audits, cloud service access controls</p></li>
+<li><p>Technical and Organizational Measures (TOMs), documented via My Trust Center</p></li>
+<li><p>Content Security Policy (CSP): additional protection against XSS, clickjacking, and code injection</p></li>
+<li><p>Generative AI-specific measures: output verification (manual validation of generated content) and PII removal features</p></li>
+<li><p>Logging and change tracking for troubleshooting, performance optimization, real-time monitoring, compliance auditing, and security analysis</p></li>
+</ul>
+<h3 id="ten-ai-ethics-principles">Ten AI Ethics principles</h3>
+<ul>
+<li><p>Trustworthy AI — one of three pillars of SAP's AI strategy</p></li>
+<li><p>Responsible development and deployment — sustainable, safe system development</p></li>
+<li><p>Ethical principles — clear rules governing AI development, deployment, use, and sale at SAP</p></li>
+<li><p>Human-centric approach — AI should augment, not replace, human capability</p></li>
+<li><p>Transparency — explainable AI to build user trust</p></li>
+<li><p>Bias management — addressing bias and preventing misuse</p></li>
+<li><p>Compliance — legal topics including data privacy and company policy adherence</p></li>
+<li><p>Security — safeguards against intentional misuse or incorrect model teaching</p></li>
+<li><p>Long-term impact assessment — considering AI's effects on society and human capability</p></li>
+<li><p>Regular review and updates — keeping ethical guidelines current as AI technology advances</p></li>
+</ul>
+<h3 id="ai-regulations-governing-sap-business-ai">AI regulations governing SAP Business AI</h3>
+<ul>
+<li><p>EU AI Act: regulates AI systems and addresses associated risks</p></li>
+<li><p>GDPR: SAP goes beyond baseline requirements for personal data privacy/removal during training and inference</p></li>
+<li><p>SAP Global AI Ethics Policy: internal governance for AI development/deployment/use/sale</p></li>
+<li><p>AI Ethics Guidelines: published guidance steering SAP's AI teams; SAP contributes to the European Commission expert group defining trustworthy-AI ethics guidelines</p></li>
+<li><p>Technical and Organizational Measures (TOMs): documented via My Trust Center</p></li>
+<li><p>Content Security Policy (CSP): protection layer for AI systems against code injection</p></li>
+<li><p>Internal Compliance Audits: regular assessments maintaining security standards</p></li>
+</ul>
+<h2 id="where-to-find-this-21">Where to Find This</h2>
+<p>SAP Trust Center hosts the security protocols and TOM documentation referenced throughout; the AI Ethics Policy and Guidelines are published SAP governance documents referenced but not deeply excerpted in this course — worth locating directly if AI governance is a focus area.</p>
+<h2 id="automation-tooling-equivalent-23">Automation &amp; Tooling Equivalent</h2>
+<p>The Generative AI-specific “output verification” and “PII removal features” points are the concrete, product-level implementation of the AI security architecture (AI Core resource groups, Generative AI Hub governance) already documented in your Domain 7 material — this lesson supplies the policy/governance layer sitting above that technical architecture.</p>
+<h2 id="architects-note-23">Architect's Note</h2>
+<p>The “3 R's” (Relevant, Reliable, Responsible) is a memorable, quotable framework worth using directly when presenting AI governance principles to a non-technical stakeholder audience — it compresses SAP's entire AI ethics posture into three words that are easy to retain and repeat.</p>
+<p><em>Source: Architecting Security for SAP BTP — “Using AI Securely”</em></p>
+<p><strong>UNIT 8 · LESSON 3</strong></p>
+<h1 id="understanding-the-customers-security-responsibilities-using-ai">Understanding the Customer's Security Responsibilities Using AI</h1>
+<p><em>The AI-specific shared responsibility model — six points on exactly where SAP's obligation ends and yours begins.</em></p>
+<p><strong>Key references:</strong> None (conceptual, closes the module)</p>
+<h2 id="concept-24">Concept</h2>
+<h3 id="six-customer-ai-responsibilities">Six customer AI responsibilities</h3>
+<ul>
+<li><p>Customers are ultimately responsible for meeting legal requirements when using SAP Business AI: SAP provides supporting features/capabilities but not legal advice; actual compliance depends on how the customer implements and uses the system; customers must determine if additional measures are needed beyond what SAP provides; when integrating non-SAP systems, customers own compliance for those products; proper system usage and security are basic compliance prerequisites that remain the customer's job</p></li>
+<li><p>Customers must carefully consider how personal data is used in SAP Business AI systems — legal/compliance requirements, obtaining proper data-subject consent, and providing transparency on personal data usage in AI systems</p></li>
+<li><p>Customers are ultimately responsible for implementing appropriate oversight processes for SAP Business AI solutions</p></li>
+<li><p>Customers are advised to implement clear governance processes and defined roles for AI system oversight</p></li>
+<li><p>SAP emphasizes AI should augment human intelligence rather than fully replace human decision-making — preserving human accountability and leveraging the complementary strengths of AI and humans</p></li>
+<li><p>Customers should weigh their own policies, industry standards, and regulatory requirements when deciding whether to label AI-generated content upon publication</p></li>
+</ul>
+<h2 id="where-to-find-this-22">Where to Find This</h2>
+<p>This is the AI-specific extension of the general shared responsibility model from Unit 1 Lesson 2 — no separate console or documentation surface; it's a governance framework to apply during any AI feature adoption decision, not a technical configuration.</p>
+<h2 id="automation-tooling-equivalent-24">Automation &amp; Tooling Equivalent</h2>
+<p>Not applicable — this is squarely a governance and accountability lesson. The practical output should be a documented AI governance policy for your organization defining oversight roles, content-labeling decisions, and PII-handling procedures specific to each AI use case adopted.</p>
+<h2 id="architects-note-24">Architect's Note</h2>
+<p>This lesson is the correct, precise answer to “if we use Joule/SAP AI and something goes wrong, whose fault is it” — and it closes the entire module by reinforcing the same shared-responsibility discipline established in Unit 1 Lesson 2, now applied specifically to AI. Use this lesson's six points directly when drafting AI governance documentation or answering compliance-audit questions about AI feature adoption.</p>
+<p><em>Source: Architecting Security for SAP BTP — “Understanding the Customer's Security Responsibilities Using AI”</em></p>
+<h1 id="module-2-summary-bridge-to-later-modules">Module 2 Summary &amp; Bridge to Later Modules</h1>
+<p>This module covered all 20 lessons of “Architecting Security for SAP Business Technology Platform,” across eight units: cloud security architecture fundamentals (RISE/GROW, shared responsibility, Build/Run/Act Securely, environment-specific security), BTP account structure (with the complete role-collection catalog), identity/access/authentication/authorization/provisioning reference architectures, hybrid landscape connectivity (Cloud Connector, principal propagation, API/UI security, Task Center), monitoring (log sources, SIEM/SOAR/Enterprise Threat Detection, data protection regulations), DevSecOps tooling (SAST via CVA/ATC, the DAST gap), security information resources (Trust Center, BTP Security Recommendations), and AI security (vulnerability taxonomy, ethics, shared responsibility for AI).</p>
+<div class="tablewrap"><table>
+
+<tbody>
+<tr class="odd">
+<td><p><strong>Where this connects to the rest of the SAP Cloud Security Architect track</strong></p>
+<ul>
+<li><p>This module substantially deepens and cross-validates your earlier BTP-focused study guide across nearly every domain — Domain 1 (Account Model) gains the exact role-template mapping table; Domain 3 (IAS/IPS) gains Proxy Mode and Secure Login Service; Domain 4 (IAG) is confirmed component-for-component; Domain 6 (DevSecOps) gains official confirmation of the CVA/ATC pairing and the explicit DAST-tooling gap; Domain 7 (Data &amp; AI Security) gains a complete AI vulnerability taxonomy and the four-regulation compliance landscape; Domain 8 (Cross-Cloud Capstone) gains the full shared-responsibility-model breakdown by service type.</p></li>
+<li><p>Module 1's classic ABAP authorization material connects directly via Secure Login Service (X.509-based SSO bridging SAP GUI into cloud identity) and the shared “principle of one” design philosophy visible in both the Business User Concept and the ABAP Environment's released-objects approach.</p></li>
+<li><p>The direct-vs-tunneled-access decision table and the Cloud-Connector-vs-reverse-proxy comparison are ready-made, interview-grade artifacts for a portfolio or technical interview.</p></li>
+</ul></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="whats-next">What's Next</h2>
+<p>Per your direction, modules are built one at a time. The next module in this series:</p>
+<ul>
+<li><p>Module 3 — Managing Security and Administration in SAP Analytics Cloud (18 lessons): SAC administration fundamentals, user/team/role management, content and object-level security, data access control and model data privacy, SAML/custom authentication, and content lifecycle management.</p></li>
+</ul>
+</article></div></section>
+<footer class="site"><div class="wrap"><p><b>John Kayode-Abusi</b><br>Cybersecurity Engineering Practitioner | Security across AI, Cloud, Product, Platform, Infrastructure and ERP<br>linkedin.com/in/johnkayode-abusi &middot; YouTube: @SecureTechWithJKA</p><p>A dagger (&dagger;) marks a claim I could not fully confirm. Confirm it in your own tenant before presenting it as fact. Click paths, menu names and transaction codes change between releases. Learning notes, not SAP documentation.</p><p><a href="https://github.com/jkayodeabusi/sap-security-learning">Source on GitHub</a></p></div></footer>
+</body>
+</html>

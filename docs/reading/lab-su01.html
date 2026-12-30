@@ -1,0 +1,186 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hands-on lab: SU01 users (stage 0 and 1) | SAP Security, End to End</title>
+<meta name="description" content="Hands-on lab: SU01 users (stage 0 and 1)">
+<meta name="author" content="John Kayode-Abusi">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../viewer.css">
+<style>:root{--accent:#3b39c9}</style>
+</head>
+<body>
+<header class="bar"><div class="wrap"><a class="brand" href="../index.html">SAP Security, End to End</a><nav aria-label="Pages"><a href="../index.html">Map</a><a href="../s4hana.html">S/4HANA</a><a href="../hana.html">HANA</a><a href="../btp.html">BTP</a><a href="../grc-iag.html">GRC + IAG</a><a href="../diagram.html">Diagram</a><a href="../library.html" aria-current="page">Library</a></nav></div></header>
+<div class="hero" style="padding:28px 0 18px"><div class="wrap"><p class="kicker"><a href="../library.html" style="color:inherit">Library</a> / Study material</p>
+<h1 style="font-size:clamp(26px,4vw,38px)">Hands-on lab: SU01 users (stage 0 and 1)</h1>
+<div class="btns"><a class="btn" href="https://github.com/jkayodeabusi/sap-security-learning/raw/main/study-material/Stage0_1_SU01_Hands_On_Lab.docx">Download the .docx</a></div></div></div>
+<section><div class="wrap"><details class="toc"><summary>Contents (10 sections)</summary><ol><li><a href="#before-you-touch-anything-read-this">Before You Touch Anything: Read This</a></li><li><a href="#stage-0-safety-reconnaissance-do-this-first-always">Stage 0 — Safety Reconnaissance (Do This First, Always)</a></li><li><a href="#find-out-what-youre-actually-allowed-to-do">Find Out What You&#x27;re Actually Allowed to Do</a></li><li><a href="#understand-the-client-youre-working-in">Understand the Client You&#x27;re Working In</a></li><li><a href="#stage-1-su01-hands-on-exercises">Stage 1 — SU01 Hands-On Exercises</a></li><li><a href="#display-your-own-user-master-record-in-full">Display Your Own User Master Record in Full</a></li><li><a href="#create-a-clearly-marked-test-user-if-you-have-change-access">Create a Clearly-Marked Test User (If You Have Change Access)</a></li><li><a href="#investigate-what-your-own-roles-actually-grant">Investigate What Your Own Roles Actually Grant</a></li><li><a href="#observe-the-five-user-types-without-creating-any">Observe the Five User Types Without Creating Any</a></li><li><a href="#whats-next">What&#x27;s Next</a></li></ol></details><article class="reading"><p><strong>SAP BTP &amp; CLOUD SECURITY ARCHITECT</strong></p>
+<p><strong>HANDS-ON LAB: ABAP AUTHORIZATION EXERCISES</strong></p>
+<p><em>For a shared SAP GUI system — Stage 0 (Safety Reconnaissance) and Stage 1 (SU01 Exercises)</em></p>
+<p>Written specifically for practicing on a shared, live-config system — not a private sandbox — where the default is always the safest possible action</p>
+<p>Prepared for</p>
+<p><strong>John Kayode-Abusi</strong></p>
+<p>Product Security Leader | Multi-Cloud, AI &amp; Data, Platform &amp; Software, Governance &amp; Assurance (GA)</p>
+
+<h1 id="before-you-touch-anything-read-this">Before You Touch Anything: Read This</h1>
+<p>Your favorites list — real folders like Bank, FI-GL, MM, SD, CONTROLLING, plus SPRO and FAGL_ACTIVATE_OP — tells us this is a genuine, configured system with real business processes running on it, not an empty training shell. That almost certainly means other real people rely on this system, and it may be a client demo environment, an internal training tenant shared across a team, or something similar. You do not yet know your own access level. Both of those facts together mean the same thing: assume every action could have a consequence until you've confirmed otherwise, and never assume 'it's just a test' the way you would on a fully private sandbox.</p>
+<div class="tablewrap"><table>
+
+<tbody>
+<tr class="odd">
+<td><p><strong>The Three Rules for This Entire Lab</strong></p>
+<ul>
+<li><p>Display before Change, always. Every transaction in SAP GUI has a Display mode and a Change mode, usually two different buttons or two different transaction code variants (e.g., SU01 vs. SU01D). Use Display first, every single time, before you ever touch Change.</p></li>
+<li><p>Only ever create or modify test data that has your name or a clearly personal marker in it (e.g., a user ID like ZTEST_JKA or ZZJKA_LAB). Never edit an existing real user, real role, or real master record that you did not create yourself.</p></li>
+<li><p>If you are not sure whether an action is reversible, stop and ask before proceeding — in SAP, some actions (like deleting change documents or certain mass operations) are not cleanly undoable the way a cloud console's confirmation dialog often is.</p></li>
+</ul></td>
+</tr>
+</tbody>
+</table></div>
+<h1 id="stage-0-safety-reconnaissance-do-this-first-always">Stage 0 — Safety Reconnaissance (Do This First, Always)</h1>
+<p><strong>EXERCISE 0.1</strong></p>
+<h1 id="find-out-what-youre-actually-allowed-to-do">Find Out What You're Actually Allowed to Do</h1>
+<p><em>Before any hands-on exercise, confirm your own authorizations using the safest, purely read-only tools available.</em></p>
+<p><strong>Risk level: SAFE — fully read-only, changes nothing</strong></p>
+<h2 id="what-youre-doing">What You're Doing</h2>
+<p>Every SAP user has a User Buffer — the complete, in-memory list of everything they're currently authorized to do, built at logon. Rather than guessing what you can do by trial and error on a live system, you can display this directly and know for certain before you start.</p>
+<h2 id="steps">Steps</h2>
+<p><strong>SU53</strong> Display Authorization Check — shows your own last failed authorization check, if any</p>
+<p><strong>SU56</strong> Analyze User Buffer — shows everything currently granted to you</p>
+<blockquote>
+<p><strong>1.</strong> In the transaction field (top left, where you'd type a transaction code), enter SU56 and press Enter.</p>
+<p><strong>2.</strong> Review the full list of authorization objects and values in your buffer. This is a read-only display — there is nothing to accidentally change here.</p>
+<p><strong>3.</strong> Specifically look for whether you have any values under authorization object S_USER_GRP, S_USER_AGR, or S_USER_TCD — these govern whether you can view or edit users and roles at all. If none appear, you very likely have display-only or no access to user administration, and Stage 1 of this lab will need to stay in Display mode only.</p>
+<p><strong>4.</strong> Separately, enter transaction SU01 (not SU01D) and try to Display (not Change) your own user record, or a colleague's if you know a valid, safe test ID — if the system lets you in and shows data with no error, you have at least Display authorization for user master records.</p>
+<p><strong>5.</strong> Attempt to switch that same SU01 screen from Display to Change mode (there is usually a pencil/Change icon). If the system throws an authorization error, that tells you definitively that you do NOT have Change access — which is valuable, confirmed information, not a failure.</p>
+</blockquote>
+<h2 id="what-you-should-learn-from-this">What You Should Learn From This</h2>
+<p>By the end of this exercise you should know, with certainty rather than guesswork: whether you can view user master records, whether you can edit them, and whether you have any role-maintenance-related authorizations at all. Write this down before continuing — it determines which later exercises in this lab you can actually perform versus which ones you can only read and understand conceptually.</p>
+<h2 id="architects-note">Architect's Note</h2>
+<p>This exercise is itself a real, resume-worthy skill, not just a preliminary step. Knowing how to determine your own effective permissions on an unfamiliar system using SU53 and SU56 — rather than assuming, or worse, testing destructively — is exactly the kind of discipline a security architect is expected to have on day one of any real client engagement.</p>
+<p><strong>EXERCISE 0.2</strong></p>
+<h1 id="understand-the-client-youre-working-in">Understand the Client You're Working In</h1>
+<p><em>Confirm exactly which SAP client you're logged into, and what that means for risk.</em></p>
+<p><strong>Risk level: SAFE — fully read-only, changes nothing</strong></p>
+<h2 id="what-youre-doing-1">What You're Doing</h2>
+<p>An SAP system can host multiple clients — self-contained business units within the same technical system, identified by a three-digit client number (e.g., 100, 200, 800). Some clients in a landscape are genuine production data; others are sandbox, training, or quality-assurance clients meant for exactly this kind of practice. Knowing which one you're in changes how cautious you need to be.</p>
+<h2 id="steps-1">Steps</h2>
+<blockquote>
+<p><strong>1.</strong> Look at the very top of your SAP GUI window, or check System &gt; Status from the menu bar — this shows your current Client, System ID, and User.</p>
+<p><strong>2.</strong> Note the Client number specifically.</p>
+<p><strong>3.</strong> If you know who granted you access to this system, ask them directly and explicitly: 'Is client [number] a sandbox/training client, or does it contain live production or client-facing data?' Do not assume based on the client number alone — numbering conventions vary by organization.</p>
+</blockquote>
+<h2 id="what-you-should-learn-from-this-1">What You Should Learn From This</h2>
+<p>A definitive answer to whether you're in a safe practice space or something more sensitive. If nobody can confirm this for you quickly, treat the system as sensitive by default until you know otherwise — that's the safer assumption in the absence of certainty.</p>
+<h2 id="architects-note-1">Architect's Note</h2>
+<p>Client awareness is a foundational habit in real SAP work — experienced consultants check System &gt; Status almost reflexively before doing anything in an unfamiliar session, precisely because working in the wrong client is one of the most common and most embarrassing mistakes a new SAP practitioner makes.</p>
+<h1 id="stage-1-su01-hands-on-exercises">Stage 1 — SU01 Hands-On Exercises</h1>
+<p><strong>EXERCISE 1.1</strong></p>
+<h1 id="display-your-own-user-master-record-in-full">Display Your Own User Master Record in Full</h1>
+<p><em>Walk through every tab of SU01 on a record you're explicitly allowed to see — your own.</em></p>
+<p><strong>Risk level: SAFE — Display mode only</strong></p>
+<h2 id="concept-being-practiced">Concept Being Practiced</h2>
+<p>The user master record has ten functional areas: Address, Documentation, Logon Data, SNC, Defaults, Parameters, Roles, Profiles, Groups, Personalization, and License Data. This exercise is about seeing all ten in a real system, on data you're unambiguously authorized to view.</p>
+<h2 id="steps-2">Steps</h2>
+<p><strong>SU01</strong> User Maintenance — ensure you select Display, not Change</p>
+<blockquote>
+<p><strong>1.</strong> Enter SU01, type your own user ID, and select the Display icon (usually a magnifying glass, distinct from the Change pencil icon).</p>
+<p><strong>2.</strong> Work through each tab in order: Address, Logon Data, SNC, Defaults, Parameters, Roles, Profiles, Personalization, License Data.</p>
+<p><strong>3.</strong> On the Logon Data tab specifically, note your own User Type (almost certainly Dialog, since you're logging in interactively) and whether a Security Policy is assigned.</p>
+<p><strong>4.</strong> On the Roles tab, write down every role currently assigned to you, along with any validity dates shown.</p>
+<p><strong>5.</strong> On the Profiles tab, note whether you see any generated profiles listed here directly — if you do, this is informational only; remember from the classic authorization concept that profiles should be assigned via roles, not directly, and seeing direct profile assignment on a real system is itself a useful, real-world observation about that landscape's role hygiene.</p>
+</blockquote>
+<h2 id="what-to-capture">What to Capture</h2>
+<p>Write down the exact role names assigned to you. You'll use this list in Exercise 1.3 to investigate what those roles actually grant.</p>
+<h2 id="architects-note-2">Architect's Note</h2>
+<p>This is the single safest possible exercise in this entire lab — you cannot break anything by displaying your own record — and it's also genuinely useful groundwork, since understanding your own access is the necessary first step before you can reason about anyone else's.</p>
+<p><strong>EXERCISE 1.2</strong></p>
+<h1 id="create-a-clearly-marked-test-user-if-you-have-change-access">Create a Clearly-Marked Test User (If You Have Change Access)</h1>
+<p><em>Only attempt this if Exercise 0.1 confirmed you have Change authorization for user master records.</em></p>
+<p><strong>Risk level: CAUTION — creates a real user record; use a distinct test naming convention</strong></p>
+<h2 id="before-you-start">Before You Start</h2>
+<div class="tablewrap"><table>
+
+<tbody>
+<tr class="odd">
+<td><p><strong>Only proceed if all three are true</strong></p>
+<ul>
+<li><p>Exercise 0.1 confirmed you have Change access to SU01, not just Display.</p></li>
+<li><p>You have explicit permission from whoever administers this system to create test users on it.</p></li>
+<li><p>You have agreed on a naming convention that makes your test users unmistakably identifiable (e.g., a prefix like ZZJKA or a suffix like _TEST) so nobody else on the system mistakes them for real accounts.</p></li>
+</ul></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="concept-being-practiced-1">Concept Being Practiced</h2>
+<p>Creating a user master record from scratch, understanding which fields are genuinely required versus optional, and setting appropriate defaults — the exact mechanics covered in Part 1 of your learning series.</p>
+<h2 id="steps-3">Steps</h2>
+<p><strong>SU01</strong> User Maintenance — Create</p>
+<blockquote>
+<p><strong>1.</strong> Enter SU01, type a clearly-marked test username (e.g., ZZJKA_TEST01), and select Create.</p>
+<p><strong>2.</strong> On the Address tab, enter only the minimum required field — Last Name — to directly observe that this is genuinely the only mandatory field, exactly as covered in your learning material.</p>
+<p><strong>3.</strong> On the Documentation tab, enter a Description that makes the purpose of this account unmistakable — something like 'Personal test user created by [your name] for authorization lab exercises, safe to delete.'</p>
+<p><strong>4.</strong> On the Logon Data tab, set an initial password and choose User Type Dialog. Note the Security Policy field — leave it at its default unless you've been told otherwise.</p>
+<p><strong>5.</strong> Save. Do not yet assign any roles — that's the next exercise.</p>
+</blockquote>
+<h2 id="what-to-capture-1">What to Capture</h2>
+<p>A screenshot or note of the exact username you created, so you (or a system administrator) can clean it up later if needed.</p>
+<h2 id="architects-note-3">Architect's Note</h2>
+<p>Notice how much of this exercise is about discipline — naming convention, documentation, minimum necessary fields — rather than raw technical difficulty. That discipline is precisely what separates a security-minded administrator from someone who happens to know which buttons to click.</p>
+<p><strong>EXERCISE 1.3</strong></p>
+<h1 id="investigate-what-your-own-roles-actually-grant">Investigate What Your Own Roles Actually Grant</h1>
+<p><em>Use the User Information System to answer 'what can I actually do, and why' with certainty, not assumption.</em></p>
+<p><strong>Risk level: SAFE — fully read-only, changes nothing</strong></p>
+<h2 id="concept-being-practiced-2">Concept Being Practiced</h2>
+<p>This is the real day-to-day investigative skill of authorization work: given a role name, determining exactly which transactions, objects, and field values it grants — the same workflow used to validate a role during a real access review.</p>
+<h2 id="steps-4">Steps</h2>
+<p><strong>SUIM or SU01 &gt; Roles tab</strong> The User Information System, or drilling in directly from your own user record</p>
+<blockquote>
+<p><strong>1.</strong> Take one role name from your list in Exercise 1.1. In SU01's Roles tab, double-click that role name to drill directly into it, or navigate to it via SUIM's role-search options.</p>
+<p><strong>2.</strong> Review the role's Menu tab to see which transactions it grants access to.</p>
+<p><strong>3.</strong> Review its Authorizations tab to see the underlying authorization objects and the specific field values assigned — for example, if it includes an object like F_BKPF_BUK (financial document company code authorization), note which company codes and which activities (create, change, display) are actually permitted.</p>
+<p><strong>4.</strong> Pick one specific transaction code you saw in the role's menu, and confirm via SE93 (Display Transaction) which authorization object that transaction itself checks — then trace whether your role's authorization data actually satisfies that check.</p>
+</blockquote>
+<h2 id="what-to-capture-2">What to Capture</h2>
+<p>Pick one authorization object from a role you reviewed, and write a one-sentence plain-language explanation of what it controls — e.g., 'F_BKPF_BUK controls which company codes a user can post financial documents to, and at what activity level.'</p>
+<h2 id="architects-note-4">Architect's Note</h2>
+<p>This single workflow — role name to menu to authorization object to field values to the transaction's own check — is the exact investigative sequence a real access review or audit response requires. Practicing it on your own, already-authorized access is the safest possible way to build fluency before you're ever asked to investigate someone else's.</p>
+<p><strong>EXERCISE 1.4</strong></p>
+<h1 id="observe-the-five-user-types-without-creating-any">Observe the Five User Types Without Creating Any</h1>
+<p><em>Recognize Dialog, System, Communication, Service, and Reference user types on real, existing accounts — by displaying, not creating.</em></p>
+<p><strong>Risk level: SAFE — Display mode only</strong></p>
+<h2 id="concept-being-practiced-3">Concept Being Practiced</h2>
+<p>Real systems almost always contain examples of multiple user types beyond your own Dialog account — particularly System users for background jobs and RFC connections. Recognizing these on sight, and understanding why each exists, is a practical skill this exercise builds without requiring you to create anything.</p>
+<h2 id="steps-5">Steps</h2>
+<p><strong>SU01 (Display only)</strong> User Maintenance</p>
+<blockquote>
+<p><strong>1.</strong> In SU01, use the value help (F4) on the username field, or use SUIM's user search, to browse the list of existing users in this client — display only, do not open any of them in Change mode.</p>
+<p><strong>2.</strong> Look specifically for usernames that don't look like personal names — these are frequently System or Service users used for background processing or interfaces (in this system's context, potentially related to the Connector for Multi-Bank Connectivity folder visible in your SAP Menu, which likely relies on technical communication users).</p>
+<p><strong>3.</strong> Display one such account (read-only) and check its Logon Data tab to confirm its User Type.</p>
+<p><strong>4.</strong> Note the differences you observe versus your own Dialog account — System users typically show no interactive logon history and different password-check behavior.</p>
+</blockquote>
+<h2 id="what-to-capture-3">What to Capture</h2>
+<p>One example username of a non-Dialog user type you found, and its User Type, purely for your own notes — do not record or share any password or sensitive credential information, only the type classification itself.</p>
+<h2 id="architects-note-5">Architect's Note</h2>
+<p>Being able to look at a list of usernames on an unfamiliar system and immediately distinguish 'this is a real person's account' from 'this is a technical account for an interface or background job' is a genuinely practical skill — it's often the very first thing you do when starting a security review on a system you've never seen before.</p>
+<h1 id="whats-next">What's Next</h1>
+<p>Stage 0 confirmed exactly what you're authorized to do on this system. Stage 1 gave you real, hands-on reps with the user master record — display, investigation, and (if your access allows) safe test-user creation — all scoped to protect the shared system you're working on.</p>
+<div class="tablewrap"><table>
+
+<tbody>
+<tr class="odd">
+<td><p><strong>Once you've completed Stage 0 and Stage 1</strong></p>
+<ul>
+<li><p>Report back what you found in Exercise 0.1 — specifically, whether you have Change access to SU01 and PFCG — since that determines exactly how the next stage (PFCG role-building exercises) needs to be scoped for your actual access level.</p></li>
+<li><p>If you confirmed Change access, Stage 2 will walk through building a single role from scratch, safely, using the same ZZJKA-style naming convention, following the standard/derived/composite role mechanics from your learning series.</p></li>
+<li><p>If you only have Display access, Stage 2 can instead focus entirely on role investigation and authorization tracing across the real roles already in this system — which is itself extremely valuable, audit-relevant practice.</p></li>
+</ul></td>
+</tr>
+</tbody>
+</table></div>
+<p>Either way — tell me what Exercise 0.1 revealed, and we'll build the next stage around your actual access, not a guess.</p>
+</article></div></section>
+<footer class="site"><div class="wrap"><p><b>John Kayode-Abusi</b><br>Cybersecurity Engineering Practitioner | Security across AI, Cloud, Product, Platform, Infrastructure and ERP<br>linkedin.com/in/johnkayode-abusi &middot; YouTube: @SecureTechWithJKA</p><p>A dagger (&dagger;) marks a claim I could not fully confirm. Confirm it in your own tenant before presenting it as fact. Click paths, menu names and transaction codes change between releases. Learning notes, not SAP documentation.</p><p><a href="https://github.com/jkayodeabusi/sap-security-learning">Source on GitHub</a></p></div></footer>
+</body>
+</html>

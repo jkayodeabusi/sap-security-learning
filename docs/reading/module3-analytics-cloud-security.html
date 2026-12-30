@@ -1,0 +1,785 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 3: SAP Analytics Cloud security | SAP Security, End to End</title>
+<meta name="description" content="Module 3: SAP Analytics Cloud security">
+<meta name="author" content="John Kayode-Abusi">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../viewer.css">
+<style>:root{--accent:#3b39c9}</style>
+</head>
+<body>
+<header class="bar"><div class="wrap"><a class="brand" href="../index.html">SAP Security, End to End</a><nav aria-label="Pages"><a href="../index.html">Map</a><a href="../s4hana.html">S/4HANA</a><a href="../hana.html">HANA</a><a href="../btp.html">BTP</a><a href="../grc-iag.html">GRC + IAG</a><a href="../diagram.html">Diagram</a><a href="../library.html" aria-current="page">Library</a></nav></div></header>
+<div class="hero" style="padding:28px 0 18px"><div class="wrap"><p class="kicker"><a href="../library.html" style="color:inherit">Library</a> / Study material</p>
+<h1 style="font-size:clamp(26px,4vw,38px)">Module 3: SAP Analytics Cloud security</h1>
+<div class="btns"><a class="btn" href="https://github.com/jkayodeabusi/sap-security-learning/raw/main/study-material/Module3_SAP_Analytics_Cloud_Security.docx">Download the .docx</a></div></div></div>
+<section><div class="wrap"><details class="toc"><summary>Contents (21 sections)</summary><ol><li><a href="#how-this-module-fits-the-series">How This Module Fits the Series</a></li><li><a href="#discovering-key-concepts-of-administration">Discovering Key Concepts of Administration</a></li><li><a href="#discovering-key-concepts-of-content-security">Discovering Key Concepts of Content Security</a></li><li><a href="#introducing-the-scenario">Introducing the Scenario</a></li><li><a href="#creating-and-maintaining-users-in-sap-analytics-cloud">Creating and Maintaining Users in SAP Analytics Cloud</a></li><li><a href="#creating-teams-in-sap-analytics-cloud">Creating Teams in SAP Analytics Cloud</a></li><li><a href="#creating-and-assigning-roles-in-sap-analytics-cloud">Creating and Assigning Roles in SAP Analytics Cloud</a></li><li><a href="#validating-application-security">Validating Application Security</a></li><li><a href="#managing-files-and-folders">Managing Files and Folders</a></li><li><a href="#validating-object-level-security">Validating Object Level Security</a></li><li><a href="#securing-data-using-data-access-control">Securing Data Using Data Access Control</a></li><li><a href="#securing-data-using-model-data-privacy">Securing Data Using Model Data Privacy</a></li><li><a href="#working-with-lifecycle-management">Working with Lifecycle Management</a></li><li><a href="#exporting-content-from-the-sap-analytics-cloud-content-network">Exporting Content from the SAP Analytics Cloud Content Network</a></li><li><a href="#importing-content-to-the-sap-analytics-cloud-content-network">Importing Content to the SAP Analytics Cloud Content Network</a></li><li><a href="#monitoring-an-sap-analytics-cloud-system">Monitoring an SAP Analytics Cloud System</a></li><li><a href="#tracking-sap-analytics-cloud-performance">Tracking SAP Analytics Cloud Performance</a></li><li><a href="#enabling-a-custom-saml-identity-provider">Enabling a Custom SAML Identity Provider</a></li><li><a href="#managing-users-using-saml-attributes">Managing Users Using SAML Attributes</a></li><li><a href="#extending-custom-authentication-options">Extending Custom Authentication Options</a></li><li><a href="#module-3-summary-bridge-to-the-rest-of-the-series">Module 3 Summary &amp;amp; Bridge to the Rest of the Series</a></li></ol></details><article class="reading"><p><strong>SAP CLOUD SECURITY ARCHITECT</strong></p>
+<p><strong>STUDENT LEARNING GUIDE — MODULE 3</strong></p>
+<p><em>Managing Security and Administration in SAP Analytics Cloud</em></p>
+<p>Users, teams, roles, object and data-level security, lifecycle management, monitoring, and custom SAML authentication</p>
+<p>Prepared for</p>
+<p><strong>John Kayode-Abusi</strong></p>
+<p>Product Security Leader | AI, Data, Cloud &amp; SWE</p>
+
+<h1 id="how-this-module-fits-the-series">How This Module Fits the Series</h1>
+<p>This is Module 3 of the SAP Cloud Security Architect learning guide series, built entirely from SAP Learning's official course pages. It covers all 18 substantive lessons of “Managing Security and Administration in SAP Analytics Cloud,” across six units: Exploring Content Security and Administration, Creating and Managing Users and Roles, Securing Content and Objects, Securing Data, Transporting Content with Lifecycle Management, Monitoring and Tracking Performance, and Configuring Custom and Optional Authentication.</p>
+<p>This course runs an unusually good running business scenario throughout: you play the SAP Analytics Cloud administrator for “The Mock Company,” which operates HR and Finance units across two regions (North America and Overseas), each with global managers (see all regions) and regional managers (see only their region). This guide preserves that scenario throughout, since the concrete role names (HR_Adhoc_NA, Finance_Users_NA, HR_SACADM model, and so on) make the security mechanics far more legible than abstract examples.</p>
+<div class="tablewrap"><table>
+
+<tbody>
+<tr class="odd">
+<td><p><strong>How this guide is organized</strong></p>
+<ul>
+<li><p>Each lesson follows: Concept, Where to Find This (the actual SAC screen path), Automation &amp; Tooling Equivalent (the User and Team Provisioning API, where it applies), and Architect's Note.</p></li>
+<li><p>A small number of lessons in this course are video-only with minimal text content on the learning platform; these are marked accordingly and kept brief rather than padded.</p></li>
+<li><p>This module is the most UI-concrete of the series so far — SAC's Security area (Users, Teams, Roles) and its two distinct data-security layers (Data Access Control and Model Data Privacy) are documented at click-through depth.</p></li>
+</ul></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>UNIT 1 · LESSON 1</strong></p>
+<h1 id="discovering-key-concepts-of-administration">Discovering Key Concepts of Administration</h1>
+<p><em>Foundational SAC administration vocabulary — authentication, connections, front/back end, and architecture.</em></p>
+<p><strong>Key references:</strong> Video-only lesson, no substantive text content</p>
+<h2 id="concept">Concept</h2>
+<p>This lesson is a short video introduction to foundational SAC administration concepts: authentication, connections, front-end/back-end architecture, and how SAC's overall system architecture fits together. No detailed text content accompanies the video on the learning platform.</p>
+<h2 id="where-to-find-this">Where to Find This</h2>
+<p>Not applicable — this is a conceptual orientation lesson, not a console walkthrough.</p>
+<h2 id="architects-note">Architect's Note</h2>
+<p>This lesson exists purely to prime the vocabulary used throughout the rest of the course — the substantive content begins with the next lesson and, more concretely, with Unit 2's user/team/role mechanics.</p>
+<p><em>Source: Managing Security and Administration in SAP Analytics Cloud — “Discovering Key Concepts of Administration”</em></p>
+<p><strong>UNIT 1 · LESSON 2</strong></p>
+<h1 id="discovering-key-concepts-of-content-security">Discovering Key Concepts of Content Security</h1>
+<p><em>The five building blocks of SAC security: users, teams, roles, permissions, and licenses.</em></p>
+<p><strong>Key references:</strong> Video-only lesson, no substantive text content</p>
+<h2 id="concept-1">Concept</h2>
+<p>A short video introducing the key concepts used throughout SAC security: users, teams, roles, permissions, licenses, and general best practice. No detailed text content accompanies the video on the learning platform.</p>
+<h2 id="where-to-find-this-1">Where to Find This</h2>
+<p>Not applicable — conceptual orientation only.</p>
+<h2 id="architects-note-1">Architect's Note</h2>
+<p>The five concepts named here — users, teams, roles, permissions, licenses — are the exact five pillars this entire module is organized around. Treat this lesson's title as the module's own table of contents in miniature.</p>
+<p><em>Source: Managing Security and Administration in SAP Analytics Cloud — “Discovering Key Concepts of Content Security”</em></p>
+<p><strong>UNIT 1 · LESSON 3</strong></p>
+<h1 id="introducing-the-scenario">Introducing the Scenario</h1>
+<p><em>The Mock Company — the running business scenario used in every lesson, demo, and exercise for the rest of the course.</em></p>
+<p><strong>Key references:</strong> None (business scenario setup)</p>
+<h2 id="concept-2">Concept</h2>
+<p>SAP Analytics Cloud is a SaaS analytics platform. From this lesson forward, you take on the role of the SAC administrator for The Mock Company, a business operating in two regions — North America and Overseas — with HR and Finance units, management teams, business users, and analysts in both regions.</p>
+<h3 id="the-business-requirements-driving-every-later-exercise">The business requirements driving every later exercise</h3>
+<ul>
+<li><p>The HR team uses SAC for analytics capabilities to build HR stories, and plans to use the Smart Predict and Analytics Designer features</p></li>
+<li><p>The Finance team uses SAC for analytics and financial planning</p></li>
+<li><p>Teams should only see the folders, stories, and models relevant to their own department</p></li>
+<li><p>HR and Finance each have global managers (see data for all regions, within their division) and regional managers (see only their region's data, within their division)</p></li>
+</ul>
+<h3 id="sap-analytics-cloud-themes">SAP Analytics Cloud themes</h3>
+<p>Four Horizon themes are available: SAP Morning Horizon (light), SAP Evening Horizon (dark), SAP Horizon High Contrast Light, and SAP Horizon High Contrast Dark — selectable per-user in Settings. During the SAP Belize-to-Horizon transition period, both theme families may appear side by side.</p>
+<h2 id="where-to-find-this-2">Where to Find This</h2>
+<p>This is the business-scenario framing referenced throughout every subsequent lesson's exercises — not a console feature itself.</p>
+<h2 id="automation-tooling-equivalent">Automation &amp; Tooling Equivalent</h2>
+<p>Not applicable — this is scenario-setting, not a technical mechanism.</p>
+<h2 id="architects-note-2">Architect's Note</h2>
+<p>The global-manager-vs-regional-manager permission split described here is precisely the pattern that Data Access Control (Unit 3) and Model Data Privacy (Unit 3) exist to implement — keep this scenario in mind as the concrete “why” when those two lessons get technical. This is also a genuinely reusable teaching scenario for your own training content: two regions, two departments, two manager tiers is a clean, minimal-but-complete permission model to demonstrate.</p>
+<p><em>Source: Managing Security and Administration in SAP Analytics Cloud — “Introducing the Scenario”</em></p>
+<p><strong>UNIT 2 · LESSON 1</strong></p>
+<h1 id="creating-and-maintaining-users-in-sap-analytics-cloud">Creating and Maintaining Users in SAP Analytics Cloud</h1>
+<p><em>Manual and CSV-based user creation, the full user profile field set, and the deactivate/delete lifecycle.</em></p>
+<p><strong>Key references:</strong> Security &gt; Users page</p>
+<h2 id="concept-3">Concept</h2>
+<p>Two ways to create users under SAC's default authentication provider: individually from the Users page, or in bulk via CSV import. (Dynamic user creation with a custom SAML IdP is covered separately in Unit 6.)</p>
+<h3 id="mandatory-and-optional-user-fields">Mandatory and optional user fields</h3>
+<div class="tablewrap"><table>
+
+<thead>
+<tr class="header">
+<th><strong>Field</strong></th>
+<th><strong>Requirement</strong></th>
+<th><strong>Notes</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>User ID</td>
+<td>Mandatory</td>
+<td>Unique, uppercase, alphanumeric + underscores only, max 20 characters</td>
+</tr>
+<tr class="even">
+<td>Last Name</td>
+<td>Mandatory</td>
+<td>First Name and Display Name recommended in addition</td>
+</tr>
+<tr class="odd">
+<td>Email</td>
+<td>Mandatory</td>
+<td>New users receive an activation email</td>
+</tr>
+<tr class="even">
+<td>Manager</td>
+<td>Optional</td>
+<td>Approves the user's self-service role requests</td>
+</tr>
+<tr class="odd">
+<td>Roles</td>
+<td>Optional at creation</td>
+<td>If default roles exist, leaving this blank auto-assigns them on Save</td>
+</tr>
+<tr class="even">
+<td>Licenses</td>
+<td>Automatic</td>
+<td>Determined entirely by the roles assigned, not set directly</td>
+</tr>
+</tbody>
+</table></div>
+<p>The User Profile behaves like a business card (name, phone, etc.) and is visible system-wide, e.g., to identify discussion participants. Profile Settings (user-editable) include profile picture, language, Data Access Language (for live-data-connection stories — defaults to the Language setting if unset), date/time/number/scale formatting, and email notification preferences.</p>
+<p>Password behavior depends on the identity provider: with SAP Cloud Identity, users select Edit Profile &amp; Change Password from Profile Settings, triggering a reset-link email. With a custom SAML IdP, there is no such option — users must contact the SAML IdP administrator directly to change their password.</p>
+<h2 id="where-to-find-this-3">Where to Find This</h2>
+<p><strong>Security &gt; Users</strong> Primary page for individual creation, CSV import/export, deactivation, and deletion</p>
+<blockquote>
+<p><strong>1.</strong> Select Add in the Users page toolbar to insert a new row; fill in required fields; select Save — Licenses auto-populate from assigned Roles.</p>
+<p><strong>2.</strong> For bulk creation: select Export Users first to get a correctly-columned CSV template, populate it with new user data, then Import.</p>
+<p><strong>3.</strong> Select Create Mapping after upload to map CSV source columns to SAC parameters (User ID, First/Last/Display Name, Email, Manager, Roles, Mobile, Phone, Office Location, Function Area, Job Title, plus numerous UI-preference parameters).</p>
+</blockquote>
+<h3 id="deactivate-modify-and-delete">Deactivate, modify, and delete</h3>
+<ul>
+<li><p>Deactivate: selected user can no longer log on; licenses are temporarily revoked and reallocatable; scheduled data refreshes and publications owned by the user pause; the user is NOT deleted or removed from teams</p></li>
+<li><p>Reactivate: login resumes immediately, scheduled refreshes/publications resume, licenses reassigned based on role</p></li>
+<li><p>Modify via CSV: export, edit (remove unwanted columns/rows, never modify User ID), re-import — bulk deactivation is possible by setting Is User Deactivated to True for target rows</p></li>
+<li><p>Delete: requires choosing what happens to the user's content — either transfer all content (private, public, shared; model/connection ownership included) to a new owner, or delete private files and transfer only public/shared content. The manager is the default transfer target but can be changed. By default only Admin/BI Admin roles can perform this transfer; a custom role needs the explicit Ownership of Content permission to do so.</p></li>
+</ul>
+<h2 id="automation-tooling-equivalent-1">Automation &amp; Tooling Equivalent</h2>
+<p>The User and Team Provisioning API (covered fully in Unit 6 Lesson 2) allows programmatic create/read/update/delete of users and teams, setting profile preferences, and assigning existing roles — it cannot create new roles. For bulk operations beyond what CSV import supports, this API is the correct automation surface.</p>
+<h2 id="architects-note-3">Architect's Note</h2>
+<p>The User ID's hard 20-character, uppercase-alphanumeric-plus-underscore constraint is a real naming-convention constraint to design around before bulk-importing thousands of users — retrofitting a naming scheme after the fact means deleting and recreating users, which is destructive to content ownership. Design the ID scheme first.</p>
+<p><em>Source: Managing Security and Administration in SAP Analytics Cloud — “Creating and Maintaining Users in SAP Analytics Cloud”</em></p>
+<p><strong>UNIT 2 · LESSON 2</strong></p>
+<h1 id="creating-teams-in-sap-analytics-cloud">Creating Teams in SAP Analytics Cloud</h1>
+<p><em>Teams as the collaboration/sharing unit — immutable names, one-per-team folders, and multi-team membership.</em></p>
+<p><strong>Key references:</strong> Security &gt; Teams page</p>
+<h2 id="concept-4">Concept</h2>
+<p>Teams are groups of users who collaborate on the same stories and share access to folders/objects. (SAML-attribute-based dynamic team assignment is covered later in Unit 6.)</p>
+<h3 id="key-constraints-when-creating-teams">Key constraints when creating teams</h3>
+<ul>
+<li><p>Teams cannot be renamed once created</p></li>
+<li><p>Permitted characters: upper/lowercase letters, numbers, underscores, hash marks, ampersands — no spaces</p></li>
+<li><p>Maximum Team Name length: 127 characters</p></li>
+<li><p>Optional “Create a Folder” adds a team folder under System; members get automatic full access but cannot delete or export it, and it can only be shared within the team — recommendation is to leave this unchecked at creation</p></li>
+<li><p>A team must have at least one user; the creator is auto-added but can be removed after others join</p></li>
+<li><p>A user can belong to multiple teams</p></li>
+<li><p>Teams cannot be exported/imported between SAC tenants (a genuine lifecycle-management constraint, revisited in Unit 5)</p></li>
+</ul>
+<h2 id="where-to-find-this-4">Where to Find This</h2>
+<p><strong>Security &gt; Teams</strong> Create, view, and manage teams</p>
+<blockquote>
+<p><strong>1.</strong> Select Add new to open the Create Team dialog.</p>
+<p><strong>2.</strong> Enter the Team Name (immutable) and an optional Description (editable later).</p>
+<p><strong>3.</strong> Add member users; save.</p>
+</blockquote>
+<h2 id="automation-tooling-equivalent-2">Automation &amp; Tooling Equivalent</h2>
+<p>The User and Team Provisioning API supports team CRUD operations, and SAML-attribute-based dynamic team assignment (Unit 6) is the fully automated alternative to manual membership management for organizations using a custom IdP.</p>
+<h2 id="architects-note-4">Architect's Note</h2>
+<p>The immutable-team-name constraint combined with “teams cannot be transported between tenants” means your team-naming convention needs to be finalized and consistent across your entire dev/test/production landscape before you start creating teams anywhere — there's no rename-later escape hatch, and lifecycle management (Unit 5) requires teams to be independently recreated or imported per tenant.</p>
+<p><em>Source: Managing Security and Administration in SAP Analytics Cloud — “Creating Teams in SAP Analytics Cloud”</em></p>
+<p><strong>UNIT 2 · LESSON 3</strong></p>
+<h1 id="creating-and-assigning-roles-in-sap-analytics-cloud">Creating and Assigning Roles in SAP Analytics Cloud</h1>
+<p><em>Licenses, roles, and permissions — how they interact, and the full custom-role and self-service-request mechanics.</em></p>
+<p><strong>Key references:</strong> Security &gt; Roles page</p>
+<h2 id="concept-5">Concept</h2>
+<p>A license makes a feature set available; a role controls which subset of that feature set a user can actually access. Each user's license consumption is determined solely by their assigned roles — e.g., a user assigned only the BI Admin standard role consumes exactly one Business Intelligence license.</p>
+<h3 id="license-consumption-rules">License consumption rules</h3>
+<ul>
+<li><p>A single role can consume only one license type</p></li>
+<li><p>A single user can consume more than one license type (via multiple role assignments)</p></li>
+<li><p>Licenses assigned via team-role assignment apply to every team member — e.g., if a team is assigned two roles consuming two license types, every member of that team consumes both</p></li>
+</ul>
+<h3 id="roles-and-permissions-two-mechanisms">Roles and permissions — two mechanisms</h3>
+<ul>
+<li><p>Object type permissions: an administrator selects which permissions a custom role includes, down to individual objects like specific dimensions (detailed further in Unit 3)</p></li>
+<li><p>Individual object permissions: mostly handled via the Sharing option in Files, assigned to specific users/teams directly rather than through roles (though some SAC objects use role-based permissions instead)</p></li>
+</ul>
+<h3 id="creating-a-custom-role">Creating a custom role</h3>
+<p>Recommended over using standard roles directly. Two creation paths from the Roles page: click Add to open Create a New Role and select a License Type as template, or scroll to the desired License Type and select Create a New Role directly.</p>
+<ul>
+<li><p>The custom role name must be unique and different from the standard role it's templated from</p></li>
+<li><p>No spaces allowed in role names</p></li>
+<li><p>Permissions from a different license type than the role's base may be unavailable — e.g., Planning Standard license type roles can't access Planning Professional-only model permissions</p></li>
+<li><p>Permissions can be defined per-activity, either for all objects of a business object type or individually per object</p></li>
+<li><p>The Role Template can be changed later via the Role Template icon in the Permissions toolbar</p></li>
+</ul>
+<h3 id="role-configuration-options">Role Configuration options</h3>
+<div class="tablewrap"><table>
+
+<thead>
+<tr class="header">
+<th><strong>Option</strong></th>
+<th><strong>Effect</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Use as Default Role</td>
+<td>Auto-assigned to new users if no role specified at import/creation. Only visible if Concurrent session licenses exist (BI license type only).</td>
+</tr>
+<tr class="even">
+<td>Full Data Access</td>
+<td>Grants visibility to ALL model data regardless of that model's own data access configuration — grant carefully, to selected users only.</td>
+</tr>
+<tr class="odd">
+<td>Enable Self-Service</td>
+<td>Lets business users request this role for themselves via Request Roles.</td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="self-service-role-requests">Self-service role requests</h3>
+<p>Reduces admin overhead: any user can request a role configured with Enable Self-Service; an authorized approver reviews and approves/rejects. The Approver is set in Role Configuration as either the user's assigned Manager, or a specific Other User selected from users who have change-permission for that role's data. Approval immediately assigns the role (a refresh may be needed to see the change); rejection requires the approver to supply a reason.</p>
+<h2 id="where-to-find-this-5">Where to Find This</h2>
+<p><strong>Security &gt; Roles</strong> Create custom roles, assign teams/users, configure self-service</p>
+<blockquote>
+<p><strong>1.</strong> Assign to standard role: select the assignment link on a role, choose users/teams in the Assign Role To User dialog, select OK — you land on the Permissions page showing the updated count.</p>
+<p><strong>2.</strong> Create custom role: Add in the toolbar, or scroll to a License Type and select Create a New Role — both use the license type as a permission template.</p>
+<p><strong>3.</strong> Configure: select the Settings cog to open Role Configuration — toggle Use as Default Role, Full Data Access, and/or Enable Self-Service as needed.</p>
+<p><strong>4.</strong> Assign users/teams to the new custom role using the same process as standard roles.</p>
+</blockquote>
+<h2 id="automation-tooling-equivalent-3">Automation &amp; Tooling Equivalent</h2>
+<p>The User and Team Provisioning API can assign existing roles to users/teams programmatically, but explicitly cannot create new roles — custom role creation and permission configuration remain a console-only, manual-administrator task.</p>
+<h2 id="architects-note-5">Architect's Note</h2>
+<p>Full Data Access is the single most dangerous toggle in this entire lesson — it silently bypasses every Data Access Control and Model Data Privacy setting covered later in Unit 3, for every model, regardless of how carefully those controls were configured. Any access review should specifically audit which roles have this flag set and confirm it's genuinely limited to the intended small set of trusted users.</p>
+<p><em>Source: Managing Security and Administration in SAP Analytics Cloud — “Creating and Assigning Roles in SAP Analytics Cloud”</em></p>
+<p><strong>UNIT 2 · LESSON 4</strong></p>
+<h1 id="validating-application-security">Validating Application Security</h1>
+<p><em>Verifying role permissions actually behave as designed, using three named roles from The Mock Company scenario.</em></p>
+<p><strong>Key references:</strong> Practice exercise; no independent conceptual content</p>
+<h2 id="concept-6">Concept</h2>
+<p>This lesson is a hands-on validation exercise rather than new conceptual material: having created custom roles and assigned them to users in the prior lessons, the task is to confirm those permissions actually produce the intended access in practice.</p>
+<h3 id="the-scenarios-concrete-role-names-confirmed-directly-from-this-lesson">The scenario's concrete role names (confirmed directly from this lesson)</h3>
+<ul>
+<li><p>HR_Adhoc_NA — assigned to an HR analyst in North America</p></li>
+<li><p>HR_Users_NA — assigned to an HR business user in North America</p></li>
+<li><p>Finance_Adhoc_NA — assigned to a Finance analyst in North America</p></li>
+</ul>
+<h2 id="where-to-find-this-6">Where to Find This</h2>
+<p>Validation is performed by logging in as (or impersonating) a test user assigned to each role and confirming their actual accessible content and actions match the intended design — not a distinct console feature of its own.</p>
+<h2 id="architects-note-6">Architect's Note</h2>
+<p>Treating role validation as its own explicit lesson — not just an implicit assumption that configuration equals correct behavior — is a good discipline to import directly into your own access review process: always validate as the actual end user's role, not as an administrator, since administrator sessions bypass exactly the restrictions you're trying to confirm.</p>
+<p><em>Source: Managing Security and Administration in SAP Analytics Cloud — “Validating Application Security”</em></p>
+<p><strong>UNIT 3 · LESSON 1</strong></p>
+<h1 id="managing-files-and-folders">Managing Files and Folders</h1>
+<p><em>The Files area, the sharing permission model, and the precise three-key combination lock for reading a shared model.</em></p>
+<p><strong>Key references:</strong> Files &gt; My Files; System &gt; Administration &gt; Default Appearance</p>
+<h2 id="concept-7">Concept</h2>
+<p>The Files page organizes stories, models, datasets, data actions, and uploaded files. My Files shows private files plus Samples, Public, and Input Forms folders. Sharing content with other users appears on their Shared With Me tab/menu. Deleted files persist for a default 30 days (admin-configurable in System Configuration) before permanent deletion, and can be restored from the Deleted Files tab (visible to system administrators or roles with the Manage permission on Deleted Files) to their original or a new location.</p>
+<h3 id="individual-sharing-permissions">Individual sharing permissions</h3>
+<ul>
+<li><p>Read, Copy, Update, Create files, Create folders, Maintain, Delete, Share</p></li>
+</ul>
+<h3 id="predefined-access-levels">Predefined access levels</h3>
+<div class="tablewrap"><table>
+
+<thead>
+<tr class="header">
+<th><strong>Access Level</strong></th>
+<th><strong>Permissions Included</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>View</td>
+<td>Read, Copy</td>
+</tr>
+<tr class="even">
+<td>Edit</td>
+<td>Update, Create files, Create folders, Maintain</td>
+</tr>
+<tr class="odd">
+<td>Full Control</td>
+<td>Delete, Share</td>
+</tr>
+</tbody>
+</table></div>
+<p>Custom permissions let you combine individually (e.g., grant Delete without Share, which Full Control would otherwise bundle together). Selecting Copy automatically also selects Read, since Copy requires it.</p>
+<h3 id="sharing-process-six-steps">Sharing process (six steps)</h3>
+<ul>
+<li><p>Select file(s)/folder(s), choose Share</p></li>
+<li><p>Add Users or Teams by name</p></li>
+<li><p>Select the Access type</p></li>
+<li><p>Optionally select “Share existing subfolders and files” — applies current sharing settings to existing content at the time of sharing only; new content added later inherits from its immediate parent regardless of this option</p></li>
+<li><p>Optionally check Email new recipients (default on for individual shares; unavailable/no email sent for “share with all users,” though an in-system notification still fires)</p></li>
+<li><p>Select Share, then Close</p></li>
+</ul>
+<p>Inheritance rule: creating, copying, moving, or restoring a file/folder inherits the parent folder's sharing permissions automatically. Moved/copied items keep their own explicit permissions, but permissions inherited from the ORIGINAL parent are replaced by the NEW parent's permissions. From the Share dialog, you can later choose “Inherit from parent” (resync with parent — unavailable if no users/teams are selected, or if there's no parent folder; resets the Public folder to its original settings if applied there) or “Apply to subfolders” (push the current folder's specific access down to subfolders; only available for folders, and only if no users/teams selected in the list).</p>
+<p>The Public folder itself cannot be deleted or copied, but administrators can grant Copy/Delete permissions ON the folder so content created inside it inherits those permissions by default.</p>
+<h3 id="sharing-a-model-the-three-key-combination-lock">Sharing a model — the three-key combination lock</h3>
+<p>This is the single most precise and important mechanic in the lesson. To read someone's private planning model shared with you, you need Read permission at THREE independent levels simultaneously:</p>
+<ul>
+<li><p>1. Read permission for the model itself, via the sharing rights the owner set when sharing it</p></li>
+<li><p>2. Read permission for the Planning Model application privilege, assigned at the role level</p></li>
+<li><p>3. Read rights on the Private Files application privilege, also assigned at the role level</p></li>
+</ul>
+<p>Missing any ONE of these three blocks access entirely — access level from Sharing settings and application privileges from Roles are evaluated together, not as alternatives. Worked example from the source: the Finance_Users_NA role has only Read, Execute, and Maintain application privileges for a planning model. Even if that model is shared with Full Control (Delete + Update rights) via the Sharing dialog, users in that role still cannot delete or update the model — because the role-level application privilege for those actions was never granted. The Sharing-level access is necessary but not sufficient.</p>
+<h2 id="where-to-find-this-7">Where to Find This</h2>
+<p><strong>Files &gt; My Files &gt; Public</strong> Navigate folder structure; the exercise scenario secures Finance and HR folders so each division only sees its own</p>
+<blockquote>
+<p><strong>1.</strong> Select file(s)/folder(s) → Share icon.</p>
+<p><strong>2.</strong> Add Users or Teams, select Access (View/Edit/Full Control/Custom).</p>
+<p><strong>3.</strong> Toggle “Share existing subfolders and files” if needed; toggle email notification; Share; Close.</p>
+</blockquote>
+<p><strong>System &gt; Administration &gt; Default Appearance</strong> Configure the Home Screen layout, tiles, and file-deletion retention period</p>
+<p><strong>System &gt; Administration &gt; Catalog</strong> Enable/disable Catalog, Favorites, Shared With Me tabs; configure Content Filters</p>
+<h3 id="the-home-screen-four-tabs">The Home Screen — four tabs</h3>
+<ul>
+<li><p>Today: default landing tab</p></li>
+<li><p>Catalog: single access point for published content (admin-enabled)</p></li>
+<li><p>Favorites: user-starred resources (admin-enabled)</p></li>
+<li><p>Shared With Me: resources shared by others (admin-enabled)</p></li>
+</ul>
+<p>Publishing to the Catalog requires Execute permission on the Publish Content privilege — Admin-related roles have this by default. Publishable content types: stories, digital boardroom presentations, analytic applications, models, datasets, and files.</p>
+<h2 id="automation-tooling-equivalent-4">Automation &amp; Tooling Equivalent</h2>
+<p>Sharing settings themselves are not exposed through the User and Team Provisioning API — folder/object sharing remains a console-driven task. This is directly relevant to Unit 5 (Lifecycle Management): folder and object sharing settings do NOT transport between tenants and must be manually reconfigured in each destination environment.</p>
+<h2 id="architects-note-7">Architect's Note</h2>
+<p>The three-key combination lock is the exact mental model to use whenever a support ticket says “I shared this with Full Control but the user still can't do X” — the answer is almost always a missing role-level application privilege, not a sharing misconfiguration. This is worth turning into a standard troubleshooting checklist.</p>
+<p><em>Source: Managing Security and Administration in SAP Analytics Cloud — “Managing Files and Folders”</em></p>
+<p><strong>UNIT 3 · LESSON 2</strong></p>
+<h1 id="validating-object-level-security">Validating Object Level Security</h1>
+<p><em>Confirming folder, model, and story permissions behave as designed for teams across both divisions.</em></p>
+<p><strong>Key references:</strong> Practice exercise; no independent conceptual content</p>
+<h2 id="concept-8">Concept</h2>
+<p>A validation exercise, not new conceptual material: after applying object-level security to HR folders, subfolders, models, and stories in the prior lesson, this lesson confirms the configured access actually produces correct behavior for the intended teams and users.</p>
+<h2 id="where-to-find-this-8">Where to Find This</h2>
+<p>Validated by testing as actual team members/users across both object types (folders) and content types (models, stories) — not a distinct console feature.</p>
+<h2 id="architects-note-8">Architect's Note</h2>
+<p>Notice the exercise validates BOTH folder-level security AND model/story-level security as separate checks — a folder permission and the permissions on content inside that folder are not automatically identical, and validating only one layer can miss a real gap in the other.</p>
+<p><em>Source: Managing Security and Administration in SAP Analytics Cloud — “Validating Object Level Security”</em></p>
+<p><strong>UNIT 4 · LESSON 1</strong></p>
+<h1 id="securing-data-using-data-access-control">Securing Data Using Data Access Control</h1>
+<p><em>Row-level, dimension-based restriction — the exact mechanism for the North America / Overseas manager split.</em></p>
+<p><strong>Key references:</strong> Model &gt; Model Preferences &gt; Access and Privacy</p>
+<h2 id="concept-9">Concept</h2>
+<p>Data Access Control (DAC) restricts access to individual dimension VALUES (e.g., restrict the Entity dimension to “North America” for a user, so their stories only ever show North America data) — this is the row-level security mechanism that directly implements The Mock Company's regional-manager restriction.</p>
+<p>Enable DAC per-dimension either from Model Preferences (Access and Privacy section) or directly in the Dimension Table's Rights/Access section. Once enabled, Read and Write columns appear on the dimension to assign per user/team. Hierarchical dimensions inherit downward: granting Read+Write on “United States” automatically grants the same for individual states beneath it in the hierarchy.</p>
+<div class="tablewrap"><table>
+
+<tbody>
+<tr class="odd">
+<td><p><strong>Two critical exceptions to remember</strong></p>
+<ul>
+<li><p>DAC restrictions apply ONLY to transaction data — master data remains visible to all users regardless of DAC settings on that dimension.</p></li>
+<li><p>Users assigned the BI Admin role, or the model owner, ALWAYS have full access regardless of any DAC configuration on that model — there is no way to restrict the owner or a BI Admin via DAC.</p></li>
+</ul></td>
+</tr>
+</tbody>
+</table></div>
+<h3 id="version-dimension-security-planning-enabled-models">Version dimension security (planning-enabled models)</h3>
+<p>DAC on a Version dimension adds a third column, Delete, alongside Read and Write, to control public-version deletion specifically. Example behavior: a user with Read-only on a public version can still copy its data into an editable private version, but cannot publish back to the public version without Write. Delete grants read+publish+delete on that public version. The default permission is None — access must be explicitly granted, including to yourself. Only users with the Update privilege (defined in Security Roles) can configure DAC on a Version dimension at all.</p>
+<h2 id="where-to-find-this-9">Where to Find This</h2>
+<p><strong>Modeler &gt; Model Preferences &gt; Access and Privacy</strong> Enable DAC per dimension</p>
+<blockquote>
+<p><strong>1.</strong> Open or create a model in the Modeler; select the target dimension (e.g., Entity).</p>
+<p><strong>2.</strong> In Dimension Settings, switch on Data Access Control; select OK — Read/Write (and Delete, for Version dimensions) columns appear.</p>
+<p><strong>3.</strong> Select a cell under Read (or Write/Delete) and choose the users/teams to grant that access to.</p>
+<p><strong>4.</strong> Review the resulting configuration in the Preview panel.</p>
+</blockquote>
+<h2 id="automation-tooling-equivalent-5">Automation &amp; Tooling Equivalent</h2>
+<p>Not exposed via the User and Team Provisioning API — DAC configuration is a Modeler-console-only task, and (per Unit 5) is explicitly NOT transported during lifecycle management; it must be manually reconfigured in every destination tenant.</p>
+<h2 id="architects-note-9">Architect's Note</h2>
+<p>The master-data-vs-transaction-data exception is the single most commonly misunderstood DAC behavior — an administrator who assumes DAC hides a dimension member entirely (rather than just its associated transaction data) will be surprised when master data for restricted regions is still visible. Document this exception explicitly in any DAC-based security design so downstream administrators don't misconfigure around a false assumption.</p>
+<p><em>Source: Managing Security and Administration in SAP Analytics Cloud — “Securing Data Using Data Access Control”</em></p>
+<p><strong>UNIT 4 · LESSON 2</strong></p>
+<h1 id="securing-data-using-model-data-privacy">Securing Data Using Model Data Privacy</h1>
+<p><em>Role-based, whole-model visibility gating — the second, independent layer of SAC data security.</em></p>
+<p><strong>Key references:</strong> Model &gt; Model Preferences &gt; Access and Privacy; Roles &gt; Select Model</p>
+<h2 id="concept-10">Concept</h2>
+<p>Model Data Privacy (MDP) is a distinct mechanism from Data Access Control: rather than restricting individual dimension values, MDP gates visibility of the ENTIRE model. Enable Model Data Privacy in Model Preferences; once on, only the model owner and roles specifically granted access can see the model's data at all. Disabling it makes the model and its data public.</p>
+<h3 id="granting-access-once-mdp-is-enabled-five-step-process">Granting access once MDP is enabled (five-step process)</h3>
+<ul>
+<li><p>Open an existing role</p></li>
+<li><p>Choose Select Model — only models with Model Data Privacy already enabled appear as selectable</p></li>
+<li><p>Choose Full Access or Limited Access</p></li>
+<li><p>For Limited Access: select Add Read Access or Define Write Access and apply data access filters (e.g., Office Location = North America, Department ID = HR/Operations/Accounting — exactly the filter combination used for the HR_Adhoc_NA role in the source example)</p></li>
+<li><p>Save</p></li>
+</ul>
+<p>Any user assigned that role then sees only the subset of model data matching the filter definition.</p>
+<h2 id="where-to-find-this-10">Where to Find This</h2>
+<p><strong>Modeler &gt; Model Preferences &gt; Access and Privacy</strong> Enable Model Data Privacy on the model</p>
+<p><strong>Security &gt; Roles &gt; [role] &gt; Select Model</strong> Grant Full or Limited (filtered) access to an MDP-enabled model</p>
+<blockquote>
+<p><strong>1.</strong> Verify/enable Model Data Privacy on the target model (e.g., HR_SACADM).</p>
+<p><strong>2.</strong> Open the relevant role, Select Model, choose the MDP-enabled model.</p>
+<p><strong>3.</strong> Choose Full Access or Limited Access; for Limited, define Read/Write filters by dimension attribute (e.g., Region, Department).</p>
+<p><strong>4.</strong> Save; validate as a user in that role.</p>
+</blockquote>
+<h2 id="automation-tooling-equivalent-6">Automation &amp; Tooling Equivalent</h2>
+<p>Not exposed via API — console-only, and (per Unit 5) MDP settings and role-based data security DO transport during lifecycle management, but only if the referenced roles already exist in the destination environment first. This is a meaningfully different transport behavior than DAC (which never transports) — worth keeping the distinction precise.</p>
+<h2 id="architects-note-dac-vs.-mdp-the-distinction-that-matters-most">Architect's Note — DAC vs. MDP, the distinction that matters most</h2>
+<p>These two mechanisms are easy to conflate but solve genuinely different problems: DAC restricts WHICH ROWS of transaction data within a model a user can see, filtered by dimension value, and applies regardless of role. MDP restricts WHETHER a user can see the model's data AT ALL, gated by role assignment, with optional row-level filters layered on top via the same role. A model can use either, both, or neither — and The Mock Company's HR_SACADM model in this course uses MDP with role-based filters specifically, not DAC. When designing a data security architecture, decide explicitly which problem each model actually has before picking a mechanism.</p>
+<p><em>Source: Managing Security and Administration in SAP Analytics Cloud — “Securing Data Using Model Data Privacy”</em></p>
+<p><strong>UNIT 5 · LESSON 1</strong></p>
+<h1 id="working-with-lifecycle-management">Working with Lifecycle Management</h1>
+<p><em>The Content Network as the transport mechanism, the six-step promotion process, and the ID-based object relationship model.</em></p>
+<p><strong>Key references:</strong> Transport &gt; Export / Import (Content Network)</p>
+<h2 id="concept-11">Concept</h2>
+<p>Even as a cloud solution, SAC needs at least two tenants — development/test and production — so production data sources aren't used for testing (protecting both data integrity and user performance). Source and destination tenants should be on the same release version; content cannot move from a higher-release tenant to a lower-release one.</p>
+<h3 id="the-content-network">The Content Network</h3>
+<p>A cloud-hosted “drive,” one per data center — tenants on different data centers cannot see each other's Content Network, so export/import only works between same-data-center tenants. Default capacity is 300 MB (purchasable additional capacity). Advantages: cloud-hosted rather than client-machine-hosted packages, folder organization with folder-level security, background processing (no wait required), no manual download/upload steps. File-System-based transport is being deprecated — only Content Network promotion is covered going forward.</p>
+<h3 id="content-network-also-provides-non-transport-content">Content Network also provides non-transport content</h3>
+<ul>
+<li><p>My Content: packages privately shared with your tenant from another tenant</p></li>
+<li><p>Samples: technical samples/templates for building your own layouts</p></li>
+<li><p>3rd Party Business Content: end-to-end scenarios from SAP partners, some paid (purchase link to SAP App Center provided; free preview of the content description regardless)</p></li>
+<li><p>SAP Business Content: SAP's own industry/line-of-business content</p></li>
+</ul>
+<h3 id="required-permissions">Required permissions</h3>
+<p>Exporting/importing requires Read, Maintain, and Share permissions on lifecycle data — the Admin and BI Admin standard roles include these by default.</p>
+<h3 id="the-six-step-lifecycle-management-process">The six-step lifecycle management process</h3>
+<ul>
+<li><p>1. Create users in the destination tenant — users CANNOT be transported between tenants at all; they must be independently created in each destination</p></li>
+<li><p>2. Create or transport teams and roles — team folders can't transport (use public folders for team content instead); team-to-role assignment IS preserved after transport; only CUSTOM roles can transport (not standard roles); SAML attribute mappings for teams/roles cannot transport and must be reconfigured in the destination</p></li>
+<li><p>3. Transport connections — connections transport, but must be manually repointed to the destination's actual data source (e.g., dev HANA instance → production HANA instance); on-premise data import connections require Cloud Connector (SCC) and SAP Analytics Cloud Agent (SCA), both manually installed on a dedicated on-premise system between the SAC tenant and on-premise data sources</p></li>
+<li><p>4. Transport remaining content — stories, analytic applications, models, user content</p></li>
+<li><p>5. Setup content security — folder and object sharing settings do NOT transport and must be manually reconfigured in the destination</p></li>
+<li><p>6. Update acquired data models with data — if a model was transported without its data (common, to avoid moving dev data into production), populate it from the destination's actual data source after transport</p></li>
+</ul>
+<h3 id="acquired-vs.-live-models-during-transport">Acquired vs. live models during transport</h3>
+<p>Acquired models contain both structure and data; you must decide whether to include data (recommended: exclude if moving dev data into production). All dependent public/private dimensions are auto-included. Scheduled data import jobs transport with the model. Dimension access controls (DAC) do NOT transport — must be reconfigured. Model Data Privacy settings and role-based data security DO transport, but only work correctly if the referenced roles already exist in the destination. Live models are simpler — they contain no data, so you only need to verify the live connection points to the correct destination data source.</p>
+<h3 id="best-practices-do-and-dont">Best practices — do and don't</h3>
+<div class="tablewrap"><table>
+
+<tbody>
+<tr class="odd">
+<td><p><strong>Do</strong></p>
+<ul>
+<li><p>Use multiple tenants for proper lifecycle management.</p></li>
+<li><p>Create objects once, then transport — never recreate independently per environment.</p></li>
+<li><p>Organize files into folders with folder-level security options.</p></li>
+</ul></td>
+</tr>
+</tbody>
+</table></div>
+<div class="tablewrap"><table>
+
+<tbody>
+<tr class="odd">
+<td><p><strong>Avoid</strong></p>
+<ul>
+<li><p>Never use Copy or Save As to create a “new” version of an object for another environment — this generates a NEW object ID, breaking every ID-based relationship (a copied story still points to the ORIGINAL model, not the copy; comments remain attached to the original story ID; browser bookmarks still resolve to the original). Reconnecting a copied story to a copied model requires significant manual rework.</p></li>
+<li><p>Never name objects after their current environment (e.g., ‘Dev Finance’ instead of just ‘Finance’) — applies to folders, stories, teams, roles, models, connections, everything.</p></li>
+</ul></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="where-to-find-this-11">Where to Find This</h2>
+<p><strong>Transport &gt; Export / Import</strong> Content Network access point for the entire lifecycle management workflow</p>
+<h2 id="automation-tooling-equivalent-7">Automation &amp; Tooling Equivalent</h2>
+<p>Background processing is native to Content Network transport — no polling/waiting required, and progress is trackable via Notifications. There is no CI/CD-style scripted pipeline for content promotion described in this course; it remains a console-driven, manually-sequenced six-step process per environment.</p>
+<h2 id="architects-note-10">Architect's Note</h2>
+<p>The ID-based object relationship model — and the explicit warning against Copy/Save As — is the single most important architectural constraint in this entire unit. Any organization treating SAC content like typical file-based version control (copy, rename, iterate) will silently accumulate broken model/story relationships that are expensive to unwind. This deserves explicit onboarding documentation for any new SAC developer, not just a footnote.</p>
+<p><em>Source: Managing Security and Administration in SAP Analytics Cloud — “Working with Lifecycle Management”</em></p>
+<p><strong>UNIT 5 · LESSON 2</strong></p>
+<h1 id="exporting-content-from-the-sap-analytics-cloud-content-network">Exporting Content from the SAP Analytics Cloud Content Network</h1>
+<p><em>The three-step export wizard, package sharing via System/Customer/OEM destinations, and package lifecycle management.</em></p>
+<p><strong>Key references:</strong> Transport &gt; Export</p>
+<h2 id="concept-12">Concept</h2>
+<h3 id="three-step-export-process">Three-step export process</h3>
+<ul>
+<li><p>Step 1 — Choose Content: select objects/folders from Public and System folders (private My Files content is unavailable unless moved first); dependencies are auto-included (e.g., selecting a model auto-selects its dimensions); searchable; filterable by Object Type. Translated stories automatically include their multilingual content.</p></li>
+<li><p>Step 2 — Set Package Properties: Name, Description, Details (including any terms and conditions); Category set to My Content for a private export; optional destination subfolder path; optional Sharing configuration (can also be done after creation); optional Terms and Conditions toggle — if terms exist in Details but this toggle is off, users can import WITHOUT accepting them, so the toggle must be explicitly enabled to enforce acceptance.</p></li>
+<li><p>Step 3 — Review and Export: warnings appear next to problematic objects (selectable for details); Export creates the package once resolved.</p></li>
+</ul>
+<p>Export runs in the background with a completion notification; the Export Summary shows per-object status. Once complete, the package saves to My Content and (if shared at creation) appears as an import package in the target tenant's My Content.</p>
+<h3 id="managing-existing-export-packages">Managing existing export packages</h3>
+<ul>
+<li><p>Share: opens the Destinations dialog — configure by System (individual tenant URLs, selected via Landscape dropdown), Customer (all systems under one ERP customer ID), or OEM (all systems under one OEM/partner ID). Sharing is only possible between tenants on the SAME type of data center (SAP data centers use single-digit URL codes like us1/jp1; non-SAP data centers like AWS/Azure/GCP/Alibaba use two-digit codes like eu10/us30).</p></li>
+<li><p>Access permissions grantable per destination: View (see package + summary), Import (pull the package), Edit (modify and re-export), Delete (remove from the destination's My Content)</p></li>
+<li><p>Settings: view package configuration</p></li>
+<li><p>Edit: modify contents (toggle Modify Content ON) or just details/properties (leave OFF, proceed through steps 2–3)</p></li>
+<li><p>Delete: removes the package from Content Network entirely — blocks further import/edit from any system it was shared with, though systems that already imported it retain the content itself (just lose access to the package)</p></li>
+</ul>
+<h3 id="folder-management-within-content-network">Folder management within Content Network</h3>
+<ul>
+<li><p>Create New Folder with name/description</p></li>
+<li><p>Share a folder and its full contents via the same Share mechanism</p></li>
+<li><p>Delete a folder and its contents — removed from Content Network for you AND every system it was shared with</p></li>
+</ul>
+<h2 id="where-to-find-this-12">Where to Find This</h2>
+<p><strong>Transport &gt; Export &gt; My Content</strong> Full export package lifecycle: create, share, edit, delete</p>
+<blockquote>
+<p><strong>1.</strong> Select Add in the Export list toolbar to start a new package.</p>
+<p><strong>2.</strong> Choose Content → Set Package Properties → Review and Export.</p>
+<p><strong>3.</strong> Post-creation: select the package checkbox to reveal Share / Settings / Edit / Delete options.</p>
+</blockquote>
+<h2 id="automation-tooling-equivalent-8">Automation &amp; Tooling Equivalent</h2>
+<p>Export package creation and sharing are console-only in this course's coverage — no REST API surface is described for the Content Network transport mechanism itself (distinct from the User and Team Provisioning API, which handles users/teams/roles, not content transport).</p>
+<h2 id="architects-note-11">Architect's Note</h2>
+<p>The data-center-type sharing restriction (SAP vs. non-SAP data centers, single- vs. double-digit URL codes) is a genuine, easy-to-miss landscape design constraint — if your dev tenant and production tenant end up provisioned on different data center types (e.g., one on an SAP data center, one on AWS), Content Network sharing between them will not work at all, and you'll need an alternative transport strategy. Confirm data center type parity across your landscape before committing to Content Network as your promotion mechanism.</p>
+<p><em>Source: Managing Security and Administration in SAP Analytics Cloud — “Exporting Content from the SAP Analytics Cloud Content Network”</em></p>
+<p><strong>UNIT 5 · LESSON 3</strong></p>
+<h1 id="importing-content-to-the-sap-analytics-cloud-content-network">Importing Content to the SAP Analytics Cloud Content Network</h1>
+<p><em>The import wizard's Overwrite Preferences, the object-ID-based update-vs-duplicate behavior, and safe re-import practice.</em></p>
+<p><strong>Key references:</strong> Transport &gt; Content Network / Import</p>
+<h2 id="concept-13">Concept</h2>
+<h3 id="content-types-importable">Content types importable</h3>
+<ul>
+<li><p>Private Content (shared packages from other tenants), Samples, 3rd Party Content, SAP Business Content</p></li>
+</ul>
+<p>Packages already imported show a checkmark in the Imported column. If an expected package is missing, check Settings — the “Allow all systems to share content” toggle: off restricts visibility to explicitly-added systems in a block/allow table; on shows everything EXCEPT explicitly blocked systems. Add/remove systems via the block/allow table using system URLs, then refresh. Your system must be on the same or a LATER version than the source system, or the package won't appear until you update.</p>
+<h3 id="import-wizard-overwrite-preferences-the-critical-decision-point">Import wizard — Overwrite Preferences (the critical decision point)</h3>
+<div class="tablewrap"><table>
+
+<thead>
+<tr class="header">
+<th><strong>Option</strong></th>
+<th><strong>Behavior</strong></th>
+<th><strong>Use When</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Don't overwrite objects or data</td>
+<td>Existing objects untouched; notified if any selected import objects already exist</td>
+<td>You've replaced imported model data with your own and want to protect it</td>
+</tr>
+<tr class="even">
+<td>Overwrite data only</td>
+<td>Data updates; object STRUCTURE unchanged; Privacy/DAC settings and user/role Permission settings remain unchanged</td>
+<td>You've customized an imported model's structure and don't want to lose those changes</td>
+</tr>
+<tr class="odd">
+<td>Overwrite objects and data</td>
+<td>Full overwrite including sharing settings; optional “Remove permissions” strips data access/privacy settings (and updates corresponding role permissions)</td>
+<td>Content isn't yet used for real business tasks — use with caution, this overwrites sharing settings</td>
+</tr>
+</tbody>
+</table></div>
+<p>Warnings appear next to objects that will be overwritten; if you've customized sample content, follow the warning's Next Steps guidance to avoid losing work.</p>
+<h3 id="selecting-objects-and-completing-import">Selecting objects and completing import</h3>
+<p>The Content list lets you choose which objects (and whether to include data per dimension/model) to import; the Impacted Object column flags anything that will overwrite existing content. Import runs in the background with completion notification; if you chose a non-overwriting option, you're notified of anything skipped to avoid overwriting. History → Import Summary on a package gives a detailed log.</p>
+<h3 id="updating-content-after-initial-transport">Updating content after initial transport</h3>
+<ul>
+<li><p>Use Overwrite objects and data — the only option that actually updates pre-existing destination content</p></li>
+<li><p>Avoid Remove Permissions on subsequent updates (it would strip settings you've since configured in the destination)</p></li>
+<li><p>Data import jobs on a model must be re-pointed to destination data sources after update</p></li>
+<li><p>Dimension DAC settings are reset on EVERY update regardless of overwrite setting — must always be manually reconfigured afterward</p></li>
+<li><p>Avoid updating Connections on subsequent imports (deselect them) to prevent breaking already-repointed destination connections</p></li>
+<li><p>Choose to include/exclude model data based on whether structure or data should take precedence in this particular update</p></li>
+<li><p>For live models: deselect connections in the Content table before importing</p></li>
+<li><p>For stories/applications: deselect model/connection dependencies during import unless genuinely necessary</p></li>
+</ul>
+<h3 id="duplicate-object-names-how-ids-actually-resolve-this">Duplicate object names — how IDs actually resolve this</h3>
+<p>Objects retain their unique ID through transport, so two objects can share a NAME across environments without conflict — what matters is the ID. Worked example: a production-created story “MyStory” (ID 1) and an unrelated, separately-created development story also named “MyStory” (ID 2) will NOT merge on transport — production ends up with two distinct “MyStory” objects. During lifecycle management, matching IDs trigger an update; non-matching IDs always add a new object.</p>
+<p>To avoid this: transport the production-created object INTO development first (so it exists there with its original ID), make your updates in development, then transport back to production — IDs now match on both sides, preventing duplicates.</p>
+<h2 id="where-to-find-this-13">Where to Find This</h2>
+<p><strong>Transport &gt; Content Network / Import</strong> Select content type, choose package, configure Overwrite Preferences, select objects, Import</p>
+<blockquote>
+<p><strong>1.</strong> Choose content type (Private/Samples/3rd Party/SAP Business Content).</p>
+<p><strong>2.</strong> Select the package; on Overview, accept terms and conditions if required.</p>
+<p><strong>3.</strong> On Import Options, select an Overwrite Preference.</p>
+<p><strong>4.</strong> In the Content list, select objects to import (and whether to include data per object).</p>
+<p><strong>5.</strong> Select Import; monitor via Notifications; review History → Import Summary afterward.</p>
+</blockquote>
+<h2 id="automation-tooling-equivalent-9">Automation &amp; Tooling Equivalent</h2>
+<p>Import processing is background-automated once triggered, but the trigger itself, overwrite-preference selection, and object selection remain manual, console-driven steps in this course's coverage — no scripted/API-based import pipeline is described.</p>
+<h2 id="architects-note-12">Architect's Note</h2>
+<p>The “transport production objects INTO dev first, then back out” pattern for preventing duplicate objects is the single most important process discipline in this entire unit — it inverts the naive assumption that dev-to-production is always a one-way flow. Any organization treating SAC lifecycle management as strictly unidirectional will eventually create duplicate, ID-mismatched objects that are painful to reconcile. Build bidirectional promotion into your standard SAC operating procedure from day one.</p>
+<p><em>Source: Managing Security and Administration in SAP Analytics Cloud — “Importing Content to the SAP Analytics Cloud Content Network”</em></p>
+<p><strong>UNIT 6 · LESSON 1</strong></p>
+<h1 id="monitoring-an-sap-analytics-cloud-system">Monitoring an SAP Analytics Cloud System</h1>
+<p><em>SAC's system usage monitoring surface — video-led, with three named SAP Help Portal references.</em></p>
+<p><strong>Key references:</strong> System Overview; Monitor System Usage; Manage License Usage Limits</p>
+<h2 id="concept-14">Concept</h2>
+<p>A video walkthrough of SAC's monitoring functionality, explicitly flagged by SAP as extensive enough that self-directed exploration of the available tools is recommended beyond the video itself. Three specific SAP Help Portal pages are named as the practical reference material: Monitor System Usage, Use the System Overview, and Manage License Usage Limits.</p>
+<h2 id="where-to-find-this-14">Where to Find This</h2>
+<p>System area of the SAC administration console — the System Overview and license usage monitoring surfaces referenced by the three help pages above.</p>
+<h2 id="automation-tooling-equivalent-10">Automation &amp; Tooling Equivalent</h2>
+<p>Not detailed in this lesson's available text content — monitoring tooling depth is left to the linked SAP Help Portal pages rather than described directly in the course.</p>
+<h2 id="architects-note-13">Architect's Note</h2>
+<p>Given this lesson's own explicit acknowledgment that SAC's monitoring surface is “quite extensive,” treat the three named help-portal pages as your starting checklist for a monitoring maturity review, and budget dedicated time to explore the live System Overview console directly rather than relying on this summary alone.</p>
+<p><em>Source: Managing Security and Administration in SAP Analytics Cloud — “Monitoring an SAP Analytics Cloud System”</em></p>
+<p><strong>UNIT 6 · LESSON 2</strong></p>
+<h1 id="tracking-sap-analytics-cloud-performance">Tracking SAP Analytics Cloud Performance</h1>
+<p><em>Performance tracking tools, pointing onward to SAP's dedicated performance-management learning journey.</em></p>
+<p><strong>Key references:</strong> Managing Performance in SAP Analytics Cloud (companion learning journey)</p>
+<h2 id="concept-15">Concept</h2>
+<p>A video walkthrough of SAC's performance-tracking functionality. The course explicitly defers deeper coverage to a separate, dedicated learning journey: “Managing Performance in SAP Analytics Cloud,” for administrators wanting to go further into performance tools and story-performance optimization specifically.</p>
+<h2 id="where-to-find-this-15">Where to Find This</h2>
+<p>Performance tracking tools within the SAC administration console — detailed coverage lives in the separate companion learning journey rather than this course.</p>
+<h2 id="automation-tooling-equivalent-11">Automation &amp; Tooling Equivalent</h2>
+<p>Not detailed in this lesson's available text content.</p>
+<h2 id="architects-note-14">Architect's Note</h2>
+<p>If performance optimization is a genuine focus area for your work (rather than just security/administration), the “Managing Performance in SAP Analytics Cloud” learning journey is a natural adjacent module worth pulling separately — flagging it here as a known gap in this security-focused module rather than silently omitting the topic.</p>
+<p><em>Source: Managing Security and Administration in SAP Analytics Cloud — “Tracking SAP Analytics Cloud Performance”</em></p>
+<p><strong>UNIT 6 · LESSON 3</strong></p>
+<h1 id="enabling-a-custom-saml-identity-provider">Enabling a Custom SAML Identity Provider</h1>
+<p><em>Full SAML 2.0 mechanics, the six-attribute mapping table, and the mandatory verification-before-save safeguard.</em></p>
+<p><strong>Key references:</strong> System &gt; Security tab &gt; Authentication Method</p>
+<h2 id="concept-16">Concept</h2>
+<p>SAML 2.0 is an XML-based, internet-standard protocol using security tokens/assertions to pass principal (usually end-user) identity information between an Identity Provider (IdP) and a web Service Provider (ISP — SAP's own terminology in this course for what's more commonly called an SP). Minimum landscape: the IdP (authoritative, authenticates users, asserts identity to trust partners, owns identity lifecycle) and the ISP (hosts the web app, trusts the IdP's assertions, delegates identity/access lifecycle to the IdP).</p>
+<p>SAML uses a claim attribute (User ID, email, or any custom field) to map identity between IdP and ISP — this mapping is explicitly CASE SENSITIVE. The process is also strictly time-bound via optional Not Before / Not On Or After assertion attributes — the IdP and Service Provider clocks must be synchronized or authentication will fail intermittently.</p>
+<h3 id="service-provider-initiated-sso-the-standard-flow-used-in-this-course">Service Provider-initiated SSO (the standard flow used in this course)</h3>
+<ul>
+<li><p>1. User attempts to access a SAML-protected resource</p></li>
+<li><p>2. The ISP redirects the user to the SAML IdP</p></li>
+<li><p>3. The IdP queries the user for credentials</p></li>
+<li><p>4. The user supplies credentials</p></li>
+<li><p>5. The IdP returns the user to the ISP with an authentication response</p></li>
+<li><p>6. The ISP presents the requested resource</p></li>
+</ul>
+<h3 id="identity-provider-initiated-sso-optional-not-default">Identity Provider-initiated SSO (optional, not default)</h3>
+<p>Requires the IdP administrator to add a new assertion consumer service endpoint — only for tenants on an SAP data center; NOT supported on non-SAP data centers. Reasons to use it: fewer round-trips (starting at the IdP saves at least one redirect), making the IdP the single access point, or when a portal already hosts the ISP and users start there anyway.</p>
+<h3 id="configuring-a-custom-saml-idp-the-four-step-process">Configuring a custom SAML IdP — the four-step process</h3>
+<ul>
+<li><p>Step 1 — Download Service Provider metadata: an XML file with tenant metadata and the SAC system certificate; hand this to your IdP administrator to establish trust</p></li>
+<li><p>Step 2 — Upload Identity Provider metadata: the IdP admin maps SAML attributes and returns a metadata file, which you upload into SAC</p></li>
+<li><p>Step 3 — Choose a User Attribute mapping: USER ID (NameID maps to SAC User ID), Email (NameID maps to SAC email), or Custom SAML User Mapping (for a custom value — recommended specifically when email addresses use mixed case, since NameID matching is strictly case sensitive; this adds a new SAML User Mapping column to the Users list requiring manual population for all existing users)</p></li>
+<li><p>Step 4 — Confirm the mapping works: test using a selected Login Credential (e.g., ADMIN) via a PRIVATE/incognito browser session pasting the Verify Your Account URL, logging in as that test user, then selecting Check Verification — a green border confirms success. Saving WITHOUT this verification step risks leaving the system in an inconsistent state and potentially losing tenant access entirely.</p></li>
+</ul>
+<h3 id="required-allowlisted-saml-assertion-attributes-non-sap-data-centers">Required allowlisted SAML assertion attributes (non-SAP data centers)</h3>
+<div class="tablewrap"><table>
+
+<thead>
+<tr class="header">
+<th><strong>Attribute</strong></th>
+<th><strong>Requirement</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>email</td>
+<td>Required if NameID is “email”</td>
+</tr>
+<tr class="even">
+<td>Groups</td>
+<td>Required — set to “sac”</td>
+</tr>
+<tr class="odd">
+<td>familyName</td>
+<td>Optional — last name/surname</td>
+</tr>
+<tr class="even">
+<td>displayName</td>
+<td>Optional</td>
+</tr>
+<tr class="odd">
+<td>functionalArea</td>
+<td>Optional</td>
+</tr>
+<tr class="even">
+<td>givenName</td>
+<td>Optional — first name</td>
+</tr>
+<tr class="odd">
+<td>preferredLanguage</td>
+<td>Optional</td>
+</tr>
+<tr class="even">
+<td>custom1–custom5</td>
+<td>Optional — used for SAML role assignment</td>
+</tr>
+</tbody>
+</table></div>
+<p>Recommendation: map only attributes actually used in SAC — mapping unnecessary attributes risks an oversized SAML assertion that can produce login errors.</p>
+<h3 id="optional-configuration">Optional configuration</h3>
+<ul>
+<li><p>Identity Provider Administration tool — manage the custom IdP configuration, upload new metadata, or revert to the default IdP</p></li>
+<li><p>User profile URL — link to the IdP's own profile management page</p></li>
+<li><p>Password management URL — link to the IdP's own password management page</p></li>
+<li><p>Logout configuration — Application logout (stay signed into the IdP) or IdP Logout (full sign-out); default behavior logs the user out of the SAML IdP automatically on SAC logout</p></li>
+</ul>
+<h3 id="certificate-renewal">Certificate renewal</h3>
+<p>The SAML signing certificate can be updated via the Security page or the Identity Provider Administration tool when the IdP issues a new one. It MUST be renewed before expiry to keep SAML SSO functioning — SAP emails administrators ahead of expiry, and a warning banner appears at login if expiry is under 30 days away.</p>
+<h2 id="where-to-find-this-16">Where to Find This</h2>
+<p><strong>System &gt; Security tab &gt; Authentication Method (Edit)</strong> Configure SAML SSO end-to-end</p>
+<blockquote>
+<p><strong>1.</strong> Select SAML Single Sign-On as the Authentication Method.</p>
+<p><strong>2.</strong> Step 1: Download Service Provider metadata; send to your IdP administrator.</p>
+<p><strong>3.</strong> Step 2: Receive and upload the IdP's metadata file.</p>
+<p><strong>4.</strong> Step 3: Choose the User Attribute mapping (USER ID / Email / Custom SAML User Mapping).</p>
+<p><strong>5.</strong> Step 4: Verify via private/incognito session and Check Verification — only save once confirmed green.</p>
+</blockquote>
+<h2 id="automation-tooling-equivalent-12">Automation &amp; Tooling Equivalent</h2>
+<p>SAML federation setup is inherently a one-time, manually-verified trust establishment — not something to automate away, given the explicit warning about system-inconsistency risk from skipping verification. Once established, authentication itself is fully automatic per the SSO workflow described above.</p>
+<h2 id="architects-note-15">Architect's Note</h2>
+<p>The mandatory-verification-before-save safeguard is a genuinely well-designed piece of defensive UX — it exists specifically because a misconfigured SAML mapping saved without verification can lock administrators out of their own tenant. Never skip this step even under deployment time pressure, and always keep a non-SAML break-glass admin account path documented separately in case verification reveals a problem mid-cutover.</p>
+<p><em>Source: Managing Security and Administration in SAP Analytics Cloud — “Enabling a Custom SAML Identity Provider”</em></p>
+<p><strong>UNIT 6 · LESSON 4</strong></p>
+<h1 id="managing-users-using-saml-attributes">Managing Users Using SAML Attributes</h1>
+<p><em>Dynamic user creation, SAML-attribute-to-profile mapping, and conditional dynamic role/team assignment.</em></p>
+<p><strong>Key references:</strong> System &gt; Security; Users &gt; Map SAML User Properties; Roles &gt; Open SAML Role Mapping</p>
+<h2 id="concept-17">Concept</h2>
+<h3 id="dynamic-user-creation">Dynamic User Creation</h3>
+<p>Available as a checkbox while configuring a custom SAML IdP, but recommended to leave UNCHECKED during initial SSO configuration — enable only after SAML SSO itself is validated and working. Once enabled, new users are auto-created in SAC on their FIRST login, using the attributes described in Enabling a Custom SAML Identity Provider. If enabled, dynamic creation happens even for IdP users without fully-set SAML attributes — the only way to prevent an unwanted user from being auto-created in SAC is for the SAML IdP itself to deny that user access.</p>
+<p>Automatic user DELETION is explicitly NOT supported. If a user is removed from the custom SAML IdP, they must be separately, manually deleted from the SAC Users list — this is a real operational gap between IdP-side and SAC-side user lifecycle that offboarding processes must account for.</p>
+<h3 id="mapping-existing-saml-attributes-to-sac-user-profile-fields">Mapping existing SAML attributes to SAC user profile fields</h3>
+<p>Each login re-reads the latest SAML assertion and updates the mapped SAC profile fields. Mappable fields: First Name, Last Name, Display Name, Email, Functional Area, Language, Custom1–Custom5+. Three-step mapping process: (1) IdP administrator configures the custom IdP to return the desired SAML attributes in issued assertions; (2) select Map SAML User Properties in the Users list; (3) in the Map SAML Attributes dialog, pair each SAML Attribute with its Target Property via dropdowns, adding more mapping rows via New Mapping Definition as needed.</p>
+<h3 id="dynamic-role-and-team-assignment-via-saml-attributes">Dynamic role and team assignment via SAML attributes</h3>
+<p>Once a custom SAML IdP is configured to return specific attributes (e.g., custom1 exposing a user's Department), those attributes can drive automatic role/team assignment. Process for a role: (1) select an existing role from the Roles list; (2) select Open SAML Role Mapping; (3) in Create SAML Mapping, choose a SAML Attribute, a Condition (Equal, Does Not Equal, Is Null, Is Not Null), and a Value; (4) add further mapping rows via New Mapping Definition if needed; (5) under Conditions Logic, choose AND (every condition across all attributes must match) or OR (any single condition match is sufficient).</p>
+<p>The mapped role is applied to every user meeting the specified conditions AT LOGIN TIME. Critically, this is bidirectional and continuously re-evaluated: if a user previously held the role but no longer meets the conditions on a subsequent login, the role is automatically REVOKED at that login. Team assignment via SAML attributes works via the equivalent process on the Teams side.</p>
+<h3 id="user-and-team-provisioning-api">User and Team Provisioning API</h3>
+<p>A REST API enabling programmatic management: create/read/update/delete users and teams, set user profile preferences, assign EXISTING roles to users/teams. It explicitly cannot create new roles.</p>
+<h2 id="where-to-find-this-17">Where to Find This</h2>
+<p><strong>System &gt; Security</strong> Enable Dynamic User Creation (only after SAML SSO itself is validated)</p>
+<p><strong>Users &gt; Map SAML User Properties</strong> Configure ongoing SAML-attribute-to-profile-field mapping</p>
+<p><strong>Roles &gt; [role] &gt; Open SAML Role Mapping</strong> Configure conditional, attribute-driven automatic role assignment</p>
+<blockquote>
+<p><strong>1.</strong> Confirm SAML SSO is fully working (prior lesson) before touching Dynamic User Creation.</p>
+<p><strong>2.</strong> Enable Dynamic User Creation in System &gt; Security.</p>
+<p><strong>3.</strong> Configure attribute-to-profile mapping via Map SAML User Properties in the Users list.</p>
+<p><strong>4.</strong> For each role needing automatic assignment, use Open SAML Role Mapping to define attribute/condition/value rules and AND/OR logic.</p>
+</blockquote>
+<h2 id="automation-tooling-equivalent-13">Automation &amp; Tooling Equivalent</h2>
+<p>This lesson IS largely the automation layer itself — dynamic user creation and attribute-driven role/team assignment replace what would otherwise be manual CSV-import-based user/role administration (Unit 2). The User and Team Provisioning API supplements this for any remaining programmatic needs beyond what SAML-attribute-driven automation covers, but cannot create new roles — role design remains a console-only task regardless of automation level elsewhere.</p>
+<h2 id="architects-note-16">Architect's Note</h2>
+<p>The automatic role REVOCATION behavior on subsequent logins is a double-edged design worth calling out explicitly in any access-governance documentation: it's a genuine security strength (departed-from-department users lose access automatically without manual admin intervention) but also a real operational risk if the underlying IdP attribute (e.g., Department) is misconfigured or changes unexpectedly — a user could silently lose needed access at their next login with no explicit notification. Pair this feature with monitoring/alerting on role-mapping-driven revocations, not just grants.</p>
+<p><em>Source: Managing Security and Administration in SAP Analytics Cloud — “Managing Users Using SAML Attributes”</em></p>
+<p><strong>UNIT 6 · LESSON 5</strong></p>
+<h1 id="extending-custom-authentication-options">Extending Custom Authentication Options</h1>
+<p><em>Multi-Factor Authentication via TOTP authenticator apps, and Social Single Sign-On — both delegated entirely to the custom IdP.</em></p>
+<p><strong>Key references:</strong> Custom IdP (e.g., SAP Cloud Identity Services — IAS) Administration Console</p>
+<h2 id="concept-18">Concept</h2>
+<h3 id="two-factor-multi-factor-authentication">Two-Factor / Multi-Factor Authentication</h3>
+<p>Goal: prevent account compromise from a leaked password alone, by requiring a second independent authentication factor. In this course's scenario, two-factor authentication is handled entirely by the custom cloud-based IdP — specifically SAP Cloud Identity Services, Identity Authentication (IAS) — not by SAC itself; all configuration happens in the IdP's own administration console, not in SAC.</p>
+<p>Prerequisites: users need a QR-code-capable mobile device and an authenticator app — Microsoft Authenticator and Google Authenticator are both explicitly supported, generating a Time-based One-Time Passcode (TOTP) as the second factor.</p>
+<h3 id="first-time-mfa-login-flow">First-time MFA login flow</h3>
+<ul>
+<li><p>User enters standard credentials</p></li>
+<li><p>Selects Continue, is presented a QR code</p></li>
+<li><p>Scans the QR code with their authenticator app, which generates a passcode</p></li>
+<li><p>Enters the passcode, selects Continue</p></li>
+</ul>
+<p>Subsequent logins skip the QR code entirely — users just enter password + the app-generated passcode.</p>
+<h3 id="social-single-sign-on">Social Single Sign-On</h3>
+<p>Lets users log in with social media credentials by linking their social account to their custom-IdP user account. Also entirely delegated to the custom IdP — in this course, IAS again, using OAuth for the social sign-on flow itself. Configuration is two-part: the IdP administrator enables the specific social identity provider (e.g., Google) on the IdP side, THEN separately enables Social Sign-On for the specific tenant (e.g., a tenant named sacadm23 in the source example).</p>
+<p>Once both are enabled, users seetheir SAC Sign In dialog gain a new Social tab, listing available social providers (e.g., Google) for one-click login.</p>
+<h2 id="where-to-find-this-18">Where to Find This</h2>
+<p><strong>Custom IdP Administration Console (e.g., IAS)</strong> ALL MFA and Social SSO configuration happens here, not in SAC itself</p>
+<blockquote>
+<p><strong>1.</strong> For MFA: IdP administrator enables Risk-Based Authentication / two-factor rules (e.g., TOTP) for the relevant tenant in the IdP console.</p>
+<p><strong>2.</strong> For Social SSO: IdP administrator enables the specific social provider (e.g., Google) as a Social Identity Provider, THEN separately enables Social Single-Sign-On for the target tenant.</p>
+<p><strong>3.</strong> Users self-service enroll their authenticator app (MFA) or link their social account (Social SSO) on first use — no SAC-side configuration exists for either feature.</p>
+</blockquote>
+<h2 id="automation-tooling-equivalent-14">Automation &amp; Tooling Equivalent</h2>
+<p>Both features are IdP-native, self-service-enrollment mechanisms once enabled by the administrator — there is no separate SAC-side automation surface for either, since SAC delegates both capabilities entirely to the custom IdP.</p>
+<h2 id="architects-note-17">Architect's Note</h2>
+<p>The recurring pattern across this entire final unit — SAML SSO, Dynamic User Creation, MFA, Social SSO — is that SAC itself implements almost none of these mechanisms directly; it consistently delegates to and trusts a properly configured custom IdP (IAS or equivalent). This means an SAC security review is incomplete if it only examines SAC's own configuration screens — a genuinely complete security assessment must extend into the IdP's administration console as an equal, not secondary, area of scope. Make this explicit in any SAC security architecture engagement.</p>
+<p><em>Source: Managing Security and Administration in SAP Analytics Cloud — “Extending Custom Authentication Options”</em></p>
+<h1 id="module-3-summary-bridge-to-the-rest-of-the-series">Module 3 Summary &amp; Bridge to the Rest of the Series</h1>
+<p>This module covered all 18 substantive lessons of “Managing Security and Administration in SAP Analytics Cloud,” across six units: content security foundations (with The Mock Company running scenario), users/teams/roles administration, object-level content security, data-level security (Data Access Control and Model Data Privacy as two distinct, complementary mechanisms), lifecycle management via the Content Network, and custom SAML authentication (SSO, dynamic user/role/team provisioning, MFA, and Social SSO).</p>
+<div class="tablewrap"><table>
+
+<tbody>
+<tr class="odd">
+<td><p><strong>Where this connects to the rest of the SAP Cloud Security Architect track</strong></p>
+<ul>
+<li><p>The three-key combination lock for model access (sharing rights + Planning Model application privilege + Private Files application privilege) is a precise, portfolio-ready troubleshooting framework worth citing directly in interviews.</p></li>
+<li><p>DAC vs. Model Data Privacy is the SAC-specific instance of a pattern that recurs across the whole series: row-level filtering (DAC, like HANA's dynamic data masking from Domain 7 of your BTP-focused guide) versus whole-object access gating (MDP, conceptually parallel to IAG's role-based access certification).</p></li>
+<li><p>The custom SAML IdP mechanics here (claim attributes, case sensitivity, SP-initiated vs. IdP-initiated flows) directly parallel and reinforce the SAML/OIDC federation architecture covered in Module 2's Identity Authentication reference architecture lesson — SAC is simply one concrete Service Provider instance of that broader pattern.</p></li>
+<li><p>The Content Network's ID-based object model and the explicit “never Copy/Save As across environments” warning is a transport-pipeline discipline directly analogous to Module 1's transport-request mechanics and Module 2's cTMS material — different products, same underlying principle of ID-based promotion over ad hoc recreation.</p></li>
+</ul></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="series-status">Series Status</h2>
+<p>With Modules 1 (Classic SAP Authorization, ADM940), 2 (Architecting Security for SAP BTP), and 3 (SAP Analytics Cloud Security &amp; Administration) complete, this series now spans on-premise ABAP authorization, cloud platform security architecture, and SaaS-application-level security administration — a genuinely end-to-end view across SAP's security surface from classic ERP through BTP to a representative SaaS application. Future modules can be scoped from any remaining SAP Learning course you'd like to pull next.</p>
+</article></div></section>
+<footer class="site"><div class="wrap"><p><b>John Kayode-Abusi</b><br>Cybersecurity Engineering Practitioner | Security across AI, Cloud, Product, Platform, Infrastructure and ERP<br>linkedin.com/in/johnkayode-abusi &middot; YouTube: @SecureTechWithJKA</p><p>A dagger (&dagger;) marks a claim I could not fully confirm. Confirm it in your own tenant before presenting it as fact. Click paths, menu names and transaction codes change between releases. Learning notes, not SAP documentation.</p><p><a href="https://github.com/jkayodeabusi/sap-security-learning">Source on GitHub</a></p></div></footer>
+</body>
+</html>

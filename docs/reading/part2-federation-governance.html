@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Part 2: Federation and governance | SAP Security, End to End</title>
+<meta name="description" content="Part 2: Federation and governance">
+<meta name="author" content="John Kayode-Abusi">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../viewer.css">
+<style>:root{--accent:#3b39c9}</style>
+</head>
+<body>
+<header class="bar"><div class="wrap"><a class="brand" href="../index.html">SAP Security, End to End</a><nav aria-label="Pages"><a href="../index.html">Map</a><a href="../s4hana.html">S/4HANA</a><a href="../hana.html">HANA</a><a href="../btp.html">BTP</a><a href="../grc-iag.html">GRC + IAG</a><a href="../diagram.html">Diagram</a><a href="../library.html" aria-current="page">Library</a></nav></div></header>
+<div class="hero" style="padding:28px 0 18px"><div class="wrap"><p class="kicker"><a href="../library.html" style="color:inherit">Library</a> / Study material</p>
+<h1 style="font-size:clamp(26px,4vw,38px)">Part 2: Federation and governance</h1>
+<div class="btns"><a class="btn" href="https://github.com/jkayodeabusi/sap-security-learning/raw/main/study-material/Part2_Federation_Governance.docx">Download the .docx</a></div></div></div>
+<section><div class="wrap"><details class="toc"><summary>Contents (10 sections)</summary><ol><li><a href="#part-2-overview">Part 2 Overview</a></li><li><a href="#domain-cloud-identity-services-iasips">Domain: Cloud Identity Services (IAS/IPS)</a></li><li><a href="#identity-authentication-and-federation">Identity Authentication and Federation</a></li><li><a href="#identity-provisioning-keeping-systems-in-sync">Identity Provisioning: Keeping Systems in Sync</a></li><li><a href="#domain-identity-access-governance">Domain: Identity Access Governance</a></li><li><a href="#cloud-identity-access-governance-iag">Cloud Identity Access Governance (IAG)</a></li><li><a href="#sap-grc-access-control-access-risk-analysis-business-role-management">SAP GRC Access Control — Access Risk Analysis &amp;amp; Business Role Management</a></li><li><a href="#sap-grc-access-control-access-requests-emergency-access-periodic-review">SAP GRC Access Control — Access Requests, Emergency Access &amp;amp; Periodic Review</a></li><li><a href="#iag-vs.-grc-access-control-drawing-the-boundary">IAG vs. GRC Access Control: Drawing the Boundary</a></li><li><a href="#part-2-summary-whats-next">Part 2 Summary &amp;amp; What&#x27;s Next</a></li></ol></details><article class="reading"><p><strong>SAP BTP &amp; CLOUD SECURITY ARCHITECT</strong></p>
+<p><strong>CONSULTANT-READY LEARNING SERIES</strong></p>
+<p><em>Part 2 of 5 — Federation &amp; Governance</em></p>
+<p>Cloud identity federation, cloud-native governance, and the on-premise GRC Access Control stack most job postings still name first</p>
+<p>Prepared for</p>
+<p><strong>John Kayode-Abusi</strong></p>
+<p>Product Security Leader | Multi-Cloud, AI &amp; Data, Platform &amp; Software, Governance &amp; Assurance (GA)</p>
+
+<h1 id="part-2-overview">Part 2 Overview</h1>
+<p>Part 1 established the platform and the two authorization models — classic and cloud — that govern who can do what. Part 2 covers how identity actually gets there in the first place, and how organizations govern and audit access once it's granted, across both the cloud-native world and the on-premise world most real S/4HANA landscapes still depend on.</p>
+<p>This part draws on SAP's official architecture guidance for Cloud Identity Services, and on SAP Learning's dedicated course “Discovering the Main Functionalities of SAP Access Control” for the on-premise governance stack — a genuinely dedicated, free, self-paced course covering Access Risk Analysis, Access Request Management, Business Role Management, Emergency Access Management, and Periodic Reviews across 23 lessons in 5 units.</p>
+<h1 id="domain-cloud-identity-services-iasips">Domain: Cloud Identity Services (IAS/IPS)</h1>
+<p><strong>TOPIC 2.1</strong></p>
+<h1 id="identity-authentication-and-federation">Identity Authentication and Federation</h1>
+<p><em>How a corporate identity provider becomes the trusted source of truth for every SAP application, cloud and on-premise.</em></p>
+<p><strong>Key references:</strong> SAP Learning: Architecting Security for SAP BTP, Unit 3</p>
+<h2 id="concept">Concept</h2>
+<p>SAP Cloud Identity Services is the umbrella term for two services working together: Identity Authentication (IAS), which handles login, federation, and trust relationships, and Identity Provisioning (IPS), which moves user and authorization data between systems on a schedule or in real time. Together they form the bridge between a corporate identity provider and every SAP cloud application — BTP itself, IAG, SuccessFactors, and more.</p>
+<p>Federation works through SAML 2.0 or OpenID Connect. Identity Authentication can act as a standalone identity provider, or — the pattern SAP recommends for any real enterprise — as a proxy that hands authentication off to the organization's actual corporate identity provider, such as Microsoft Entra ID or Okta. When a user federates in for the first time, IAS creates a local shadow record for them — understanding when that record is created, and how it's cleaned up on offboarding, is a genuine audit and compliance concern, not just a technical footnote.</p>
+<p>Platform users authenticate to BTP account management tools through OIDC trust with Cloud Identity Services. Business users in individual subaccounts use a separate 'Establish Trust' configuration, supporting OIDC or SAML 2.0, custom domains, and application-specific authentication.</p>
+<h2 id="where-to-find-this-ias-admin-console">Where to Find This — IAS Admin Console</h2>
+<p><strong>IAS Admin Console &gt; Identity Providers</strong> Configure trust with the corporate identity provider</p>
+<blockquote>
+<p><strong>1.</strong> Subscribe to Identity Authentication from within a BTP subaccount — it opens into its own dedicated admin console, separate from the Cockpit.</p>
+<p><strong>2.</strong> Under Identity Providers, configure trust via SAML 2.0 or OpenID Connect, pointing to the corporate IdP.</p>
+<p><strong>3.</strong> Toggle whether IAS acts as the default identity provider or purely as a proxy — for any real enterprise deployment, proxy mode is the pattern to use.</p>
+<p><strong>4.</strong> Under Applications, configure which BTP applications trust this IAS tenant for authentication.</p>
+</blockquote>
+<h2 id="automation-tooling">Automation &amp; Tooling</h2>
+<p>Trust configuration and identity provider setup are scriptable through IAS's own REST API, in addition to the admin console. This is a genuine SCIM-based, API-first service — not console-only — which matters if you need to reproduce a federation setup across multiple environments reliably.</p>
+<h2 id="architects-note">Architect's Note</h2>
+<p>The core architectural decision is always: who is the actual system of record for identity? The corporate IdP should almost always hold that role, with IAS configured as a proxy rather than a parallel identity store. Getting this backwards — letting IAS become a second source of truth — creates exactly the kind of identity drift problem that made classic on-premise landscapes (three copies of one person's identity, as covered in Part 1) so hard to govern in the first place.</p>
+<p><strong>TOPIC 2.2</strong></p>
+<h1 id="identity-provisioning-keeping-systems-in-sync">Identity Provisioning: Keeping Systems in Sync</h1>
+<p><em>Source/Target Mode vs. Proxy Mode, and how user lifecycle events actually propagate.</em></p>
+<p><strong>Key references:</strong> SAP Learning: Architecting Security for SAP BTP, Unit 3 Lesson 5</p>
+<h2 id="concept-1">Concept</h2>
+<p>Identity Provisioning Service operates in one of two distinct modes. Source/Target Mode is the standard pattern: IPS reads users and groups from a Source System — an HR system, Active Directory, or any system that originates user data — and provisions them into a Target System, such as S/4HANA, SuccessFactors, or a third-party application.</p>
+<p>Proxy Mode is architecturally different and easy to miss if you've only worked with Source/Target: here, IPS synchronizes data between a central identity management system — for example, an on-premise SAP Identity Management installation — and a separate provisioning system called the proxy system, such as SAP Analytics Cloud in its embedded edition. In this configuration, IPS acts as an intermediary between the identity management solution and the proxy-configured system, rather than being the direct source or target itself.</p>
+<h2 id="where-to-find-this-ips-admin-console">Where to Find This — IPS Admin Console</h2>
+<p><strong>IPS Admin Console &gt; Source Systems / Target Systems</strong> Configure the systems IPS reads from and writes to</p>
+<blockquote>
+<p><strong>1.</strong> Define the source system connection — credentials, connection type, and the schema IPS should expect.</p>
+<p><strong>2.</strong> Define the target system connection the same way.</p>
+<p><strong>3.</strong> Configure the sync schedule: manual trigger, scheduled interval, or real-time.</p>
+<p><strong>4.</strong> For Proxy Mode specifically, configure the proxy system's connection details and confirm which central identity management system it's intermediating for.</p>
+</blockquote>
+<h2 id="automation-tooling-1">Automation &amp; Tooling</h2>
+<p>Provisioning jobs are natively schedulable and real-time-capable by design — this is an automation-first service, not something bolted onto a manual process. Job configuration and monitoring are both accessible through the IPS admin console and its REST API.</p>
+<h2 id="architects-note-1">Architect's Note</h2>
+<p>If you encounter an SAP Analytics Cloud embedded-edition integration, or any scenario where an existing on-premise identity management system needs to reach a cloud proxy-configured system, recognize that as Proxy Mode immediately — it is not the same pattern as Source/Target, and trying to force-fit it into that mental model will cost you real configuration time.</p>
+<h1 id="domain-identity-access-governance">Domain: Identity Access Governance</h1>
+<p><strong>TOPIC 2.3</strong></p>
+<h1 id="cloud-identity-access-governance-iag">Cloud Identity Access Governance (IAG)</h1>
+<p><em>Cloud-native access governance: risk analysis, role design, requests, and certification, in one integrated tool.</em></p>
+<p><strong>Key references:</strong> SAP Cloud IAG (this session's prior research)</p>
+<h2 id="concept-2">Concept</h2>
+<p>SAP Cloud Identity Access Governance is the cloud-native counterpart to classic GRC Access Control, built directly on BTP and bundled with IAS and IPS. It gives you four core capabilities working together: Access Analysis for detecting segregation-of-duties risk, Role Design for building clean, evidence-based roles, Access Request for self-service provisioning with configurable approval workflow, and Access Certification for scheduled, recurring access reviews.</p>
+<p>Access Analysis works from a risk ruleset — SAP ships a starter set, and organizations extend it with custom rules matching their own policies. Every detected violation can be formally accepted through a Mitigation Control, which documents who owns and monitors that accepted risk rather than leaving it as an open, unexplained finding.</p>
+<p>Role Design in IAG uses machine-learning-assisted, bottom-up analysis: you sync a target system's actual usage data into IAG's repository, and it proposes Candidate Business Roles based on what users are genuinely doing, rather than what someone assumes their job requires.</p>
+<h2 id="where-to-find-this-iag-fiori-launchpad">Where to Find This — IAG Fiori Launchpad</h2>
+<p><strong>IAG Launchpad &gt; Access Analysis</strong> Risk violation dashboards with drill-down to affected users and specific rules</p>
+<p><strong>IAG Launchpad &gt; Role Design</strong> Candidate Business Role generation from synced usage data</p>
+<p><strong>IAG Launchpad &gt; Access Request / Access Certification</strong> Self-service request workflow and scheduled review campaigns</p>
+<blockquote>
+<p><strong>1.</strong> Subscribe to IAG from a BTP subaccount — it opens into its own dedicated Fiori launchpad, separate from the Cockpit.</p>
+<p><strong>2.</strong> Under Access Analysis, review current risk violations, drill into a specific risk to see affected users, and assign Mitigation Controls where appropriate.</p>
+<p><strong>3.</strong> Under Role Design, sync a target system's usage data into the repository, then review the Candidate Business Roles IAG proposes.</p>
+<p><strong>4.</strong> Under Access Certification, configure a recurring review campaign — this is precisely the artifact an external auditor will ask you to produce.</p>
+</blockquote>
+<h2 id="automation-tooling-2">Automation &amp; Tooling</h2>
+<p>IAG has meaningful API surface for scheduling repository syncs and triggering analysis jobs programmatically. Role and risk ruleset design themselves remain console-driven work, the same way classic PFCG role design does — there's no declarative infrastructure-as-code path for defining what a role should contain.</p>
+<h2 id="architects-note-2">Architect's Note</h2>
+<p>IAG is the right tool for cloud and hybrid landscape entitlements — but it is not a replacement for classic GRC Access Control where an organization still runs meaningful on-premise SAP workloads. Knowing exactly which risk belongs in which tool is the actual skill here, covered directly in the next two topics.</p>
+<p><strong>TOPIC 2.4</strong></p>
+<h1 id="sap-grc-access-control-access-risk-analysis-business-role-management">SAP GRC Access Control — Access Risk Analysis &amp; Business Role Management</h1>
+<p><em>The on-premise governance engine most real job postings still name first, and the one most cloud-focused training skips.</em></p>
+<p><strong>Key references:</strong> SAP Learning: Discovering the Main Functionalities of SAP Access Control, Units 1 &amp; 3</p>
+<h2 id="concept-3">Concept</h2>
+<p>SAP Access Control is SAP's on-premise enterprise governance software, addressing access management, risk identification, and compliance documentation across both SAP and non-SAP systems. It is built from five components working together: Access Risk Analysis, Access Request Management, Business Role Management, Emergency Access Management, and Periodic Review — delivered with advanced analytics, a risk analysis engine integrated directly with workflow provisioning and role management, and accessible through the SAP Fiori launchpad, SAP Business Client, or SAP Enterprise Portal.</p>
+<p>Access Risk Analysis (ARA) is SAP Access Control's fully automated security audit and segregation-of-duties analysis engine. It ships with delivered risk catalogs — rule sets defining what combinations of access constitute a risk — and supports both real-time, ad-hoc risk analysis and offline batch analysis for larger populations. Building a rule set is a defined process: business process owners, security administrators, and technical liaisons work together during Rule Building and Validation to enter identified access risks into the system. Once risks are defined, you can analyze any user, role, profile, or HR object against them. Where a genuine conflict can't be eliminated through redesign, compliance teams use risk simulation to test remediation strategies before committing to them, and can apply a mitigating control from the mitigating control catalog to formally accept and document a risk that can't be fully removed.</p>
+<p>Business Role Management (BRM) addresses the same problem PFCG solves on the technical side, but from the business side: it distinguishes technical roles (the PFCG-level authorization objects and profiles) from business roles (the job-function-oriented roles that map to how the organization actually thinks about access, like 'Accounts Payable Clerk'). BRM lets you configure role methodology — the standardized process for how new roles get designed, reviewed, and approved — consolidate overlapping technical roles through role mining, and perform mass maintenance operations across large role populations rather than editing them one at a time.</p>
+<h2 id="where-to-find-this">Where to Find This</h2>
+<p><strong>NWBC / Fiori Launchpad</strong> SAP Access Control is accessed through SAP Business Client, the Fiori launchpad, or SAP Enterprise Portal, depending on deployment</p>
+<blockquote>
+<p><strong>1.</strong> From the Access Control work center, navigate to Access Risk Analysis to run a risk analysis against a user, role, or profile.</p>
+<p><strong>2.</strong> Review returned violations; for genuine, unavoidable conflicts, apply a mitigating control from the catalog and document the responsible owner.</p>
+<p><strong>3.</strong> Under Rule Architect (or the equivalent rule-building area), review and extend the delivered risk rule set to match your organization's own SoD policy.</p>
+<p><strong>4.</strong> Under Business Role Management, review the technical-to-business role mapping, and use role mining to identify overlapping technical roles that could be consolidated.</p>
+</blockquote>
+<h2 id="automation-tooling-3">Automation &amp; Tooling</h2>
+<p>Rule set data and role mass-maintenance operations both support batch processing within Access Control itself — this is console and workflow-driven configuration, not infrastructure-as-code. There is no Terraform or CLI equivalent for GRC Access Control; treat this as console-and-workflow-only work, same as classic PFCG role design.</p>
+<h2 id="architects-note-3">Architect's Note</h2>
+<p>This is precisely the governance stack most job postings for SAP Security Architect and SAP GRC Consultant roles name first — ahead of cloud IAG in many cases, because most enterprises with meaningful SAP footprints still run substantial on-premise or private-cloud workloads. An architect who can only speak to IAG, without fluency in ARA and BRM, is missing the tool a hiring manager is most likely to ask about first.</p>
+<p><strong>TOPIC 2.5</strong></p>
+<h1 id="sap-grc-access-control-access-requests-emergency-access-periodic-review">SAP GRC Access Control — Access Requests, Emergency Access &amp; Periodic Review</h1>
+<p><em>Self-service provisioning, break-glass privileged access, and the recurring review cadence auditors actually check.</em></p>
+<p><strong>Key references:</strong> SAP Learning: Discovering the Main Functionalities of SAP Access Control, Units 2, 4 &amp; 5</p>
+<h2 id="concept-4">Concept</h2>
+<p>Access Request Management (ARM) is Access Control's self-service provisioning layer. A user submits an access request, it routes through a configured approval workflow, and every step — submission, approval, provisioning — is logged for audit purposes. Requests can be created with additional options beyond the basic flow for more complex provisioning scenarios, and administrators can run dedicated reports specifically on the Access Request Management process to monitor request volume, approval times, and outstanding items. ARM also integrates with other parts of Access Control — for instance, a request can trigger an automatic risk analysis before approval, so a conflicting access grant gets flagged before it's ever provisioned, not after.</p>
+<p>Emergency Access Management (EAM), sometimes still called Superuser Privilege Management or 'firefighter' access, handles the break-glass scenario: a user needs temporarily elevated, tightly monitored access to resolve an urgent issue outside their normal role. Preparing EAM means defining firefighter IDs and the owners/controllers responsible for them. Assigning emergency access grants a specific user temporary use of a firefighter ID. During the emergency access session itself, every action the user takes under that elevated ID is logged in detail. Monitoring the session — typically after the fact, though real-time monitoring is also supported — is where a designated reviewer checks exactly what was done with that elevated access and confirms it was appropriate.</p>
+<p>Periodic Review is the recurring compliance cadence that ties everything else together. A User Access Review periodically confirms that every user's current access is still appropriate for their role. An SoD Review re-runs segregation-of-duties analysis across the user population on a schedule, catching new conflicts introduced since the last review. A Firefighter IDs Review specifically audits how emergency access has been used across a period, confirming every firefighter session had a legitimate business reason and was properly logged.</p>
+<h2 id="where-to-find-this-1">Where to Find This</h2>
+<p><strong>Access Control &gt; Access Request</strong> Submit, approve, and administer access requests</p>
+<p><strong>Access Control &gt; Emergency Access Management</strong> Assign, use, and monitor firefighter IDs</p>
+<p><strong>Access Control &gt; Periodic Review</strong> Configure and run User Access, SoD, and Firefighter ID review campaigns</p>
+<blockquote>
+<p><strong>1.</strong> Submit a test access request and trace it through the configured approval workflow to confirm routing works as designed.</p>
+<p><strong>2.</strong> Under Emergency Access Management, review how firefighter IDs are assigned and confirm session logging is capturing full transaction-level detail.</p>
+<p><strong>3.</strong> Configure a Periodic Review campaign — User Access Review is the one most commonly requested by an external auditor as standing evidence of a functioning access governance program.</p>
+<p><strong>4.</strong> Run a Firefighter IDs Review after a period with real emergency access usage, and confirm every session has a documented, legitimate justification attached.</p>
+</blockquote>
+<h2 id="automation-tooling-4">Automation &amp; Tooling</h2>
+<p>Access request workflows, once configured, run automatically end to end — submission through provisioning — without further manual intervention on each request. Periodic Review campaigns are schedulable. None of this is infrastructure-as-code in the Terraform sense; it's workflow automation configured once inside the tool itself, then running continuously.</p>
+<h2 id="architects-note-4">Architect's Note</h2>
+<p>Emergency Access Management is one of the highest-value, most frequently audited controls in this entire domain — it is very often the very first thing an external SOX auditor asks to review, precisely because firefighter access is the single easiest place for genuine, well-intentioned emergency access to quietly become a standing, unmonitored backdoor if session review isn't happening consistently. Never treat EAM monitoring as optional or secondary to the request/analysis side of Access Control.</p>
+<p><strong>TOPIC 2.6</strong></p>
+<h1 id="iag-vs.-grc-access-control-drawing-the-boundary">IAG vs. GRC Access Control: Drawing the Boundary</h1>
+<p><em>Which risk lives in which tool, and how the IAG Bridge connects both halves of a hybrid landscape.</em></p>
+<p><strong>Key references:</strong> Synthesis of Topics 2.3–2.5</p>
+<h2 id="concept-5">Concept</h2>
+<p>IAG and GRC Access Control are not competing products solving the same problem — they cover different layers of the same overall landscape, and a consultant's real skill is knowing which risk belongs where.</p>
+<div class="tablewrap"><table>
+
+<thead>
+<tr class="header">
+<th><strong>Governance Need</strong></th>
+<th><strong>Correct Tool</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>On-premise ECC / S/4HANA core segregation-of-duties risk</td>
+<td>SAP GRC Access Control (ARA, ARM, BRM, EAM)</td>
+</tr>
+<tr class="even">
+<td>Cloud and hybrid landscape entitlements</td>
+<td>SAP Cloud Identity Access Governance (IAG)</td>
+</tr>
+<tr class="odd">
+<td>Bridging both in one genuinely hybrid landscape</td>
+<td>IAG Bridge, connected via SAP Cloud Connector</td>
+</tr>
+<tr class="even">
+<td>Vendor-neutral language for a cross-cloud security audience</td>
+<td>CIEM — Cloud Infrastructure Entitlement Management (the industry term IAG maps onto)</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="where-to-find-this-2">Where to Find This</h2>
+<p>The IAG Bridge scenario connects a cloud IAG instance to an on-premise GRC Access Control system through Cloud Connector, letting risk data and access requests flow between both without forcing an organization into an all-or-nothing migration from one tool to the other.</p>
+<h2 id="automation-tooling-5">Automation &amp; Tooling</h2>
+<p>Both tools remain console/workflow-configured on their own terms; the Bridge itself is a connectivity and data-flow configuration, not something scripted as infrastructure.</p>
+<h2 id="architects-note-5">Architect's Note</h2>
+<p>If you take one thing from this whole domain into an interview or a client conversation, make it this: never present IAG as 'the new GRC' or GRC Access Control as 'the old way.' They are complementary tools solving genuinely different halves of the same governance problem, and a real hybrid landscape needs both, connected deliberately — not one replacing the other.</p>
+<h1 id="part-2-summary-whats-next">Part 2 Summary &amp; What's Next</h1>
+<p>Part 2 covered how identity actually gets federated in — IAS and IPS, in both Source/Target and Proxy Mode — and both halves of access governance: cloud-native IAG and the on-premise GRC Access Control stack (ARA, ARM, BRM, EAM, and Periodic Review) that real job postings still name first, plus exactly how the two governance tools relate to one another.</p>
+<div class="tablewrap"><table>
+
+<tbody>
+<tr class="odd">
+<td><p><strong>Coming in Part 3 — Integration &amp; Application Security</strong></p>
+<ul>
+<li><p>Integration Suite Security: iFlow authentication patterns, API Management policies, Event Mesh, Cloud Connector</p></li>
+<li><p>AppSec &amp; DevSecOps: SAST via Code Vulnerability Analyzer and ABAP Test Cockpit, Clean Core, transport quality gates</p></li>
+<li><p>SAP Fiori Launchpad Security: business catalogs, business roles for Fiori content, spaces and pages, and how Fiori authorization maps onto the classic PFCG model from Part 1</p></li>
+</ul></td>
+</tr>
+</tbody>
+</table></div>
+</article></div></section>
+<footer class="site"><div class="wrap"><p><b>John Kayode-Abusi</b><br>Cybersecurity Engineering Practitioner | Security across AI, Cloud, Product, Platform, Infrastructure and ERP<br>linkedin.com/in/johnkayode-abusi &middot; YouTube: @SecureTechWithJKA</p><p>A dagger (&dagger;) marks a claim I could not fully confirm. Confirm it in your own tenant before presenting it as fact. Click paths, menu names and transaction codes change between releases. Learning notes, not SAP documentation.</p><p><a href="https://github.com/jkayodeabusi/sap-security-learning">Source on GitHub</a></p></div></footer>
+</body>
+</html>

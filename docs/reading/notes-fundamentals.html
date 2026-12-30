@@ -1,0 +1,238 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fundamentals deck: speaker notes | SAP Security, End to End</title>
+<meta name="description" content="Fundamentals deck: speaker notes">
+<meta name="author" content="John Kayode-Abusi">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../viewer.css">
+<style>:root{--accent:#0a7c86}</style>
+</head>
+<body>
+<header class="bar"><div class="wrap"><a class="brand" href="../index.html">SAP Security, End to End</a><nav aria-label="Pages"><a href="../index.html">Map</a><a href="../s4hana.html">S/4HANA</a><a href="../hana.html">HANA</a><a href="../btp.html">BTP</a><a href="../grc-iag.html">GRC + IAG</a><a href="../diagram.html">Diagram</a><a href="../library.html" aria-current="page">Library</a></nav></div></header>
+<div class="hero" style="padding:28px 0 18px"><div class="wrap"><p class="kicker"><a href="../library.html" style="color:inherit">Library</a> / Writing</p>
+<h1 style="font-size:clamp(26px,4vw,38px)">Fundamentals deck: speaker notes</h1>
+<div class="btns"><a class="btn" href="https://github.com/jkayodeabusi/sap-security-learning/raw/main/writing/series-scripts/SAP_Security_Fundamentals_Speaker_Notes.md">Download the .md</a><a class="btn" href="https://github.com/jkayodeabusi/sap-security-learning/blob/main/writing/series-scripts/SAP_Security_Fundamentals_Speaker_Notes.md">View on GitHub</a></div></div></div>
+<section><div class="wrap"><details class="toc"><summary>Contents (9 sections)</summary><ol><li><a href="#section-1--cold-open--framing">SECTION 1 — Cold Open &amp;amp; Framing</a></li><li><a href="#section-2--the-two-layer-model">SECTION 2 — The Two-Layer Model</a></li><li><a href="#section-3--functional-layer-deep-dive">SECTION 3 — Functional Layer Deep-Dive</a></li><li><a href="#section-4--platform-layer-deep-dive">SECTION 4 — Platform Layer Deep-Dive</a></li><li><a href="#section-5--extension--the-custom-layer">SECTION 5 — Extension &amp;amp; the Custom Layer</a></li><li><a href="#section-6--the-clean-core-philosophy">SECTION 6 — The Clean Core Philosophy</a></li><li><a href="#section-7--integration-suite-the-new-load-bearing-skill">SECTION 7 — Integration Suite: The New Load-Bearing Skill</a></li><li><a href="#section-8--btp--baip-the-naming-evolution">SECTION 8 — BTP → BAIP: The Naming Evolution</a></li><li><a href="#section-9--close">SECTION 9 — Close</a></li></ol></details><article class="reading">
+<h3 id="companion-to-sap_security_fundamentalspptx-40-slides">Companion to: SAP_Security_Fundamentals.pptx (40 slides)</h3>
+<p><strong>For:</strong> John Kayode-Abusi | Product Security Leader | Multi-Cloud, AI &amp; Data, Platform &amp; Software, Governance &amp; Assurance (GA) <strong>Use:</strong> One section per slide, matching the deck's slide numbers exactly. Notes are written to be spoken naturally while that slide is on screen — not read verbatim.</p>
+<hr />
+<h2 id="section-1--cold-open--framing">SECTION 1 — Cold Open &amp; Framing</h2>
+<h3 id="slide-1--title">Slide 1 — Title</h3>
+<p>Open on this slide with a brief pause before speaking. State the title and subtitle plainly, then move straight into the hook on slide 2 — this slide is a visual anchor, not a talking point.</p>
+<h3 id="slide-2--why-this-deck-exists">Slide 2 — Why This Deck Exists</h3>
+<blockquote>
+<p>"Almost everyone starting out with SAP security asks the same first question: 'is this BTP?' It feels like a reasonable question — but it's the wrong one. BTP isn't a single authorization model. It's a platform that hosts several different ones inside it. Ask the wrong question, and you build the wrong mental model — and a wrong mental model produces real security gaps in real projects.</p>
+<p>The right question is the one this entire deck is built to answer: which layer am I actually securing right now — the functional business system, or the platform underneath it — and what security model does that specific layer use?"</p>
+</blockquote>
+<h3 id="slide-3--what-this-deck-delivers">Slide 3 — What This Deck Delivers</h3>
+<blockquote>
+<p>"Here's the full map we're covering today: the Two-Layer Model itself, the Extension and Inheritance Rule that explains where Fiori and custom apps actually live, the Clean Core philosophy precisely defined, why Integration Suite has become non-optional knowledge, and a fact-check on BTP's evolution toward BAIP. By the end, you'll have one coherent model, not five disconnected facts."</p>
+</blockquote>
+<hr />
+<h2 id="section-2--the-two-layer-model">SECTION 2 — The Two-Layer Model</h2>
+<h3 id="slide-4--section-divider">Slide 4 — Section Divider</h3>
+<blockquote>
+<p>"Let's start with the model itself."</p>
+</blockquote>
+<h3 id="slide-5--sap-security-today--two-layers-not-three">Slide 5 — SAP Security Today = Two Layers, Not Three</h3>
+<blockquote>
+<p>"Here's the correction that matters most: this isn't a three-way split between traditional ABAP, BTP, and something in between. It's two layers — because BTP itself hosts more than one authorization model inside it.</p>
+<p>Layer 1, Functional — that's S/4HANA and ECC — protects the business system itself: transactions, master data, approvals. It runs on-prem, private cloud, or public cloud, governed by SU01, PFCG, and AUTHORITY-CHECK.</p>
+<p>Layer 2, Platform — BTP plus AI — protects the cloud platform, identity federation, integration, and the AI surface built on top of it. That's Role Collections in Cloud Foundry and Kyma, Business Roles and Catalogs in the ABAP Environment, and IAS/IPS for identity.</p>
+<p>Before you open any transaction or Fiori app, ask yourself: which of these two layers actually owns this decision?"</p>
+</blockquote>
+<h3 id="slide-6--layer-1-in-focus-functional-s4hanaecc-defined">Slide 6 — Layer 1 in Focus: Functional (S/4HANA/ECC) Defined</h3>
+<blockquote>
+<p>"This is the business system itself — the ERP core running Finance, Materials Management, Sales and Distribution, Controlling, and every other business process. It exists identically whether it's on-premise, RISE-hosted private cloud, or — with one real exception we'll cover next — public cloud.</p>
+<p>Identity administration is SU01. Authorization design is PFCG, built from authorization objects. Runtime enforcement happens inside the ABAP application logic itself, via AUTHORITY-CHECK."</p>
+</blockquote>
+<h3 id="slide-7--layer-2-in-focus-platform-btp--ai-defined">Slide 7 — Layer 2 in Focus: Platform (BTP + AI) Defined</h3>
+<blockquote>
+<p>"This is SAP's cloud platform — hosting integration, extension, identity federation, and an increasingly central AI layer: AI Core, Generative AI Hub, Joule. It is not one authorization model. It hosts several, depending on which environment inside it you're actually using — Cloud Foundry and Kyma use Role Collections; the ABAP Environment uses Business Roles and Business Catalogs instead.</p>
+<p>Even inside one single BTP subaccount, two different applications can be governed by two entirely different authorization models."</p>
+</blockquote>
+<h3 id="slide-8--quick-reference-tools-by-layer">Slide 8 — Quick Reference: Tools by Layer</h3>
+<blockquote>
+<p>"Keep this table open during any lab or real project — every deep-dive slide that follows expands exactly one row of it. Identity, authorization design, enforcement point, troubleshooting, governance, and data protection — each mapped side by side, Functional versus Platform."</p>
+</blockquote>
+<hr />
+<h2 id="section-3--functional-layer-deep-dive">SECTION 3 — Functional Layer Deep-Dive</h2>
+<h3 id="slide-9--section-divider">Slide 9 — Section Divider</h3>
+<blockquote>
+<p>"Let's go deep on the Functional layer first — S/4HANA and ECC, where the classic authorization model lives."</p>
+</blockquote>
+<h3 id="slide-10--scope-what-the-functional-layer-protects-and-where-it-runs">Slide 10 — Scope: What the Functional Layer Protects, and Where It Runs</h3>
+<blockquote>
+<p>"The Functional layer protects the business system itself: financial postings, sales orders, master data, approval workflows — anything a business user actually does inside S/4HANA or ECC. This holds true regardless of hosting model: on-premise, RISE Private Cloud, or — as we're about to see — Public Cloud Edition, which is the one genuine exception."</p>
+</blockquote>
+<h3 id="slide-11--the-one-real-exception-privateon-prem-vs-public-cloud-edition">Slide 11 — The One Real Exception: Private/On-Prem vs. Public Cloud Edition</h3>
+<blockquote>
+<p>"Hosting alone doesn't change the authorization model — except in this one specific case. S/4HANA Cloud, Public Edition is standardized SaaS. SAP controls the core directly, and customers don't get classic backend access.</p>
+<p>On Private Cloud or On-Prem: full SAP GUI access, SU01 for user administration, PFCG for role design, authorization objects and org levels, and Classic or Developer extensibility allowed.</p>
+<p>On Public Cloud Edition: no direct backend or SAP GUI access, Business Users provisioned via IPS, Business Roles and Business Catalogs instead of PFCG, and only Key User Extensibility — Clean Core is enforced, not just recommended.</p>
+<p>Worth remembering for later: Public Cloud Edition's authorization model is architecturally closer to BTP's ABAP Environment than to classic on-prem."</p>
+</blockquote>
+<h3 id="slide-12--the-enforcement-principle-pfcg-configures-authority-check-enforces">Slide 12 — The Enforcement Principle: PFCG Configures, AUTHORITY-CHECK Enforces</h3>
+<blockquote>
+<p>"PFCG builds the authorization profile — but it never runs at request time. The actual gate is the AUTHORITY-CHECK statement inside the ABAP application code, comparing the user's authorization buffer against what the running program requires, at the exact moment the action is attempted.</p>
+<p>Walk through the flow: a user is assigned a PFCG role, that role generates an authorization profile, the user attempts an action, AUTHORITY-CHECK runs at that exact moment, and only then is the action allowed or rejected.</p>
+<p>A role that looks correct in PFCG means nothing if the custom code it's meant to protect never actually calls AUTHORITY-CHECK at all."</p>
+</blockquote>
+<h3 id="slide-13--key-terms-cds-authorization-objects-and-organizational-levels">Slide 13 — Key Terms: CDS, Authorization Objects, and Organizational Levels</h3>
+<blockquote>
+<p>"Four terms worth having cold: CDS — Core Data Services — reusable, semantically rich views on database tables with authorization checks built directly in. An Authorization Object groups related fields checked together as one unit. An Authorization Field is the smallest checkable unit inside an object. And an Organizational Level is a special authorization field — like company code or plant — used to scope a role without duplicating the whole thing."</p>
+</blockquote>
+<hr />
+<h2 id="section-4--platform-layer-deep-dive">SECTION 4 — Platform Layer Deep-Dive</h2>
+<h3 id="slide-14--section-divider">Slide 14 — Section Divider</h3>
+<blockquote>
+<p>"Now let's do the same deep-dive on the Platform layer — BTP, where identity, integration, and AI security live."</p>
+</blockquote>
+<h3 id="slide-15--scope-what-the-platform-layer-protects">Slide 15 — Scope: What the Platform Layer Protects</h3>
+<blockquote>
+<p>"The Platform layer protects the cloud infrastructure itself — not business transactions directly, but the identity, integration, and AI surface everything else depends on. Cloud Foundry and Kyma use Role Collections. The BTP ABAP Environment uses Business Roles and Business Catalogs — the ABAP Cloud model. And AI Core plus Generative AI Hub bring resource group isolation and governed multi-model access into the picture."</p>
+</blockquote>
+<h3 id="slide-16--identity-direction-why-authn-flows-from-btpias-outward">Slide 16 — Identity Direction: Why AuthN Flows from BTP/IAS Outward</h3>
+<blockquote>
+<p>"SU01 was built to authenticate a user into one ABAP system. IAS was built as a federation hub — asserting identity outward to BTP, S/4HANA, IAG, SuccessFactors, and more. Trying to make SU01 the source of trust inverts a tool that was never designed for that role.</p>
+<p>The direction is: corporate identity provider, or IAS itself, authenticates first. That authenticated identity is then used by BTP to assign Role Collections or Business Roles, and trusted by S/4HANA via SAML or OIDC — where the SU01 record still exists, but purely for authorization, not authentication.</p>
+<p>One exception worth remembering: technical and system users — RFC connections, background jobs — still authenticate locally via SU01, because there's no human at a browser to federate."</p>
+</blockquote>
+<h3 id="slide-17--two-platform-models-side-by-side-role-collections-vs-business-roles--catalogs">Slide 17 — Two Platform Models, Side by Side: Role Collections vs. Business Roles &amp; Catalogs</h3>
+<blockquote>
+<p>"Cloud Foundry and Kyma use Role Collections, built from scopes defined in xs-security.json, enforced by AppRouter at the request layer, assigned through the BTP Cockpit.</p>
+<p>The ABAP Environment uses Business Roles, built from curated Business Catalogs, enforced by ABAP Cloud runtime checks, assigned through dedicated Business Role assignment apps.</p>
+<p>Both borrow the same underlying concept — bundle authorizations into one assignable unit — but neither is PFCG, and neither is interchangeable with the other."</p>
+</blockquote>
+<h3 id="slide-18--key-terms-xs-securityjson-approuter-oauth-and-destinations">Slide 18 — Key Terms: xs-security.json, AppRouter, OAuth, and Destinations</h3>
+<blockquote>
+<p>"xs-security.json is where a BTP application defines its own scopes and role templates. AppRouter is the reverse proxy completing the OAuth handshake before a request ever reaches the app's own code. OAuth Client Credentials is the flow for machine-to-machine calls with no human involved. And a Destination is a stored, reusable connection configuration BTP uses to reach another system — on-premise, another cloud service, or a third party."</p>
+</blockquote>
+<hr />
+<h2 id="section-5--extension--the-custom-layer">SECTION 5 — Extension &amp; the Custom Layer</h2>
+<h3 id="slide-19--section-divider">Slide 19 — Section Divider</h3>
+<blockquote>
+<p>"This next section resolves the confusion almost everyone has about Fiori and custom apps — where do they actually live?"</p>
+</blockquote>
+<h3 id="slide-20--the-rule-that-resolves-all-confusion-extension-is-not-a-third-layer">Slide 20 — The Rule That Resolves All Confusion: Extension Is Not a Third Layer</h3>
+<blockquote>
+<p>"Custom and extension code — Fiori apps, CAP applications, ABAP Cloud extensions — has no independent security model of its own. It always inherits the security model of whichever layer it's actually built on and calls back into.</p>
+<p>Built on Functional — S/4HANA or ECC — it inherits PFCG authorization objects, enforced via backend OData and CDS checks, regardless of how modern the Fiori UI looks.</p>
+<p>Built on Platform — BTP — it inherits XSUAA scopes and Role Collections, or Business Catalogs if it's built in the ABAP Environment.</p>
+<p>The question is never 'what's Fiori's security model' — it's 'which backend does this Fiori app actually call.'"</p>
+</blockquote>
+<h3 id="slide-21--use-cases-fiori-extending-the-functional-layer">Slide 21 — Use Cases: Fiori Extending the Functional Layer</h3>
+<blockquote>
+<p>"Three concrete cases. Key User Extensibility: adding a Regional Tax Code field to Manage Purchase Orders — no new backend code, visibility governed by the same PFCG objects already protecting that data.</p>
+<p>Classic Extensibility: a new Vendor Risk Dashboard app on a custom CDS view — the developer must explicitly define an authorization check, or the app silently exposes data with zero backend enforcement. That's a real, common audit finding.</p>
+<p>Launchpad Wrapping: wrapping an existing classic transaction like VA01 in a Fiori tile. Nothing changes at the backend — the same PFCG role still gates it; only the frontend catalog and tile are new."</p>
+</blockquote>
+<h3 id="slide-22--use-cases-fiori-extending-the-platform-layer">Slide 22 — Use Cases: Fiori Extending the Platform Layer</h3>
+<blockquote>
+<p>"On the Platform side: a Side-by-Side app on CAP — say, a Shipment Exception Handler — built entirely on BTP. Security is XSUAA: scopes in xs-security.json, Role Collections in the Cockpit. S/4HANA's PFCG never enters the picture.</p>
+<p>A BTP ABAP Environment app — a cloud-native approval workflow, exposed via Fiori. Still 'ABAP,' but authorization is Business Roles and Catalogs, not PFCG, because it's ABAP Cloud.</p>
+<p>And Cross-System Aggregation — a 360 Customer View pulling S/4HANA and Salesforce data together through Integration Suite. Layered security: S/4HANA keeps its own backend authorization; the BTP aggregation layer is OAuth, API Management, and Role Collections."</p>
+</blockquote>
+<h3 id="slide-23--one-ui-two-precise-caveats">Slide 23 — One UI, Two Precise Caveats</h3>
+<blockquote>
+<p>"All current SAP UI is Fiori — standard delivered apps and your customizations of them, currently in the Horizon theme era. But not every screen is native Fiori — some older Web Dynpro screens are embedded inside the Launchpad rather than rebuilt. Wrapped, not converted.</p>
+<p>And on Custom Fields and Logic: the real rule isn't 'new data needs the tool, existing data doesn't.' It's — changing what data exists or how it's validated needs the Custom Fields and Logic app; changing only how existing data is presented needs just Launchpad or catalog configuration."</p>
+</blockquote>
+<h3 id="slide-24--scope--data-side-by-side">Slide 24 — Scope &amp; Data, Side by Side</h3>
+<blockquote>
+<p>"This table is the clean summary: what 'new' means, what data gets touched, where the logic runs, what authorization gets inherited, and how each relates to Clean Core. And CDS in one line — reusable, semantically rich views on top of database tables, with authorization checks built directly in, consumed by Fiori and OData instead of raw tables."</p>
+</blockquote>
+<hr />
+<h2 id="section-6--the-clean-core-philosophy">SECTION 6 — The Clean Core Philosophy</h2>
+<h3 id="slide-25--section-divider">Slide 25 — Section Divider</h3>
+<blockquote>
+<p>"Now the architectural mandate reshaping how every extension gets built: Clean Core."</p>
+</blockquote>
+<h3 id="slide-26--definition-precisely-what-clean-core-means--and-doesnt">Slide 26 — Definition, Precisely: What Clean Core Means — and Doesn't</h3>
+<blockquote>
+<p>"Clean Core is a philosophy, not a place. It means: keep the S/4HANA core unmodified, push custom logic to side-by-side extensions on BTP instead. There is no separate system called 'the clean core' — it describes the state you're protecting: an untouched core.</p>
+<p>What it IS: a principle guiding where new logic gets built. What it is NOT: a product, a separate database, or a single destination system to migrate everything into."</p>
+</blockquote>
+<h3 id="slide-27--the-execution--storage-boundary">Slide 27 — The Execution &amp; Storage Boundary</h3>
+<blockquote>
+<p>"You never modify S/4HANA or the third-party system directly. Retrieval happens via API at runtime. If the extension needs to persist anything, it persists in its own store — commonly a dedicated HANA Cloud instance on the BTP side — never by writing back into the S/4HANA core's own tables.</p>
+<p>A common misconception is 'retrieve at runtime, store nothing.' In practice, most real extensions do need their own storage — just never inside the S/4HANA core."</p>
+</blockquote>
+<h3 id="slide-28--does-every-business-case-align-honestly--no">Slide 28 — Does Every Business Case Align? Honestly — No</h3>
+<blockquote>
+<p>"Three real exceptions worth knowing. Deep structural process changes: if core transaction logic itself must change, not just a field or validation, Key User Extensibility can't do it — and re-engineering into a multi-system flow is sometimes right, sometimes genuinely more fragile.</p>
+<p>Latency-sensitive, high-volume logic: an API round-trip for every line-item calculation in a high-volume posting process introduces real performance cost in-core ABAP logic wouldn't have had.</p>
+<p>Existing legacy customizations: most real landscapes carry years of Classic or Developer extensibility already living in the core, built before Clean Core was a named philosophy. Migrating it all is a genuine, sometimes multi-year project — not a switch you flip."</p>
+</blockquote>
+<h3 id="slide-29--why-public-cloud-makes-this-mandatory">Slide 29 — Why Public Cloud Makes This Mandatory</h3>
+<blockquote>
+<p>"On S/4HANA Cloud Public Edition, Clean Core isn't a recommendation — it's an enforced constraint. If every customer could freely modify the shared core, SAP could never safely ship a quarterly or yearly update without breaking someone's customization.</p>
+<p>Public Cloud's core value proposition — always-current, no separate upgrade projects — only works because the core is untouchable. Everything customer-specific lives on the side, on BTP, where it never collides with SAP's own release cycle."</p>
+</blockquote>
+<h3 id="slide-30--security-responsibility-side-by-side">Slide 30 — Security Responsibility, Side by Side</h3>
+<blockquote>
+<p>"Non-Clean-Core: explicit AUTHORITY-CHECK in every new transaction, SU24 default value maintenance, SAP CVA and ATC for code scanning, classic transport governance, and you personally own upgrade risk since the code lives inside SAP's core.</p>
+<p>Clean-Core, Side-by-Side: XSUAA scope design, AppRouter route enforcement, SonarQube or ESLint for CAP/Node.js/Java since there's no native SAP tool, CI/CD pipeline governance, and you own your own data store's security.</p>
+<p>One-line summary: non-Clean-Core security contains risk inside a shared core; Clean-Core security bounds a new system and secures every connection it makes."</p>
+</blockquote>
+<h3 id="slide-31--key-terms-extensibility-tiers-and-clean-core-vocabulary">Slide 31 — Key Terms: Extensibility Tiers and Clean Core Vocabulary</h3>
+<blockquote>
+<p>"Key User Extensibility is business-user-accessible customization using standard tools — always Clean Core-compliant. Classic Extensibility is developer-level customization via custom CDS views — still inside the core, requires explicit authorization checks. Developer Extensibility is deeper, code-level modification directly in the core — the tier Clean Core actively discourages. And Side-by-Side Extension is an application built entirely outside the core, on BTP, reaching back in only via API — the preferred pattern."</p>
+</blockquote>
+<hr />
+<h2 id="section-7--integration-suite-the-new-load-bearing-skill">SECTION 7 — Integration Suite: The New Load-Bearing Skill</h2>
+<h3 id="slide-32--section-divider">Slide 32 — Section Divider</h3>
+<blockquote>
+<p>"Here's why Clean Core makes this the next essential skill for any security engineer."</p>
+</blockquote>
+<h3 id="slide-33--why-this-became-essential">Slide 33 — Why This Became Essential</h3>
+<blockquote>
+<p>"Once extension logic moves off-core, every meaningful business process now involves at least one API call crossing a security boundary. Integration Suite is very often the tool mediating that call — which makes it load-bearing infrastructure, not an optional add-on skill.</p>
+<p>Before Clean Core: custom logic lived inside S/4HANA — one system, one authorization model to secure. After Clean Core: logic is split across S/4HANA and BTP — every connection between them is now a place a security architect must deliberately secure."</p>
+</blockquote>
+<h3 id="slide-34--the-skill-checklist">Slide 34 — The Skill Checklist</h3>
+<blockquote>
+<p>"Six things worth knowing cold: iFlow authentication patterns, chosen deliberately per integration. API Management policies at the proxy layer. Event Mesh security with per-client scoped credentials. Cloud Connector for reaching on-prem systems without exposing them directly. Edge Integration Cell for compliance-mandated on-premise execution. And credential and key lifecycle management — a static, never-rotated key is one of the most common real findings in integration security reviews."</p>
+</blockquote>
+<h3 id="slide-35--closing-the-governance-loop">Slide 35 — Closing the Governance Loop</h3>
+<blockquote>
+<p>"On-prem or private-cloud S/4HANA SoD risk goes to SAP GRC Access Control — ARA, ARM, EAM, BRM. Cloud and hybrid entitlements go to SAP Cloud IAG. Bridging both in one hybrid landscape is the IAG Bridge, via Cloud Connector. And for vendor-neutral language with a cross-cloud audience, the term is CIEM — Cloud Infrastructure Entitlement Management.</p>
+<p>IAG and GRC Access Control are not competitors — they cover different layers of the same landscape."</p>
+</blockquote>
+<hr />
+<h2 id="section-8--btp--baip-the-naming-evolution">SECTION 8 — BTP → BAIP: The Naming Evolution</h2>
+<h3 id="slide-36--section-divider">Slide 36 — Section Divider</h3>
+<blockquote>
+<p>"One more thing worth getting exactly right before we close: what's actually happened with BTP's name."</p>
+</blockquote>
+<h3 id="slide-37--the-fact-check">Slide 37 — The Fact-Check</h3>
+<blockquote>
+<p>"What actually happened: effective June 30, 2026, SAP renamed its BTP partner competency label to SAP Business AI Platform, BAIP. This is a competency and certification framework change — not a completed product rename.</p>
+<p>What did NOT happen: SAP BTP is not being retired or phased out. Existing investments, integrations, and competencies carry forward with no forced migration.</p>
+<p>What BAIP represents: a strategic direction — consolidating BTP, SAP Business Data Cloud, and SAP Business AI into one governed, AI-first framework, with further changes planned for October 2026 and January 2027."</p>
+</blockquote>
+<h3 id="slide-38--why-the-distinction-matters">Slide 38 — Why the Distinction Matters</h3>
+<blockquote>
+<p>"Everything taught in this deck — the two-layer model, the inheritance rule, Clean Core, Integration Suite security — remains true under BAIP exactly as it is under BTP. Names change; architecture and security principles change far more slowly.</p>
+<p>Learn the architecture, not the acronym of the month — the acronym will change again before your next certification renewal."</p>
+</blockquote>
+<hr />
+<h2 id="section-9--close">SECTION 9 — Close</h2>
+<h3 id="slide-39--the-full-map">Slide 39 — The Full Map</h3>
+<blockquote>
+<p>"Here's everything in this deck, on one slide. Functional — S/4HANA and ECC — with SU01, PFCG, and AUTHORITY-CHECK, governed by GRC Access Control. Platform — BTP and AI — with IAS/IPS, Role Collections, Business Roles and Catalogs, and AI Core, governed by Cloud IAG. Extension and Custom — Fiori, CAP, the ABAP Environment — inheriting whichever of the two rows above it's actually built on.</p>
+<p>The one rule to keep: don't ask 'is this BTP?' Ask 'which layer owns this decision, and what does it inherit?'"</p>
+</blockquote>
+<h3 id="slide-40--close--cta">Slide 40 — Close / CTA</h3>
+<blockquote>
+<p>"That's the foundation. Next, we take every concept in this deck and validate it live — in SAP GUI, the BTP Cockpit, and the Fiori Launchpad. Subscribe and follow along as we go hands-on. I'll see you there."</p>
+</blockquote>
+<hr />
+<p><em>John Kayode-Abusi | Product Security Leader | Multi-Cloud, AI &amp; Data, Platform &amp; Software, Governance &amp; Assurance (GA)</em> <em>linkedin.com/in/johnkayode-abusi | YouTube: @SecureTechWithJKA</em></p>
+</article></div></section>
+<footer class="site"><div class="wrap"><p><b>John Kayode-Abusi</b><br>Cybersecurity Engineering Practitioner | Security across AI, Cloud, Product, Platform, Infrastructure and ERP<br>linkedin.com/in/johnkayode-abusi &middot; YouTube: @SecureTechWithJKA</p><p>A dagger (&dagger;) marks a claim I could not fully confirm. Confirm it in your own tenant before presenting it as fact. Click paths, menu names and transaction codes change between releases. Learning notes, not SAP documentation.</p><p><a href="https://github.com/jkayodeabusi/sap-security-learning">Source on GitHub</a></p></div></footer>
+</body>
+</html>

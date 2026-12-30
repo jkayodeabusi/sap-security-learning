@@ -1,0 +1,548 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAP Cloud Security Architect study guide | SAP Security, End to End</title>
+<meta name="description" content="SAP Cloud Security Architect study guide">
+<meta name="author" content="John Kayode-Abusi">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../viewer.css">
+<style>:root{--accent:#3b39c9}</style>
+</head>
+<body>
+<header class="bar"><div class="wrap"><a class="brand" href="../index.html">SAP Security, End to End</a><nav aria-label="Pages"><a href="../index.html">Map</a><a href="../s4hana.html">S/4HANA</a><a href="../hana.html">HANA</a><a href="../btp.html">BTP</a><a href="../grc-iag.html">GRC + IAG</a><a href="../diagram.html">Diagram</a><a href="../library.html" aria-current="page">Library</a></nav></div></header>
+<div class="hero" style="padding:28px 0 18px"><div class="wrap"><p class="kicker"><a href="../library.html" style="color:inherit">Library</a> / Study material</p>
+<h1 style="font-size:clamp(26px,4vw,38px)">SAP Cloud Security Architect study guide</h1>
+<div class="btns"><a class="btn" href="https://github.com/jkayodeabusi/sap-security-learning/raw/main/study-material/SAP_Cloud_Security_Architect_Study_Guide.docx">Download the .docx</a></div></div></div>
+<section><div class="wrap"><details class="toc"><summary>Contents (11 sections)</summary><ol><li><a href="#purpose-positioning">Purpose &amp;amp; Positioning</a></li><li><a href="#sap-btp-platform-account-model-foundations">SAP BTP Platform &amp;amp; Account Model Foundations</a></li><li><a href="#identity-access-management-iam-on-btp">Identity &amp;amp; Access Management (IAM) on BTP</a></li><li><a href="#sap-cloud-identity-services-ias-ips">SAP Cloud Identity Services (IAS + IPS)</a></li><li><a href="#sap-cloud-identity-access-governance-iag">SAP Cloud Identity Access Governance (IAG)</a></li><li><a href="#integration-suite-security">Integration Suite Security</a></li><li><a href="#application-security-devsecops-on-btp">Application Security &amp;amp; DevSecOps on BTP</a></li><li><a href="#data-ai-security">Data &amp;amp; AI Security</a></li><li><a href="#cross-cloud-architecture-capstone">Cross-Cloud Architecture Capstone</a></li><li><a href="#job-market-validation-july-2026">Job Market Validation (July 2026)</a></li><li><a href="#next-steps">Next Steps</a></li></ol></details><article class="reading"><p><strong>SAP CLOUD SECURITY ARCHITECT</strong></p>
+<p><em>A Study &amp; Portfolio Roadmap</em></p>
+<p>BTP · IAM · IAG · Integration Suite · AppSec/DevSecOps · Data &amp; AI Security · Multi-Cloud Architecture</p>
+<p>Prepared for</p>
+<p><strong>John Kayode-Abusi</strong></p>
+<p>Senior Security Engineer &amp; Architect — Multi-Cloud, Data, AI &amp; ERP Security</p>
+<p><a href="https://linkedin.com/in/johnkayode-abusi">linkedin.com/in/johnkayode-abusi</a></p>
+
+<h1 id="purpose-positioning">Purpose &amp; Positioning</h1>
+<p>This guide scaffolds a career track toward SAP Cloud Security Architect roles that sit at the intersection of SAP Business Technology Platform (BTP) security, identity and governance, and multi-cloud architecture — extending an existing security practice across AWS, Azure, GCP, and OCI into the SAP ecosystem as a fifth cloud.</p>
+<p>It is built from two sources: (1) five SAP training decks covering BTP Integration Suite, BTP Solution Architect, BTP IAM &amp; App Security, BTP Administration, and SAP Cloud Identity Access Governance (IAG); and (2) targeted research against current SAP documentation and July 2026 job market postings to fill gaps the source decks left thin — principally DevSecOps tooling, Data &amp; AI security controls, and cross-cloud architecture.</p>
+<div class="tablewrap"><table>
+
+<tbody>
+<tr class="odd">
+<td><p><strong>How this guide is organized</strong></p>
+<ul>
+<li><p>Eight domains, each with: scope, sub-topics grouped by theme, source strength, and a suggested portfolio artifact.</p></li>
+<li><p>Domains 1–5 are strongly sourced from the training decks and lightly annotated.</p></li>
+<li><p>Domains 6–7 were thin in the source material and have been substantially expanded from current SAP documentation.</p></li>
+<li><p>Domain 8 is a synthesis domain — not sourced from any deck — built to connect SAP security to your existing multi-cloud IAM work.</p></li>
+<li><p>A closing section maps all eight domains against real July 2026 job postings for SAP Security Architect, BTP Architect, and SAP AI Security Architect roles.</p></li>
+</ul></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>DOMAIN 1</strong></p>
+<h1 id="sap-btp-platform-account-model-foundations">SAP BTP Platform &amp; Account Model Foundations</h1>
+<p><em>The account, entitlement, and environment model everything else in this guide sits on top of.</em></p>
+<p><strong>Source strength:</strong> Strong — directly sourced from Admin + Solution Architect decks</p>
+<h2 id="cloud-platform-fundamentals">1.1 Cloud &amp; Platform Fundamentals</h2>
+<ul>
+<li><p>Cloud computing fundamentals and BTP's deployment models</p></li>
+<li><p>BTP Discovery Centre — service catalog and free-tier services</p></li>
+<li><p>BTP architectural components overview</p></li>
+</ul>
+<h2 id="account-model">1.2 Account Model</h2>
+<ul>
+<li><p>Global Account, Sub-Account, and Directory hierarchy</p></li>
+<li><p>Commercial model; service entitlements &amp; entity assignment</p></li>
+<li><p>Account model patterns: development-stage-based, pre-delivered-solution, data/API-separated, CI/CD-based, functional-area-based</p></li>
+</ul>
+<h2 id="services-environments">1.3 Services &amp; Environments</h2>
+<ul>
+<li><p>Service types (Applications, Instances, Environments); service plans, metrics, quota, cost, availability</p></li>
+<li><p>Environments: Cloud Foundry, Kyma, ABAP — administration and differentiation</p></li>
+<li><p>Subscribing to BTP services</p></li>
+</ul>
+<h2 id="administration-tooling">1.4 Administration Tooling</h2>
+<ul>
+<li><p>BTP CLI — global/sub-account administration, service management, key commands</p></li>
+<li><p>CF CLI — Cloud Foundry org administration</p></li>
+</ul>
+<p><em>Source: SAP BTP Admin — Training Course TOC; SAP BTP Solution Architect — TOC</em></p>
+<div class="tablewrap"><table>
+
+<tbody>
+<tr class="odd">
+<td><p><strong>Suggested portfolio artifact</strong></p>
+<ul>
+<li><p>A BTP account model decision tree — given an organization's dev-stage, data-sensitivity, and CI/CD maturity constraints, which account model pattern applies and why. This is the artifact that demonstrates architect-level judgment rather than administrator-level execution.</p></li>
+</ul></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>DOMAIN 2</strong></p>
+<h1 id="identity-access-management-iam-on-btp">Identity &amp; Access Management (IAM) on BTP</h1>
+<p><em>Platform-level and application-level authorization mechanics — the layer every other BTP service depends on.</em></p>
+<p><strong>Source strength:</strong> Strong — dedicated deck, reinforced across Admin deck</p>
+<h2 id="core-concepts">2.1 Core Concepts</h2>
+<ul>
+<li><p>AuthN vs. AuthZ; User &amp; Roles — segregation of duties</p></li>
+<li><p>CF UAA, Platform UAA, and XSUAA — what each governs and how they differ</p></li>
+</ul>
+<h2 id="oauth">2.2 OAuth</h2>
+<ul>
+<li><p>OAuth overview and flows</p></li>
+<li><p>Authorization Code flow vs. Client Credentials flow — when each applies</p></li>
+</ul>
+<h2 id="application-security-artifacts">2.3 Application Security Artifacts</h2>
+<ul>
+<li><p>Role Collections, Roles, Scopes, and Attributes</p></li>
+<li><p>xs-security.json — defining scopes and role templates</p></li>
+<li><p>JWT structure and validation</p></li>
+<li><p>AppRouter — purpose, necessity, and xs-app.json configuration</p></li>
+</ul>
+<h2 id="governance-limits">2.4 Governance Limits</h2>
+<ul>
+<li><p>Rate limiting on Authorization and Trust Management Service</p></li>
+<li><p>Limitations on bindings and service keys</p></li>
+</ul>
+<p><em>Source: SAP BTP IAM &amp; App Security (Training); reinforced in SAP BTP Admin — Training Course TOC</em></p>
+<div class="tablewrap"><table>
+
+<tbody>
+<tr class="odd">
+<td><p><strong>Suggested portfolio artifact</strong></p>
+<ul>
+<li><p>A working AppRouter + XSUAA sample app (CAP or Node.js) demonstrating both OAuth flows end-to-end, with xs-security.json and xs-app.json annotated to show the authorization decision at each hop.</p></li>
+</ul></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>DOMAIN 3</strong></p>
+<h1 id="sap-cloud-identity-services-ias-ips">SAP Cloud Identity Services (IAS + IPS)</h1>
+<p><em>Your deepest single source cluster across all five decks — the identity federation and provisioning backbone.</em></p>
+<p><strong>Source strength:</strong> Strongest in source material — appears in IAM &amp; App Security, Admin, and IAG decks</p>
+<h2 id="identity-authentication-service-ias">3.1 Identity Authentication Service (IAS)</h2>
+<ul>
+<li><p>IAS overview, capabilities, and use cases</p></li>
+<li><p>Default vs. custom identity provider — why and when to use a custom IdP</p></li>
+<li><p>IAS as IdP for platform users vs. business/application users</p></li>
+</ul>
+<h2 id="trust-federation">3.2 Trust &amp; Federation</h2>
+<ul>
+<li><p>Trust setup via SAML 2.0 and OpenID Connect</p></li>
+<li><p>Shadow users concept</p></li>
+<li><p>Federated authorization vs. manual authorization assignment</p></li>
+<li><p>User groups in CIS mapped to role collections</p></li>
+</ul>
+<h2 id="tenant-administration">3.3 Tenant Administration</h2>
+<ul>
+<li><p>Tenant settings: MFA, risk-based authentication, password policy</p></li>
+<li><p>Custom CSS for login page, tenant text customization, trusted domains</p></li>
+<li><p>Corporate IdP proxying — IAS as proxy Identity Authentication Service</p></li>
+<li><p>User/admin management: import/export, schemas, exclude lists</p></li>
+</ul>
+<h2 id="identity-provisioning-service-ips">3.4 Identity Provisioning Service (IPS)</h2>
+<ul>
+<li><p>IPS overview, use cases, tenant model, and tenant infrastructure</p></li>
+<li><p>Source system vs. target system types</p></li>
+<li><p>IPS as a proxy pattern; integrating two systems via source/target framework</p></li>
+</ul>
+<p><em>Source: SAP BTP IAM &amp; App Security (Training); SAP BTP Admin — Training Course TOC; SAP Cloud IAG — Training Course</em></p>
+<div class="tablewrap"><table>
+
+<tbody>
+<tr class="odd">
+<td><p><strong>Suggested portfolio artifact</strong></p>
+<ul>
+<li><p>An end-to-end IAS trust diagram showing SAML/OIDC federation from a corporate IdP through IAS to both platform users and business application users, with the shadow-user creation point annotated.</p></li>
+</ul></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>DOMAIN 4</strong></p>
+<h1 id="sap-cloud-identity-access-governance-iag">SAP Cloud Identity Access Governance (IAG)</h1>
+<p><em>Your richest source overall — an 11-day curriculum. This is the standout differentiator versus typical BTP security content.</em></p>
+<p><strong>Source strength:</strong> Very strong — most granular deck of the five</p>
+<h2 id="positioning-architecture">4.1 Positioning &amp; Architecture</h2>
+<ul>
+<li><p>IAG positioning versus GRC Access Control; business challenges and use cases</p></li>
+<li><p>System architecture; IAG's place in the broader SAP IAM landscape</p></li>
+<li><p>IAG–IAS trust setup; SCIM connector integration</p></li>
+</ul>
+<h2 id="master-data-repository">4.2 Master Data &amp; Repository</h2>
+<ul>
+<li><p>Segregation of tasks between Basis, IAG application team, and SAP</p></li>
+<li><p>Initial master data setup for business process and business function</p></li>
+<li><p>Business Function Groups (BFG); repository sync from target systems; scheduling background jobs</p></li>
+</ul>
+<h2 id="access-risk-analysis">4.3 Access Risk Analysis</h2>
+<ul>
+<li><p>Risk ruleset upload and validation; user risk analysis</p></li>
+<li><p>Custom risk rule set updates; mitigation control setup</p></li>
+<li><p>Risk score policy; dashboard analysis; access refinement</p></li>
+</ul>
+<h2 id="role-designer">4.4 Role Designer</h2>
+<ul>
+<li><p>Repository sync from target systems; access assignment to role owners</p></li>
+<li><p>Business Role Creation; Candidate Business Role (CBR) simulation and creation</p></li>
+</ul>
+<h2 id="access-request">4.5 Access Request</h2>
+<ul>
+<li><p>Workflow customization/configuration; custom field setup</p></li>
+<li><p>Access assignment to different owner types; approval process; audit trail analysis</p></li>
+</ul>
+<h2 id="access-certification-privileged-access">4.6 Access Certification &amp; Privileged Access</h2>
+<ul>
+<li><p>Periodic review planning, configuration, and campaign monitoring</p></li>
+<li><p>Privileged Access Management: configuration and monitoring</p></li>
+</ul>
+<h2 id="iag-bridge-on-prem-integration">4.7 IAG Bridge &amp; On-Prem Integration</h2>
+<ul>
+<li><p>Cloud Connector integration with on-prem GRC/ERP systems</p></li>
+<li><p>IAG Bridge use case comparison with native GRC AC / IAG applications</p></li>
+<li><p>IAG limitations and future scope</p></li>
+</ul>
+<p><em>Source: SAP Cloud IAG — Training Course (11-day curriculum)</em></p>
+<div class="tablewrap"><table>
+
+<tbody>
+<tr class="odd">
+<td><p><strong>Suggested portfolio artifact</strong></p>
+<ul>
+<li><p>A comparison brief: IAG vs. SAP GRC Access Control vs. native cloud CIEM tooling (see Domain 8), scoped as a decision framework for when each fits. This artifact does double duty — it's SAP-specific AND legible to a non-SAP hiring panel.</p></li>
+</ul></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>DOMAIN 5</strong></p>
+<h1 id="integration-suite-security">Integration Suite Security</h1>
+<p><em>iflow authentication, API Management, Event Mesh, and connectivity — cross-validated across two source decks.</em></p>
+<p><strong>Source strength:</strong> Strong — Integration Suite deck + Solution Architect deck overlap and reinforce each other</p>
+<h2 id="integration-suite-foundations">5.1 Integration Suite Foundations</h2>
+<ul>
+<li><p>SAP CPI strategy; integration services available on BTP</p></li>
+<li><p>Integration Suite capability overview: CPI, API Management, Event Mesh, Advanced Event Mesh, Open Connector, Integration Advisor &amp; TPM</p></li>
+<li><p>SAP PI/PO to Integration Suite migration assessment</p></li>
+</ul>
+<h2 id="iflow-security">5.2 iFlow Security</h2>
+<ul>
+<li><p>iFlow creation, deployment, monitoring</p></li>
+<li><p>Authenticating deployed iFlows: Basic Authentication and X-CSRF Token</p></li>
+<li><p>Sender/receiver iFlow patterns via HTTP Adapter</p></li>
+</ul>
+<h2 id="connectivity">5.3 Connectivity</h2>
+<ul>
+<li><p>AMQP (external systems + Event Mesh), JMS, AS2/AS4, FTP/SFTP, HTTPS, IDoc/XI/RFC, JDBC, OData, Open Connectors</p></li>
+</ul>
+<h2 id="security-artifact-access-management">5.4 Security Artifact &amp; Access Management</h2>
+<ul>
+<li><p>Managing security artifacts; key lifecycle management</p></li>
+<li><p>Managing access policies, JDBC data sources, stores, and locks</p></li>
+</ul>
+<h2 id="api-management-security">5.5 API Management Security</h2>
+<ul>
+<li><p>Securing APIs; API Designer; custom security policy</p></li>
+<li><p>Transport APIs and related artifacts; API business hub enterprise</p></li>
+<li><p>Secure options to consume APIs; API monitoring</p></li>
+</ul>
+<h2 id="event-mesh-security">5.6 Event Mesh Security</h2>
+<ul>
+<li><p>Queues, topics, and queue patterns; connecting to queue subscriptions</p></li>
+<li><p>Message client credentials; access rules per message client; event catalogs</p></li>
+</ul>
+<p><em>Source: BTP Integration Suite — Training TOC; SAP BTP Solution Architect — TOC</em></p>
+<div class="tablewrap"><table>
+
+<tbody>
+<tr class="odd">
+<td><p><strong>Suggested portfolio artifact</strong></p>
+<ul>
+<li><p>A secured iFlow demonstrating both Basic Auth and X-CSRF token patterns between a sender and receiver system, with API Management fronting it under a custom security policy.</p></li>
+</ul></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>DOMAIN 6</strong></p>
+<h1 id="application-security-devsecops-on-btp">Application Security &amp; DevSecOps on BTP</h1>
+<p><em>Originally thin in source material — substantially expanded from current SAP documentation and July 2026 job postings.</em></p>
+<p><strong>Source strength:</strong> Expanded — source decks provided architecture-level bullets only; SAST tooling, transport gating, and Clean Core added from research</p>
+<h2 id="extension-development-risk-profile-source-deck">6.1 Extension Development &amp; Risk Profile (source deck)</h2>
+<ul>
+<li><p>CAP (Cloud Application Programming) and RAP (RESTful ABAP Programming) as the two primary extension frameworks</p></li>
+<li><p>S/4HANA extensibility tiers and their differing risk profiles: Key User, Classic, Developer, and Side-by-Side extensibility</p></li>
+</ul>
+<h2 id="clean-core-added-from-job-market-research">6.2 ‘Clean Core’ — added from job market research</h2>
+<p>Clean Core did not appear anywhere in the source decks, but is now an explicit hiring criterion in current BTP Architect postings. It refers to keeping the S/4HANA core unmodified and pushing all custom logic to side-by-side extensions on BTP — directly changing which extensibility tier (6.1) is considered architecturally sound versus technical debt.</p>
+<h2 id="static-application-security-testing-sast-for-abap-added-from-research">6.3 Static Application Security Testing (SAST) for ABAP — added from research</h2>
+<ul>
+<li><p>SAP Code Vulnerability Analyzer (CVA) — SAP's native SAST for ABAP, integrated with ABAP Test Cockpit (ATC); runs inside the ABAP Environment on BTP</p></li>
+<li><p>OWASP ABAP Code Scanner — open-source alternative; statically analyzes exported ABAP source offline, drops into CI/CD pipelines</p></li>
+<li><p>Common ABAP vulnerability classes to anchor labs around: SQL injection, missing authorization checks, directory traversal, hardcoded credentials</p></li>
+<li><p>Fiori/UI5 app scanning — extends SAST scope beyond ABAP into the frontend layer</p></li>
+<li><p>Commercial alternatives worth naming for a build-vs-buy comparison: SecurityBridge, DerScanner, Layer Seven Security</p></li>
+</ul>
+<h2 id="transport-gating-added-from-research">6.4 Transport Gating — added from research</h2>
+<ul>
+<li><p>Transport Inspection as a quality gate: automatically blocking SAP transports containing critical security violations from reaching QA or production</p></li>
+<li><p>Integration with SAP Transport Management System (TMS) and BTP cTMS to scan and block change requests with security errors</p></li>
+</ul>
+<h2 id="cicd-devops-source-deck">6.5 CI/CD &amp; DevOps (source deck)</h2>
+<ul>
+<li><p>BTP DevOps services; BTP CI/CD services; centralized DevOps account model</p></li>
+<li><p>BTP Transport Management Service (cTMS)</p></li>
+<li><p>Third-party VCS integration: Git, Azure Repos, AWS CodeCommit — governance implications</p></li>
+</ul>
+<h2 id="logging-monitoring-source-deck">6.6 Logging &amp; Monitoring (source deck)</h2>
+<ul>
+<li><p>Application Logging Service; Alert Notification Service; Cloud Logging Service</p></li>
+<li><p>Audit and log management on BTP (platform-wide — ties to Domains 1 and 3)</p></li>
+</ul>
+<h2 id="general-devsecops-posture-added-from-research">6.7 General DevSecOps Posture — added from research</h2>
+<ul>
+<li><p>Shift-left security; policy-as-code; SBOM/SCA on every build; IaC scanning</p></li>
+<li><p>Framing purpose: positions SAP-specific tooling inside a broader, recognizable DevSecOps maturity model rather than in isolation</p></li>
+</ul>
+<p><em>Source: SAP BTP Solution Architect — TOC (6.1, 6.5, 6.6). Added from research: SAP Community, OWASP Foundation, Onapsis, SecurityBridge, DerScanner, Layer Seven Security, and industry DevSecOps best-practice guides (2026).</em></p>
+<div class="tablewrap"><table>
+
+<tbody>
+<tr class="odd">
+<td><p><strong>Suggested portfolio artifact</strong></p>
+<ul>
+<li><p>Stand up a BTP ABAP Environment trial, wire CVA + ATC into a sample CAP/RAP app, and demonstrate a blocked transport on injected vulnerable code. This is a concrete, demoable artifact with no equivalent in the source decks.</p></li>
+</ul></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>DOMAIN 7</strong></p>
+<h1 id="data-ai-security">Data &amp; AI Security</h1>
+<p><em>The thinnest domain in source material — rebuilt into a real architecture using current SAP documentation.</em></p>
+<p><strong>Source strength:</strong> Substantially expanded — source decks were architecture-level bullets only, with zero security control detail</p>
+<h2 id="data-platform-overview-source-deck">7.1 Data Platform Overview (source deck)</h2>
+<ul>
+<li><p>Database capability: HANA Cloud, hyperscaler databases</p></li>
+<li><p>DataSphere: data warehousing, orchestration, ETL</p></li>
+<li><p>SAP Analytics Cloud (SAC): data analytics and reporting</p></li>
+<li><p>Data fabric and data mesh concepts</p></li>
+</ul>
+<h2 id="data-security-controls-added-from-research">7.2 Data Security Controls — added from research</h2>
+<ul>
+<li><p>Encryption at rest: DataSphere customer data, metadata, logs, and backups are all encrypted using customer-specific encryption keys</p></li>
+<li><p>Customer-Managed Key (CMK) via SAP Key Management Service — for organizations requiring direct key control</p></li>
+<li><p>Data masking vs. anonymization — masking hides data in query results while backend data is unchanged; encryption actually scrambles data at rest. HANA Cloud supports dynamic row-level masking (on-the-fly, no data replication) plus view-level anonymization using differential privacy or k-anonymity</p></li>
+<li><p>DataSphere Data Access Controls: scoped roles, SAML-authenticated UI users vs. direct database users</p></li>
+<li><p>Known SSO pitfall: email-based SAML mapping can create inconsistent user IDs between SAC and DataSphere — an architect-level nuance absent from the source decks</p></li>
+<li><p>Shared responsibility model: SAP secures underlying infrastructure; the customer configures and manages tenant-level security, including user roles and data integration settings</p></li>
+</ul>
+<h2 id="ai-on-btp-foundations-source-deck">7.3 AI on BTP Foundations (source deck)</h2>
+<ul>
+<li><p>Machine Learning vs. Deep Learning; how AI relates to both</p></li>
+<li><p>AI BTP Foundation: AI-based applications, AI-based application development, prebuilt AI models</p></li>
+<li><p>AI for BTP technical solutions across Integration, Development, Data &amp; Analytics</p></li>
+</ul>
+<h2 id="ai-security-architecture-added-from-research">7.4 AI Security Architecture — added from research</h2>
+<ul>
+<li><p>AI Core + Resource Groups: AI workloads isolated by domain (e.g., finance-forecasting isolated from HR-attrition) — a concrete tenant-isolation pattern worth diagramming</p></li>
+<li><p>Generative AI Hub: governed multi-model LLM access spanning Azure OpenAI, Anthropic, Google, and Meta through a single governed endpoint — review the Data Processing Agreement (DPA) before sending sensitive data</p></li>
+<li><p>Joule activation prerequisites: AI Core subscription, IAS trust configuration, and DPA validation required before activation (ties directly to Domain 3)</p></li>
+<li><p>Data non-training guarantee: SAP's contractual agreements with LLM partners prohibit training on customer data</p></li>
+<li><p>Responsible AI / grounding practice: prompt engineering and RAG should precede fine-tuning; role-based access controls scope what data Joule can surface per user</p></li>
+<li><p>HANA Vector Engine: SAP's approach to securely storing and retrieving document embeddings — relevant for RAG-pattern security</p></li>
+</ul>
+<h2 id="joule-source-deck-research">7.5 Joule (source deck + research)</h2>
+<ul>
+<li><p>What is Generative AI; SAP Joule as a Generative AI use case; Copilot-as-service</p></li>
+<li><p>Joule with SAP Business Solutions: Ariba, SuccessFactors, SAC, BTP Cockpit</p></li>
+<li><p>Joule Studio and Joule Agents — building custom skills/agents; NLU + LLM reasoning pipeline</p></li>
+</ul>
+<h2 id="frameworks-regulatory-context-added-from-research">7.6 Frameworks &amp; Regulatory Context — added from research</h2>
+<ul>
+<li><p>OWASP Top 10 for LLMs — explicit requirement in current SAP AI Security Architect postings (see closing section); covers prompt injection, data poisoning, and related threat classes</p></li>
+<li><p>Agent-to-agent communication security — relevant given Joule Studio/Joule Agents; a genuinely emerging concern not covered by legacy application security models</p></li>
+<li><p>EU AI Act — flagged as applicable for EEA deployments; worth noting regulatory scope even at architecture level</p></li>
+</ul>
+<p><em>Source: SAP BTP Solution Architect — TOC (7.1, 7.3, 7.5). Added from research: SAP Architecture Center, SAP Community (“Principles to Practice: Securing SAP Business AI”, “Building an Enterprise AI Architecture on SAP”), SAP Help Portal (DataSphere encryption docs), Pathlock, and the SAP AI Security Architect job posting (jobs.sap.com, 2026).</em></p>
+<div class="tablewrap"><table>
+
+<tbody>
+<tr class="odd">
+<td><p><strong>Suggested portfolio artifact</strong></p>
+<ul>
+<li><p>A reference architecture diagram showing data flow from DataSphere (masked/anonymized) → AI Core (isolated resource group) → Generative AI Hub (governed LLM endpoint) → Joule, annotated with the control enforced at each hop. This single diagram anchors the entire domain and is the kind of artifact a Cloud Security Architect portfolio needs.</p></li>
+</ul></td>
+</tr>
+</tbody>
+</table></div>
+<p><strong>DOMAIN 8</strong></p>
+<h1 id="cross-cloud-architecture-capstone">Cross-Cloud Architecture Capstone</h1>
+<p><em>A synthesis domain, not sourced from any deck — built to position SAP security as a fifth cloud within your existing multi-cloud practice.</em></p>
+<p><strong>Source strength:</strong> New — built entirely from cross-cloud and RISE with SAP research; no source-deck material</p>
+<h2 id="identity-model-comparison">8.1 Identity Model Comparison</h2>
+<p>A core reference table mapping equivalent identity functions across all five clouds in your practice:</p>
+<table style="width:100%;">
+
+<thead>
+<tr class="header">
+<th><strong>Concept</strong></th>
+<th><strong>SAP BTP</strong></th>
+<th><strong>AWS</strong></th>
+<th><strong>Azure</strong></th>
+<th><strong>GCP</strong></th>
+<th><strong>OCI</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Platform IAM</td>
+<td>Platform UAA / account roles</td>
+<td>IAM</td>
+<td>Entra ID (platform)</td>
+<td>Cloud IAM</td>
+<td>IAM domains</td>
+</tr>
+<tr class="even">
+<td>App-level authZ</td>
+<td>XSUAA + role collections</td>
+<td>Cognito</td>
+<td>Entra ID App Roles</td>
+<td>Identity Platform</td>
+<td>IAM policies</td>
+</tr>
+<tr class="odd">
+<td>Federated IdP</td>
+<td>SAP IAS</td>
+<td>IAM Identity Center</td>
+<td>Entra ID Federation</td>
+<td>Workforce Identity Federation</td>
+<td>IAM Federation</td>
+</tr>
+<tr class="even">
+<td>Provisioning</td>
+<td>SAP IPS</td>
+<td>SCIM</td>
+<td>Entra ID Provisioning</td>
+<td>Cloud Identity</td>
+<td>SCIM</td>
+</tr>
+<tr class="odd">
+<td>Entitlement governance</td>
+<td>SAP IAG</td>
+<td>IAM Access Analyzer</td>
+<td>Entra ID Governance</td>
+<td>Policy Intelligence</td>
+<td>IAM Access Governance</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="ciem-framing">8.2 CIEM Framing</h2>
+<p>SAP IAG should be positioned explicitly within the Cloud Infrastructure Entitlement Management (CIEM) category — the term the broader multi-cloud security industry uses for this function. The source decks never use this term, but it is how a hiring manager outside the SAP world will recognize what IAG does.</p>
+<p>A strong framing hook: industry research on cloud entitlements has found that a large majority of organizations use only a small fraction of the permissions they have been granted across hybrid and multi-cloud environments — the exact over-provisioning problem IAG's Access Risk Analysis (Domain 4.3) is built to surface.</p>
+<h2 id="rise-with-sap-as-connective-tissue">8.3 RISE with SAP as Connective Tissue</h2>
+<p>This is the single most important addition to the capstone — it gives Domain 8 concrete substance rather than a purely abstract comparison exercise.</p>
+<ul>
+<li><p>SAP handles “Security of the Cloud” — patching the hyperscaler's OS/database layer — while the customer retains “Security in the Cloud”: application-level security, data protection, and user management</p></li>
+<li><p>RISE with SAP infrastructure runs on AWS, Azure, or Google Cloud as the underlying hyperscaler — a real SAP Cloud Security Architect is never purely “SAP-only”; they inherit whichever hyperscaler's shared-responsibility boundary SAP negotiated</p></li>
+<li><p>The customer retains full responsibility for user access and roles, custom code, and application-level configurations regardless of hyperscaler choice — a gap many organizations wrongly assume SAP covers (the “assurance gap”)</p></li>
+<li><p>SAP's commercial structure defaults to Azure in most regions, and BTP's regional service coverage varies by hyperscaler — narrower on AWS and GCP than Azure for some services — meaning the architect must validate BTP service availability against the specific hyperscaler chosen, not assume parity</p></li>
+</ul>
+<h2 id="practical-capstone-deliverables">8.4 Practical Capstone Deliverables</h2>
+<ul>
+<li><p>A single reference diagram: RISE with SAP on [hyperscaler] → BTP subaccount → IAS/IAG/XSUAA stack → hyperscaler-native IAM boundary, annotated with the shared-responsibility split at each layer</p></li>
+<li><p>An expanded version of the 8.1 comparison matrix, positioned as a decision-support artifact for an organization choosing a RISE hyperscaler</p></li>
+<li><p>A short paper or deck: “Where SAP IAG Fits in a CIEM Strategy” — bridging SAP-specific IAG depth (Domain 4) to language a non-SAP cloud security hiring panel will recognize</p></li>
+</ul>
+<p><em>Source: cloud security architecture research (Cloudaware, The Cyber Samaritans), RISE with SAP shared responsibility documentation (SAP Community, Onapsis), and SAP hyperscaler-choice guidance (2026).</em></p>
+<h1 id="job-market-validation-july-2026">Job Market Validation (July 2026)</h1>
+<p>Current postings for SAP Security Architect, BTP Architect, and SAP AI Security Architect roles cluster into three overlapping profiles. This track deliberately spans all three rather than optimizing for just one.</p>
+<h2 id="profile-1-classic-sap-security-architect-1015-years-typical">Profile 1 — Classic SAP Security Architect (10–15+ years typical)</h2>
+<ul>
+<li><p>Spans S/4HANA + Fiori + BTP + GRC AC + IAG in a single role</p></li>
+<li><p>Explicit BTP stack named in postings: Cloud Identity Services, Authorization and Trust Management Service, Connectivity Service, Audit Log Service</p></li>
+<li><p>PFCG role design and Segregation of Duties conflict analysis/remediation via SAP GRC or IAG</p></li>
+<li><p>SAP Certified Technology Associate (BTP, S/4HANA System Administration, or HANA) named as a desirable credential</p></li>
+<li><p>Increasingly explicit asks for zero trust, least privilege, and multi-tenant isolation understanding — not SAP-native knowledge alone</p></li>
+</ul>
+<h2 id="profile-2-btp-specific-technical-architect-developer-adjacent">Profile 2 — BTP-Specific Technical Architect (developer-adjacent)</h2>
+<ul>
+<li><p>“Clean Core” principles as an explicit hiring criterion for BTP extension work</p></li>
+<li><p>Heavy weight on CAPM, Node.js/Java, OData V4, Business Application Studio</p></li>
+</ul>
+<h2 id="profile-3-sap-ai-security-architect-newest-directly-validates-domain-7">Profile 3 — SAP AI Security Architect (newest, directly validates Domain 7)</h2>
+<p>An SAP-posted AI Security Architect role requires strong knowledge of AI-specific threats such as prompt injection and data poisoning, secure design practices for RAG patterns and Agentic AI systems, and familiarity with frameworks like the OWASP Top 10 for LLMs — alongside explicit SAP BTP, Kyma/Kubernetes, and cross-cloud (AWS/Azure/GCP) experience. Responsibilities include establishing end-to-end security patterns for RAG workflows, vector databases, embeddings, and agent communication.</p>
+<h2 id="domain-to-market-mapping">Domain-to-Market Mapping</h2>
+<div class="tablewrap"><table>
+
+<thead>
+<tr class="header">
+<th><strong>Domain</strong></th>
+<th><strong>Directly validated by</strong></th>
+<th><strong>Key evidence</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1 — Platform &amp; Account Model</td>
+<td>Classic SAP Security Architect</td>
+<td>BTP account structuring named as foundational governance skill</td>
+</tr>
+<tr class="even">
+<td>2 — IAM on BTP</td>
+<td>Classic SAP Security Architect; BTP-specific technical architect</td>
+<td>SSO/OAuth, microservices architecture awareness explicitly listed</td>
+</tr>
+<tr class="odd">
+<td>3 — IAS/IPS</td>
+<td>Classic SAP Security Architect</td>
+<td>SAP Cloud Identity Services named as an essential BTP security skill</td>
+</tr>
+<tr class="even">
+<td>4 — IAG</td>
+<td>Classic SAP Security Architect</td>
+<td>SoD conflict analysis/remediation via GRC or IAG explicitly required</td>
+</tr>
+<tr class="odd">
+<td>5 — Integration Suite Security</td>
+<td>BTP-specific technical architect</td>
+<td>OData V4, integration design named in BTP architect postings</td>
+</tr>
+<tr class="even">
+<td>6 — AppSec/DevSecOps</td>
+<td>BTP-specific technical architect</td>
+<td>“Clean Core” explicit hiring criterion; CAPM/Node.js/Java required</td>
+</tr>
+<tr class="odd">
+<td>7 — Data &amp; AI Security</td>
+<td>SAP AI Security Architect (newest role type)</td>
+<td>OWASP Top 10 for LLMs, RAG/agent security, AI Core explicitly required</td>
+</tr>
+<tr class="even">
+<td>8 — Cross-Cloud Capstone</td>
+<td>All three profiles</td>
+<td>Zero trust, least privilege, multi-tenant isolation named across postings</td>
+</tr>
+</tbody>
+</table></div>
+<div class="tablewrap"><table>
+
+<tbody>
+<tr class="odd">
+<td><p><strong>Net effect on the track</strong></p>
+<ul>
+<li><p>The job research validates the eight-domain split almost exactly.</p></li>
+<li><p>Two terms are worth threading through the whole track: ‘Clean Core’ (Domain 6) and ‘OWASP Top 10 for LLMs’ (Domain 7).</p></li>
+<li><p>Domain 8 is not optional polish — it is what distinguishes a ‘SAP Security Architect’ from a ‘Cloud Security Architect with SAP depth,’ which is the intended positioning.</p></li>
+</ul></td>
+</tr>
+</tbody>
+</table></div>
+<h1 id="next-steps">Next Steps</h1>
+<ul>
+<li><p>Review this scaffolding and flag any domain that needs reordering, merging, or additional depth.</p></li>
+<li><p>Pick a starting domain for the first study guide + portfolio project pairing.</p></li>
+<li><p>Decide whether Domain 8 deliverables should be built once (as a capstone) or incrementally alongside each domain.</p></li>
+</ul>
+</article></div></section>
+<footer class="site"><div class="wrap"><p><b>John Kayode-Abusi</b><br>Cybersecurity Engineering Practitioner | Security across AI, Cloud, Product, Platform, Infrastructure and ERP<br>linkedin.com/in/johnkayode-abusi &middot; YouTube: @SecureTechWithJKA</p><p>A dagger (&dagger;) marks a claim I could not fully confirm. Confirm it in your own tenant before presenting it as fact. Click paths, menu names and transaction codes change between releases. Learning notes, not SAP documentation.</p><p><a href="https://github.com/jkayodeabusi/sap-security-learning">Source on GitHub</a></p></div></footer>
+</body>
+</html>

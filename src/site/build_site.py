@@ -33,12 +33,12 @@ def chips(keys):
     return "".join(f'<span class="chip {k}">{e(C.CHIP[k])}</span>' for k in keys)
 
 
-def nav(current):
+def nav(current, prefix=""):
     items = [("index.html", "Map"), ("s4hana.html", "S/4HANA"), ("hana.html", "HANA"), ("btp.html", "BTP"),
-             ("grc-iag.html", "GRC + IAG"), ("diagram.html", "Diagram")]
+             ("grc-iag.html", "GRC + IAG"), ("diagram.html", "Diagram"), ("library.html", "Library")]
     links = "".join(
-        f'<a href="{h}"{" aria-current=\"page\"" if h == current else ""}>{e(t)}</a>' for h, t in items)
-    return (f'<header class="bar"><div class="wrap"><a class="brand" href="index.html">SAP Security, End to End</a>'
+        f'<a href="{prefix}{h}"{" aria-current=\"page\"" if h == current else ""}>{e(t)}</a>' for h, t in items)
+    return (f'<header class="bar"><div class="wrap"><a class="brand" href="{prefix}index.html">SAP Security, End to End</a>'
             f'<nav aria-label="Pages">{links}</nav></div></header>')
 
 
@@ -50,7 +50,7 @@ def footer():
             f'<p><a href="{REPO}">Source on GitHub</a></p></div></footer>')
 
 
-def page(fname, title, desc, body, accent="#3b39c9"):
+def page(fname, title, desc, body, accent="#3b39c9", prefix="", extra_head=""):
     html = f'''<!doctype html>
 <html lang="en">
 <head>
@@ -59,18 +59,26 @@ def page(fname, title, desc, body, accent="#3b39c9"):
 <title>{e(title)}</title>
 <meta name="description" content="{e(desc)}">
 <meta name="author" content="John Kayode-Abusi">
-<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="{prefix}style.css">
+{extra_head}
 <style>:root{{--accent:{accent}}}</style>
 </head>
 <body>
-{nav(fname)}
+{nav('library.html' if prefix else fname, prefix)}
 {body}
 {footer()}
 </body>
 </html>
 '''
-    with open(os.path.join(DOCS, fname), "w", encoding="utf-8") as f:
+    out = os.path.join(DOCS, fname)
+    os.makedirs(os.path.dirname(out), exist_ok=True)
+    with open(out, "w", encoding="utf-8") as f:
         f.write(html)
+
+
+DECK_PAGE = {"S4HANA_Security_End_to_End": "s4hana-security", "HANA_Security_End_to_End": "hana-security",
+             "SAP_BTP_Security_End_to_End": "btp-security", "SAP_GRC_IAG_Security_End_to_End": "grc-iag-security",
+             "SAP_BTP_Security_10_Step_Path": "archive-btp-10-step"}
 
 
 def deck_buttons(L):
@@ -78,7 +86,8 @@ def deck_buttons(L):
     for i, (base, label) in enumerate(L["decks"]):
         name = os.path.basename(base)
         pdf = f"downloads/{name}.pdf"
-        out.append(f'<a class="btn{" solid" if i == 0 else ""}" href="{pdf}">{e(label)} &middot; PDF</a>')
+        out.append(f'<a class="btn{" solid" if i == 0 else ""}" href="decks/{DECK_PAGE[name]}.html">{e(label)} &middot; view in browser</a>')
+        out.append(f'<a class="btn" href="{pdf}">PDF</a>')
         out.append(f'<a class="btn" href="{REPO}/raw/main/decks/{base}.pptx">PPTX</a>')
     return '<div class="btns">' + "".join(out) + "</div>"
 
@@ -305,6 +314,8 @@ def main():
             if os.path.exists(src):
                 shutil.copy(src, os.path.join(DOCS, "downloads", os.path.basename(base) + ".pdf"))
     open(os.path.join(DOCS, ".nojekyll"), "w").close()
+    import library
+    library.build(sys.argv[1:])
     index_page()
     s4_page()
     pipeline_layer_page(C.HANA, "Where SAP HANA sits")

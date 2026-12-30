@@ -1,0 +1,379 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Master scaffold: Project Northstar | SAP Security, End to End</title>
+<meta name="description" content="Master scaffold: Project Northstar">
+<meta name="author" content="John Kayode-Abusi">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../viewer.css">
+<style>:root{--accent:#3b39c9}</style>
+</head>
+<body>
+<header class="bar"><div class="wrap"><a class="brand" href="../index.html">SAP Security, End to End</a><nav aria-label="Pages"><a href="../index.html">Map</a><a href="../s4hana.html">S/4HANA</a><a href="../hana.html">HANA</a><a href="../btp.html">BTP</a><a href="../grc-iag.html">GRC + IAG</a><a href="../diagram.html">Diagram</a><a href="../library.html" aria-current="page">Library</a></nav></div></header>
+<div class="hero" style="padding:28px 0 18px"><div class="wrap"><p class="kicker"><a href="../library.html" style="color:inherit">Library</a> / Study material</p>
+<h1 style="font-size:clamp(26px,4vw,38px)">Master scaffold: Project Northstar</h1>
+<div class="btns"><a class="btn" href="https://github.com/jkayodeabusi/sap-security-learning/raw/main/study-material/00_Master_Scaffold_Project_Northstar.docx">Download the .docx</a></div></div></div>
+<section><div class="wrap"><details class="toc"><summary>Contents (13 sections)</summary><ol><li><a href="#why-this-document-exists">Why This Document Exists</a></li><li><a href="#the-story-bible-meridian-cascade-group">The Story Bible: Meridian Cascade Group</a></li><li><a href="#the-implementation-timeline">The Implementation Timeline</a></li><li><a href="#chapter-by-chapter-scaffold">Chapter-by-Chapter Scaffold</a></li><li><a href="#platform-foundations">Platform Foundations</a></li><li><a href="#identity-foundations">Identity Foundations</a></li><li><a href="#governance">Governance</a></li><li><a href="#integration-security">Integration Security</a></li><li><a href="#application-security-devsecops">Application Security &amp;amp; DevSecOps</a></li><li><a href="#data-ai-security">Data &amp;amp; AI Security</a></li><li><a href="#cross-cloud-steady-state">Cross-Cloud &amp;amp; Steady State</a></li><li><a href="#explicit-gap-closure-tracking">Explicit Gap Closure Tracking</a></li><li><a href="#how-well-build-this">How We&#x27;ll Build This</a></li></ol></details><article class="reading"><p><strong>PROJECT NORTHSTAR</strong></p>
+<p><strong>AN END-TO-END SAP CLOUD SECURITY</strong></p>
+<p><strong>ARCHITECT IMPLEMENTATION STORY</strong></p>
+<p><em>Master Scaffold &amp; Story Bible</em></p>
+<p>From RISE with SAP contract signature to steady-state security operations — a single continuous project, told in real implementation order, with click-throughs and IaC.</p>
+<p>Prepared for</p>
+<p><strong>John Kayode-Abusi</strong></p>
+<p>Product Security Leader | AI, Data, Cloud &amp; SWE</p>
+
+<h1 id="why-this-document-exists">Why This Document Exists</h1>
+<p>This is not another study guide. Modules 1–3 gave you deep, accurate, domain-by-domain reference material — classic ABAP authorization, BTP security architecture, and SAP Analytics Cloud security — pulled directly from SAP's own curriculum. That material is correct and worth keeping. But a benchmark against real July 2026 job postings surfaced an honest gap: none of it was hands-on, none of it was told as one continuous story, and two whole domains — SAP GRC Access Control and Fiori/launchpad security — were missing entirely despite being the most frequently named requirements in actual postings.</p>
+<p>This document fixes the structure problem. It is the master scaffold — the story bible — for a single, continuous, project-oriented curriculum spanning all seven domains a SAP Cloud Security Architect is expected to own. Each subsequent chapter (built one at a time, as a standalone deliverable, exactly like Modules 1–3 were) will follow this scaffold precisely: same company, same landscape, same timeline, same cast of characters, advancing one implementation phase at a time.</p>
+<div class="tablewrap"><table>
+
+<tbody>
+<tr class="odd">
+<td><p><strong>What makes this different from Modules 1–3</strong></p>
+<ul>
+<li><p>One company, one landscape, one timeline — not three disconnected courses. Every chapter picks up exactly where the last one left off.</p></li>
+<li><p>Every chapter pairs knowledge articulation (why this domain matters, what problem it solves) with a literal click-through you can follow on your own trial/sandbox system, and Terraform/BTP CLI IaC wherever real IaC exists.</p></li>
+<li><p>Closes the two gaps the market actually screens for: SAP GRC Access Control (ARA/EAM/ARM) gets its own full chapter, and Fiori/launchpad authorization is folded into the AppSec phase rather than omitted.</p></li>
+<li><p>Every domain is anchored to a specific point in a REAL project timeline — you'll understand not just how to configure IAG, but WHEN in a real implementation it gets configured and why it can't happen earlier.</p></li>
+</ul></td>
+</tr>
+</tbody>
+</table></div>
+<h1 id="the-story-bible-meridian-cascade-group">The Story Bible: Meridian Cascade Group</h1>
+<p>Every chapter in this series uses the same fictional company, the same people, and the same system landscape. Building fluency in one continuous scenario — rather than a fresh example per topic — is deliberate: real SAP security work is never about a single isolated control, it's about how forty interlocking controls hold together across one real landscape.</p>
+<h2 id="the-company">The Company</h2>
+<p>Meridian Cascade Group (MCG) is a mid-size industrial manufacturer and distributor headquartered in Denver, Colorado, with manufacturing plants in Ohio and Monterrey, Mexico, and a growing distribution and retail-partner network across North America. MCG makes and distributes precision components for outdoor equipment (irrigation, power tools, small-engine parts) sold through both B2B distributor relationships and a newer direct-to-retail e-commerce channel.</p>
+<p>MCG has run SAP ECC 6.0 on-premise for eleven years — Finance, Materials Management, Sales &amp; Distribution, and a homegrown HR system that nobody trusts anymore. The ECC landscape is stable but showing its age: role sprawl (600+ roles, nobody sure which are still needed), no formal SoD program (a spreadsheet, last updated three years ago), and zero cloud footprint beyond a handful of shadow-IT SaaS tools Finance uses without IT's knowledge.</p>
+<h2 id="the-business-driver">The Business Driver</h2>
+<p>MCG's board approved a two-year digital transformation initiative: migrate to S/4HANA under a RISE with SAP contract (Private Cloud Edition, brownfield conversion preserving custom Z-code in Finance and MM), extend the new S/4HANA core with BTP for e-commerce integration, a new HR/analytics capability via SAP Analytics Cloud, and a Joule-powered internal assistant for the customer service team. The RISE contract runs on Microsoft Azure as the underlying hyperscaler.</p>
+<h2 id="your-role">Your Role</h2>
+<p>You are the SAP Cloud Security Architect, hired specifically for this transformation — reporting to the CISO, working alongside a Basis lead (Priya Raman), an integration architect (Tomas Alvarez), and an external RISE implementation partner. You own security architecture end-to-end: on-prem ECC-to-S/4 authorization redesign, all BTP identity and governance, integration security, DevSecOps for the new custom extensions, data/AI security for the analytics and Joule rollout, and the cross-cloud picture given the Azure hyperscaler underneath RISE.</p>
+<h2 id="recurring-cast">Recurring Cast</h2>
+<div class="tablewrap"><table>
+
+<thead>
+<tr class="header">
+<th><strong>Name</strong></th>
+<th><strong>Role</strong></th>
+<th><strong>Why they matter to the story</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Priya Raman</td>
+<td>Basis Lead</td>
+<td>Owns system provisioning, transports, and the technical side of the ECC-to-S/4 conversion. Your closest working partner in Phase 1.</td>
+</tr>
+<tr class="even">
+<td>Tomas Alvarez</td>
+<td>Integration Architect</td>
+<td>Owns the Integration Suite build connecting S/4, BTP, and the e-commerce platform. Central to Phase 4.</td>
+</tr>
+<tr class="odd">
+<td>Dana Whitfield</td>
+<td>CISO</td>
+<td>Your manager. Cares about audit findings, SoD, and board-level risk reporting — the primary audience for your GRC work in Phase 3.</td>
+</tr>
+<tr class="even">
+<td>Marcus Webb</td>
+<td>External Auditor (SOX)</td>
+<td>Shows up at the end of Phase 3 and again in Phase 7 — the person whose questions your access certification evidence has to satisfy.</td>
+</tr>
+<tr class="odd">
+<td>Aisha Kone</td>
+<td>Customer Service Manager</td>
+<td>Business owner for the Joule rollout in Phase 6 — cares about what Joule can see, not how it works.</td>
+</tr>
+<tr class="even">
+<td>RISE Implementation Partner (unnamed firm)</td>
+<td>SI Partner</td>
+<td>Runs the technical conversion; you own the security architecture decisions they implement.</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="system-landscape-established-in-phase-1-referenced-throughout">System Landscape (established in Phase 1, referenced throughout)</h2>
+<ul>
+<li><p>S/4HANA Private Cloud Edition (RISE, on Azure) — DEV, QAS, PRD, three-system landscape</p></li>
+<li><p>SAP BTP — Global Account “MCG-Global”, with directories for Development, Test, and Production, subaccounts for Integration Suite, IAG, Build Work Zone, and AI Core</p></li>
+<li><p>SAP Cloud Identity Services (IAS + IPS) — federating MCG's existing Entra ID (Azure AD) as the corporate IdP</p></li>
+<li><p>SAP Cloud Identity Access Governance — replacing the abandoned spreadsheet-based SoD process</p></li>
+<li><p>SAP Integration Suite — connecting S/4HANA, the e-commerce platform (Salesforce Commerce Cloud, external), and Concur</p></li>
+<li><p>SAP Analytics Cloud — HR and Finance planning/reporting, modeled directly on the same North America/regional-manager pattern from your Module 3 material</p></li>
+<li><p>SAP AI Core / Joule — customer service assistant, rolled out last, deliberately, once data and access foundations are solid</p></li>
+</ul>
+<h1 id="the-implementation-timeline">The Implementation Timeline</h1>
+<p>Real S/4HANA + BTP transformations run 12–18 months. This series compresses that into seven phases and eighteen chapters, each anchored to a specific project month so the sequencing itself teaches something: you cannot configure IAG's Access Request workflow (Phase 3) before Business Users exist (Phase 2); you cannot secure a Joule rollout (Phase 6) before Data Access Control is in place on the underlying models (also Phase 6, but earlier within it); you cannot do a meaningful cross-cloud RISE/Azure shared-responsibility review (Phase 7) until the platform it's reviewing actually exists (Phase 1).</p>
+<div class="tablewrap"><table>
+
+<thead>
+<tr class="header">
+<th><strong>Phase</strong></th>
+<th><strong>Chapter(s)</strong></th>
+<th><strong>Project Month</strong></th>
+<th><strong>What actually happens</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1 — Platform Foundations</td>
+<td>Ch. 1–2</td>
+<td>Month 1–2</td>
+<td>RISE contract signed; Basis stands up S/4 DEV; you design the BTP account model and environment strategy before a single user is created</td>
+</tr>
+<tr class="even">
+<td>2 — Identity Foundations</td>
+<td>Ch. 3–5</td>
+<td>Month 2–3</td>
+<td>Classic S/4 authorization redesign begins (SU01, business users, PFCG roles) alongside standing up IAS/IPS and federating Entra ID</td>
+</tr>
+<tr class="odd">
+<td>3 — Governance</td>
+<td>Ch. 6–8</td>
+<td>Month 3–5</td>
+<td>SAP GRC Access Control AND SAP IAG both stand up — GRC AC for the on-prem S/4 core, IAG for the cloud/hybrid layer; first SoD remediation cycle; first audit walkthrough with Marcus</td>
+</tr>
+<tr class="even">
+<td>4 — Integration Security</td>
+<td>Ch. 9–10</td>
+<td>Month 5–7</td>
+<td>Integration Suite build for e-commerce and Concur; API Management; Event Mesh; Cloud Connector for hybrid connectivity</td>
+</tr>
+<tr class="odd">
+<td>5 — Application Security &amp; DevSecOps</td>
+<td>Ch. 11–13</td>
+<td>Month 7–9</td>
+<td>Custom Z-code and new CAP extensions get SAST wired into the pipeline; Fiori launchpad and business roles get built and secured; transport quality gates go live</td>
+</tr>
+<tr class="even">
+<td>6 — Data &amp; AI Security</td>
+<td>Ch. 14–16</td>
+<td>Month 9–11</td>
+<td>SAC rollout with DAC/MDP; HANA masking; AI Core resource groups; Joule rollout for customer service, deliberately last</td>
+</tr>
+<tr class="odd">
+<td>7 — Cross-Cloud &amp; Steady State</td>
+<td>Ch. 17–18</td>
+<td>Month 11–12+</td>
+<td>RISE/Azure shared responsibility gets formalized; ongoing operations — access certification cadence, monitoring, the second audit cycle</td>
+</tr>
+</tbody>
+</table></div>
+<div class="tablewrap"><table>
+
+<tbody>
+<tr class="odd">
+<td><p><strong>Why sequencing is treated as content, not just organization</strong></p>
+<ul>
+<li><p>A junior practitioner learns ‘how to configure X.’ An architect learns WHEN X has to happen relative to everything else, and what breaks if you get the order wrong.</p></li>
+<li><p>Several chapters will explicitly call out a sequencing dependency — e.g., Chapter 5 (IAS/IPS federation) has to complete before Chapter 6 (GRC AC) can use federated identities for approver workflows.</p></li>
+<li><p>This mirrors how the real RISE engagement timeline works, and mirrors what a hiring panel is actually testing when they ask a scenario question like ‘walk me through how you'd sequence a BTP identity rollout.’</p></li>
+</ul></td>
+</tr>
+</tbody>
+</table></div>
+<h1 id="chapter-by-chapter-scaffold">Chapter-by-Chapter Scaffold</h1>
+<p>Each chapter below will be produced as its own full document — same format as Modules 1–3 (Concept → Where to Find This / Click-Through → Automation &amp; IaC → Architect's Note) — but written as a continuation of Meridian Cascade Group's story, with explicit callbacks to prior chapters and explicit setup for what comes next.</p>
+<p><strong>PHASE 1</strong></p>
+<h1 id="platform-foundations">Platform Foundations</h1>
+<p><strong>Chapters: 1–2</strong> | Suggested pace: 2–3 weeks</p>
+<p><strong>CHAPTER 1</strong></p>
+<h2 id="the-contract-the-landscape-and-the-account-model">The Contract, the Landscape, and the Account Model</h2>
+<p><em>Module 2, Unit 1–2 (RISE vs GROW, shared responsibility, BTP account model)</em></p>
+<p><strong>Builds on:</strong> Nothing new conceptually — this is the story's origin chapter, translating Module 2's account-model theory into MCG's actual global account/directory/subaccount design decision, with the reasoning shown, not just the result.</p>
+<p><strong>New ground vs. Modules 1–3:</strong> Activate a BTP trial account; build the Global Account → Directory → Subaccount structure for MCG-Global (Dev/Test/Prod directories) by hand in the cockpit first.</p>
+<p><strong>Hands-on system work:</strong> BTP CLI scripts to recreate the same account structure from scratch; Terraform provider introduced here as the target end-state, not yet fully used.</p>
+<p><strong>IaC:</strong></p>
+<p><strong>CHAPTER 2</strong></p>
+<h2 id="choosing-and-securing-the-runtime-cloud-foundry-kyma-and-abap-environment">Choosing and Securing the Runtime: Cloud Foundry, Kyma, and ABAP Environment</h2>
+<p><em>Module 2, Unit 1 Lesson 4 (environment security specifics)</em></p>
+<p><strong>Builds on:</strong> New: a decision-framework chapter — explicitly reasoning through why MCG picks Cloud Foundry for Integration Suite/IAG, Kyma for a future microservice, and the ABAP Environment for one specific side-by-side extension, rather than just describing all three in the abstract.</p>
+<p><strong>New ground vs. Modules 1–3:</strong> Enable Cloud Foundry on the Dev subaccount; create your first Org and Space by hand.</p>
+<p><strong>Hands-on system work:</strong> BTP CLI for CF org/space creation; Terraform for repeatable space provisioning.</p>
+<p><strong>IaC:</strong></p>
+<p><strong>PHASE 2</strong></p>
+<h1 id="identity-foundations">Identity Foundations</h1>
+<p><strong>Chapters: 3–5</strong> | Suggested pace: 3–4 weeks</p>
+<p><strong>CHAPTER 3</strong></p>
+<h2 id="redesigning-authorization-on-the-new-s4hana-core">Redesigning Authorization on the New S/4HANA Core</h2>
+<p><em>Module 1 in full (PFCG, derived/composite roles, SU25 upgrade handling)</em></p>
+<p><strong>Builds on:</strong> New: a real role-cleanup methodology — how to actually triage 600 legacy roles into keep/merge/retire categories, which Module 1 never covered because it taught the mechanics, not the migration decision process.</p>
+<p><strong>New ground vs. Modules 1–3:</strong> If you have any form of S/4HANA sandbox access (partner demo system, SAP Learning Hub, or a colleague's dev system), build 3–4 roles by hand using the derived-role pattern from Module 1, Lesson 10.</p>
+<p><strong>Hands-on system work:</strong> Not applicable — classic PFCG role design has no IaC equivalent; this chapter is explicitly console-and-transport-only, called out as such.</p>
+<p><strong>IaC:</strong></p>
+<p><strong>CHAPTER 4</strong></p>
+<h2 id="the-business-user-model-for-real-this-time">The Business User Model, For Real This Time</h2>
+<p><em>Module 1, Lesson 6 (Business User Concept)</em></p>
+<p><strong>Builds on:</strong> New: walks through the actual HCM-integration-active creation path (PA40 → PA30 → SU01) end to end for a real MCG employee record, rather than describing the two paths abstractly.</p>
+<p><strong>New ground vs. Modules 1–3:</strong> If sandbox access allows: create one test employee through the full PA40/PA30/SU01 chain and verify the reverse BP lookup.</p>
+<p><strong>Hands-on system work:</strong> Not applicable — console/transaction-only, as in Module 1.</p>
+<p><strong>IaC:</strong></p>
+<p><strong>CHAPTER 5</strong></p>
+<h2 id="federating-identity-ias-ips-and-entra-id">Federating Identity: IAS, IPS, and Entra ID</h2>
+<p><em>Module 2, Unit 3 (IAM reference architectures) + Module 1, Lesson 18 (CUA, as the on-prem ancestor)</em></p>
+<p><strong>Builds on:</strong> New: a full, real federation build — IAS trust configuration against an actual Entra ID tenant (using your own Azure AD or a trial tenant), not just the architecture diagram.</p>
+<p><strong>New ground vs. Modules 1–3:</strong> Subscribe to IAS/IPS on your BTP trial; configure SAML/OIDC trust against a free Entra ID tenant; provision one test user end-to-end.</p>
+<p><strong>Hands-on system work:</strong> IAS/IPS configuration is API-driven (SCIM); script the trust configuration and one user provisioning flow via curl/Postman against the IAS Admin API, documented as a repeatable procedure even though it's not classic Terraform.</p>
+<p><strong>IaC:</strong></p>
+<p><strong>PHASE 3</strong></p>
+<h1 id="governance">Governance</h1>
+<p><strong>Chapters: 6–8</strong> | Suggested pace: 4–5 weeks — the single most important phase given the market gap</p>
+<p><strong>CHAPTER 6</strong></p>
+<h2 id="sap-grc-access-control-standing-up-ara-eam-and-arm-new-domain">SAP GRC Access Control: Standing Up ARA, EAM, and ARM (NEW DOMAIN)</h2>
+<p><em>Nothing in Modules 1–3 — this closes the single largest gap identified in the benchmark</em></p>
+<p><strong>Builds on:</strong> Entirely new material: Access Risk Analysis (ARA) ruleset activation and validation, Emergency Access Management (EAM) firefighter ID configuration, Access Request Management (ARM) workflow design — built from SAP's official GRC AC documentation and current job-posting requirements, at the same click-through depth as Modules 1–3.</p>
+<p><strong>New ground vs. Modules 1–3:</strong> This is the hardest chapter to get real hands-on time for — GRC AC requires a licensed add-on most trial systems don't include. The chapter will explicitly flag this and provide the best available alternative (SAP Learning Hub's GRC exercises, or a documented simulation you can walk through conceptually while noting exactly what a live system screen would show).</p>
+<p><strong>Hands-on system work:</strong> Not applicable — GRC AC configuration is console/workflow-only.</p>
+<p><strong>IaC:</strong></p>
+<p><strong>CHAPTER 7</strong></p>
+<h2 id="sap-cloud-identity-access-governance-the-cloudhybrid-layer">SAP Cloud Identity Access Governance: The Cloud/Hybrid Layer</h2>
+<p><em>Your existing IAG-specific study guide material (from earlier in this thread) folds in here directly</em></p>
+<p><strong>Builds on:</strong> New: explicit GRC-AC-vs-IAG boundary-drawing for MCG's specific hybrid landscape — which risks live in which tool, and how the IAG Bridge scenario (Module 2 material) connects them.</p>
+<p><strong>New ground vs. Modules 1–3:</strong> Build on your BTP trial: subscribe to IAG, run the repository sync, upload a starter risk ruleset, run your first Access Risk Analysis against test users from Chapter 5.</p>
+<p><strong>Hands-on system work:</strong> IAG has some API surface for repository sync scheduling; document what's scriptable vs. console-only honestly.</p>
+<p><strong>IaC:</strong></p>
+<p><strong>CHAPTER 8</strong></p>
+<h2 id="the-first-audit-access-certification-and-marcuss-questions">The First Audit: Access Certification and Marcus's Questions</h2>
+<p><em>Module 2's data-protection/compliance material (GDPR/NIS2/DORA/RCE) + IAG's Access Certification component</em></p>
+<p><strong>Builds on:</strong> New: a full mock-audit narrative — the actual questions an auditor asks, the evidence you need to have ready, and how a certification campaign's output becomes that evidence. This is the chapter that most directly prepares you for a real interview scenario question.</p>
+<p><strong>New ground vs. Modules 1–3:</strong> Configure one Access Certification campaign in your IAG trial subaccount against your Chapter 5–7 test users.</p>
+<p><strong>Hands-on system work:</strong> Not applicable — certification campaign configuration is console-only.</p>
+<p><strong>IaC:</strong></p>
+<p><strong>PHASE 4</strong></p>
+<h1 id="integration-security">Integration Security</h1>
+<p><strong>Chapters: 9–10</strong> | Suggested pace: 3 weeks</p>
+<p><strong>CHAPTER 9</strong></p>
+<h2 id="connecting-the-e-commerce-channel-integration-suite-security">Connecting the E-Commerce Channel: Integration Suite Security</h2>
+<p><em>Module 2, Unit 4 (Cloud Connector, API security, Edge Integration Cell) + your original Domain 5 material</em></p>
+<p><strong>Builds on:</strong> New: a real iFlow security design for a specific, named integration (order sync between S/4 and an external commerce platform), including the auth-method decision (Basic vs. X-CSRF vs. OAuth) made explicitly for THIS integration's actual risk profile.</p>
+<p><strong>New ground vs. Modules 1–3:</strong> Build one iFlow in your Integration Suite trial subaccount; secure it with Basic Auth first, then upgrade to OAuth client credentials.</p>
+<p><strong>Hands-on system work:</strong> Integration Suite content can be exported/imported as packages; document the promotion pipeline (dev → test → prod) as your closest available IaC-equivalent.</p>
+<p><strong>IaC:</strong></p>
+<p><strong>CHAPTER 10</strong></p>
+<h2 id="hybrid-connectivity-cloud-connector-to-the-eccs4-core">Hybrid Connectivity: Cloud Connector to the ECC/S4 Core</h2>
+<p><em>Module 2, Unit 4 Lesson 1 (Secure Connectivity)</em></p>
+<p><strong>Builds on:</strong> New: an actual Cloud Connector install-and-configure walkthrough (even on a minimal local/trial setup) rather than architecture description alone, including the virtual-host-mapping step that protects internal hostnames.</p>
+<p><strong>New ground vs. Modules 1–3:</strong> Install Cloud Connector locally (or on a free-tier VM) and pair it with your BTP trial subaccount; map one virtual host.</p>
+<p><strong>Hands-on system work:</strong> Not applicable — Cloud Connector setup is inherently a manual, on-premise-resident install step, as noted honestly in Module 2.</p>
+<p><strong>IaC:</strong></p>
+<p><strong>PHASE 5</strong></p>
+<h1 id="application-security-devsecops">Application Security &amp; DevSecOps</h1>
+<p><strong>Chapters: 11–13</strong> | Suggested pace: 3–4 weeks</p>
+<p><strong>CHAPTER 11</strong></p>
+<h2 id="fiori-launchpad-and-business-role-security-new-domain">Fiori Launchpad and Business Role Security (NEW DOMAIN)</h2>
+<p><em>Nothing in Modules 1–3 — closes the second gap from the benchmark</em></p>
+<p><strong>Builds on:</strong> Entirely new: Fiori catalog/group/tile authorization concepts, business role bundling for launchpad content, and how Fiori security interacts with the classic PFCG roles from Chapter 3 — a real, frequently-named gap in your existing material now closed at full depth.</p>
+<p><strong>New ground vs. Modules 1–3:</strong> If sandbox access allows: build one Fiori business catalog and assign it through a business role; otherwise this chapter documents the exact screen sequence for when you do get access.</p>
+<p><strong>Hands-on system work:</strong> Not applicable — Fiori launchpad content management is console/transport-only.</p>
+<p><strong>IaC:</strong></p>
+<p><strong>CHAPTER 12</strong></p>
+<h2 id="securing-custom-code-sast-clean-core-and-transport-gates">Securing Custom Code: SAST, Clean Core, and Transport Gates</h2>
+<p><em>Module 1's DevSecOps-adjacent material + Module 2, Unit 6 (CVA, ATC, SSDLC)</em></p>
+<p><strong>Builds on:</strong> New: a real before/after — MCG's Z-code as inherited (untested, unscanned) versus the CVA/ATC pipeline you build to gate it, including one deliberately-planted vulnerable code sample and the transport that gets blocked.</p>
+<p><strong>New ground vs. Modules 1–3:</strong> If ABAP Environment access allows: wire ATC + CVA into a sample CAP/RAP app and demonstrate one blocked transport.</p>
+<p><strong>Hands-on system work:</strong> CI/CD pipeline definition (even generic YAML) for the ATC/CVA gate is the IaC-equivalent artifact here.</p>
+<p><strong>IaC:</strong></p>
+<p><strong>CHAPTER 13</strong></p>
+<h2 id="sap-aware-vulnerability-management-beyond-sast">SAP-Aware Vulnerability Management: Beyond SAST</h2>
+<p><em>Nothing in Modules 1–3 — addresses the senior/lead-tier tooling gap from the benchmark</em></p>
+<p><strong>Builds on:</strong> New: an honest overview of the SAP-specific vulnerability management tool category (Onapsis, SecurityBridge, DerScanner, Layer Seven), what class of finding each catches that generic scanners miss, and how MCG would realistically evaluate and select one — written from public vendor documentation since these are commercial tools without free trials in most cases.</p>
+<p><strong>New ground vs. Modules 1–3:</strong> No hands-on component possible without a paid license — chapter is explicitly scoped as knowledge/evaluation-framework only, stated plainly rather than glossed over.</p>
+<p><strong>Hands-on system work:</strong> Not applicable.</p>
+<p><strong>IaC:</strong></p>
+<p><strong>PHASE 6</strong></p>
+<h1 id="data-ai-security">Data &amp; AI Security</h1>
+<p><strong>Chapters: 14–16</strong> | Suggested pace: 3–4 weeks</p>
+<p><strong>CHAPTER 14</strong></p>
+<h2 id="rolling-out-sap-analytics-cloud-dac-and-mdp-for-real-departments">Rolling Out SAP Analytics Cloud: DAC and MDP for Real Departments</h2>
+<p><em>Module 3 in full</em></p>
+<p><strong>Builds on:</strong> Extends rather than duplicates: applies your existing DAC/MDP depth to MCG's specific Denver/Ohio/Monterrey plant structure instead of the generic Mock Company, and adds the SAML federation tie-back to Chapter 5's Entra ID work.</p>
+<p><strong>New ground vs. Modules 1–3:</strong> Direct continuation of Module 3's hands-on exercises, now framed against MCG's org structure in your own SAC trial tenant.</p>
+<p><strong>Hands-on system work:</strong> Not applicable, as established in Module 3 — DAC/MDP is console-only.</p>
+<p><strong>IaC:</strong></p>
+<p><strong>CHAPTER 15</strong></p>
+<h2 id="hana-data-security-masking-anonymization-and-the-datasphere-layer">HANA Data Security: Masking, Anonymization, and the DataSphere Layer</h2>
+<p><em>Your original Domain 7 material (HANA Cloud masking research)</em></p>
+<p><strong>Builds on:</strong> New: applies the masking-vs-anonymization-vs-encryption framework to a concrete MCG dataset (customer order history) rather than describing the mechanisms abstractly.</p>
+<p><strong>New ground vs. Modules 1–3:</strong> If HANA Cloud trial access allows: configure one dynamic masking policy on a sample table.</p>
+<p><strong>Hands-on system work:</strong> HANA security policies can be scripted via SQL DDL — documented as the closest IaC-equivalent.</p>
+<p><strong>IaC:</strong></p>
+<p><strong>CHAPTER 16</strong></p>
+<h2 id="joule-last-and-deliberately-ai-core-resource-groups-and-grounding">Joule, Last and Deliberately: AI Core, Resource Groups, and Grounding</h2>
+<p><em>Your original Domain 7 AI material + Module 2, Unit 8 (AI vulnerabilities, ethics, shared responsibility)</em></p>
+<p><strong>Builds on:</strong> New: makes the case explicitly for WHY Joule is last in the sequence (it inherits every access control built in Chapters 3–15), plus a concrete RAG-security walkthrough for the customer service knowledge base specifically.</p>
+<p><strong>New ground vs. Modules 1–3:</strong> AI Core trial subscription; create one Resource Group; if Generative AI Hub access allows, wire one grounded prompt against a sample knowledge base.</p>
+<p><strong>Hands-on system work:</strong> AI Core resource group and deployment configuration has REST API/SDK scripting surface; documented as the IaC-equivalent.</p>
+<p><strong>IaC:</strong></p>
+<p><strong>PHASE 7</strong></p>
+<h1 id="cross-cloud-steady-state">Cross-Cloud &amp; Steady State</h1>
+<p><strong>Chapters: 17–18</strong> | Suggested pace: 2 weeks — the capstone</p>
+<p><strong>CHAPTER 17</strong></p>
+<h2 id="the-riseazure-shared-responsibility-line-drawn-for-real">The RISE/Azure Shared Responsibility Line, Drawn for Real</h2>
+<p><em>Module 2, Unit 1 Lesson 2 + your original Domain 8 material</em></p>
+<p><strong>Builds on:</strong> New: takes the abstract shared-responsibility model and Domain 8 comparison table and produces one concrete artifact — a RACI-style responsibility matrix for MCG's actual RISE-on-Azure contract, the kind of document a real architect is asked to produce.</p>
+<p><strong>New ground vs. Modules 1–3:</strong> No system work — this is a documentation/deliverable chapter, explicitly.</p>
+<p><strong>Hands-on system work:</strong> Not applicable.</p>
+<p><strong>IaC:</strong></p>
+<p><strong>CHAPTER 18</strong></p>
+<h2 id="steady-state-the-second-audit-cycle-and-what-changes-forever">Steady State: The Second Audit Cycle and What Changes Forever</h2>
+<p><em>Everything — this is the closing chapter, synthesizing all seventeen prior</em></p>
+<p><strong>Builds on:</strong> New: a genuine “what does ongoing operations actually look like” chapter — access certification cadence, monitoring/SIEM integration touchpoints from Module 2, and a full portfolio index mapping every artifact built across all eighteen chapters to specific interview talking points and resume lines.</p>
+<p><strong>New ground vs. Modules 1–3:</strong> Consolidation — no new system work, but a checklist to confirm every prior chapter's hands-on component was actually completed.</p>
+<p><strong>Hands-on system work:</strong> Not applicable — synthesis chapter.</p>
+<p><strong>IaC:</strong></p>
+<h1 id="explicit-gap-closure-tracking">Explicit Gap Closure Tracking</h1>
+<p>This table maps every gap identified in the benchmark directly to where it gets closed in this scaffold, so nothing identified as missing quietly stays missing.</p>
+<div class="tablewrap"><table>
+
+<thead>
+<tr class="header">
+<th><strong>Gap identified in benchmark</strong></th>
+<th><strong>Where it's closed</strong></th>
+<th><strong>Depth</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>SAP GRC Access Control (ARA/EAM/ARM) — largest gap</td>
+<td>Chapter 6</td>
+<td>Full click-through depth, matching Modules 1–3</td>
+</tr>
+<tr class="even">
+<td>Fiori/UI5 authorization, launchpad, business roles</td>
+<td>Chapter 11</td>
+<td>Full click-through depth</td>
+</tr>
+<tr class="odd">
+<td>SAP-specific pentest/vuln tooling (Onapsis, ERPScan)</td>
+<td>Chapter 13</td>
+<td>Evaluation-framework depth (no free-trial hands-on possible — stated explicitly)</td>
+</tr>
+<tr class="even">
+<td>Live troubleshooting reps (SU53, ST01, real incidents)</td>
+<td>Woven through Chapters 3–4, 6, 12</td>
+<td>Hands-on wherever sandbox access allows; explicitly flagged where it doesn't</td>
+</tr>
+<tr class="odd">
+<td>Disjointed/non-continuous material</td>
+<td>Entire scaffold</td>
+<td>Solved structurally — one company, one timeline, one cast</td>
+</tr>
+<tr class="even">
+<td>No IaC scoping honesty</td>
+<td>Every chapter</td>
+<td>Explicit IaC / “not applicable, console-only” callout per chapter, no exceptions</td>
+</tr>
+</tbody>
+</table></div>
+<h1 id="how-well-build-this">How We'll Build This</h1>
+<p>Given the depth each chapter needs (matching Modules 1–3's per-lesson density), this will be built the same way those modules were: one chapter at a time, as its own reviewable document, in sequence. Chapter 6 (GRC Access Control) and Chapter 11 (Fiori) are the two highest-priority chapters given the benchmark — flagging that in case you want to reorder and tackle those two first rather than strictly sequentially.</p>
+<ul>
+<li><p>Confirm this scaffold captures the story correctly — company, cast, timeline, chapter list</p></li>
+<li><p>Pick a starting chapter (recommended: Chapter 1, to establish the landscape everything else depends on — or Chapter 6, if closing the GRC gap is more urgent for an active job search)</p></li>
+<li><p>Each chapter ships as its own document; this master scaffold gets updated with a status tracker as chapters complete</p></li>
+</ul>
+</article></div></section>
+<footer class="site"><div class="wrap"><p><b>John Kayode-Abusi</b><br>Cybersecurity Engineering Practitioner | Security across AI, Cloud, Product, Platform, Infrastructure and ERP<br>linkedin.com/in/johnkayode-abusi &middot; YouTube: @SecureTechWithJKA</p><p>A dagger (&dagger;) marks a claim I could not fully confirm. Confirm it in your own tenant before presenting it as fact. Click paths, menu names and transaction codes change between releases. Learning notes, not SAP documentation.</p><p><a href="https://github.com/jkayodeabusi/sap-security-learning">Source on GitHub</a></p></div></footer>
+</body>
+</html>

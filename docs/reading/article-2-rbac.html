@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Article 2: RBAC, three implementations | SAP Security, End to End</title>
+<meta name="description" content="Article 2: RBAC, three implementations">
+<meta name="author" content="John Kayode-Abusi">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../viewer.css">
+<style>:root{--accent:#0a7c86}</style>
+</head>
+<body>
+<header class="bar"><div class="wrap"><a class="brand" href="../index.html">SAP Security, End to End</a><nav aria-label="Pages"><a href="../index.html">Map</a><a href="../s4hana.html">S/4HANA</a><a href="../hana.html">HANA</a><a href="../btp.html">BTP</a><a href="../grc-iag.html">GRC + IAG</a><a href="../diagram.html">Diagram</a><a href="../library.html" aria-current="page">Library</a></nav></div></header>
+<div class="hero" style="padding:28px 0 18px"><div class="wrap"><p class="kicker"><a href="../library.html" style="color:inherit">Library</a> / Writing</p>
+<h1 style="font-size:clamp(26px,4vw,38px)">Article 2: RBAC, three implementations</h1>
+<div class="btns"><a class="btn" href="https://github.com/jkayodeabusi/sap-security-learning/raw/main/writing/articles/Part2_RBAC_Three_Implementations.md">Download the .md</a><a class="btn" href="https://github.com/jkayodeabusi/sap-security-learning/blob/main/writing/articles/Part2_RBAC_Three_Implementations.md">View on GitHub</a></div></div></div>
+<section><div class="wrap"><img class="banner" src="Part2_RBAC_Banner.png" alt="" width="1200" height="400"><details class="toc"><summary>Contents (5 sections)</summary><ol><li><a href="#the-principle-stated-plainly">The principle, stated plainly</a></li><li><a href="#the-sap-case-three-implementations-one-underlying-pattern">The SAP case: three implementations, one underlying pattern</a></li><li><a href="#same-pattern-different-negotiation">Same pattern, different negotiation</a></li><li><a href="#the-mistake-this-prevents">The mistake this prevents</a></li><li><a href="#the-transferable-lesson">The transferable lesson</a></li></ol></details><article class="reading">
+<h3 id="an-sap-case-study--part-2-of-4">An SAP Case Study | Part 2 of 4</h3>
+<hr />
+<p>Role-based access control is one of the oldest ideas in security engineering, and also one of the most consistently under-examined. Everyone knows the definition — bundle permissions into roles, assign roles to people instead of assigning permissions one at a time. Fewer people have had to watch the same organization implement RBAC three genuinely different ways, for three genuinely different reasons, inside a single technology ecosystem.</p>
+<p>I have. Here's what it taught me about the difference between knowing a tool's name and understanding what it's actually for.</p>
+<h2 id="the-principle-stated-plainly">The principle, stated plainly</h2>
+<p>RBAC exists to solve one specific tension: <strong>granularity versus manageability.</strong> Assign permissions individually, and you get perfect precision but an unmanageable sprawl the moment your user count grows past a few dozen people. Assign one broad "everyone gets everything" role, and you get manageability at the cost of every security principle RBAC was invented to protect.</p>
+<p>Every real RBAC implementation is a negotiated answer to that tension — and the negotiation looks different depending on what's actually being protected, who's doing the provisioning, and how often the underlying system changes.</p>
+<h2 id="the-sap-case-three-implementations-one-underlying-pattern">The SAP case: three implementations, one underlying pattern</h2>
+<p>A modern SAP landscape genuinely runs three distinct RBAC implementations, often simultaneously, inside the same organization.</p>
+<p><strong>Classic PFCG roles</strong> exist on the traditional S/4HANA or ECC side — the actual business system. A role bundles authorization objects, each object grouping related permission fields (which company code, which activity — create, change, display) checked together as one unit. Roles come in three flavors: single roles built directly, derived roles that inherit a menu but vary organizational scope, and composite roles that bundle several single roles into one assignable unit for a broader job function.</p>
+<p><strong>BTP Role Collections</strong> exist on the cloud platform side, specifically in Cloud Foundry and Kyma environments. A Role Collection bundles scopes that an application itself defines — in a file called xs-security.json — and gets enforced not deep inside application code, but at the request layer, by a reverse proxy called AppRouter, before the request ever reaches the application.</p>
+<p><strong>Business Roles and Business Catalogs</strong> exist in a third place — BTP's ABAP Environment, and, notably, S/4HANA Cloud Public Edition. A Business Catalog is a curated bundle of authorization, and a Business Role assigns that bundle to a user. Conceptually, this borrows heavily from classic PFCG — bundle authorization, assign the bundle — but it is not PFCG. It's a distinct, purpose-built model for environments where SAP itself, not the customer, controls the underlying system.</p>
+<h2 id="same-pattern-different-negotiation">Same pattern, different negotiation</h2>
+<p>Here's the part that actually matters for a security engineer evaluating this landscape: all three are solving the identical underlying problem — bundle permissions, assign bundles, avoid one-permission-at-a-time sprawl. But each negotiates the granularity-versus-manageability tension differently, because each protects a different kind of resource.</p>
+<p>Classic PFCG negotiates toward <strong>precision</strong>. It's built for a system where a single wrong authorization object can expose a company's entire financial ledger, so the tooling supports deep, field-level granularity — company code, activity type, organizational level — at the cost of real administrative complexity. Building a correct PFCG role from scratch, with the right authorization objects and the right field values, is genuinely difficult work, and that difficulty is a deliberate tradeoff for precision in a high-stakes system.</p>
+<p>BTP Role Collections negotiate toward <strong>developer velocity</strong>. The scopes an application defines live in the same repository as its code, reviewed through the same pull request process, deployed through the same pipeline. This is RBAC built for a world where applications ship weekly, not RBAC built for a system where a single wrong field can misstate a balance sheet.</p>
+<p>Business Roles and Catalogs negotiate toward <strong>standardization at the cost of customer control</strong>. SAP curates the catalog; the customer largely can't touch the underlying authorization definitions the way they could in classic PFCG. That's not a limitation — it's the explicit tradeoff SAP is making for public-cloud environments where thousands of customers share the same underlying release cycle, and no single customer can be allowed to build authorization objects so custom that a quarterly update breaks them.</p>
+<h2 id="the-mistake-this-prevents">The mistake this prevents</h2>
+<p>The mistake I see most often — and made myself, early on — is treating these as three unrelated tools to memorize independently. Learn PFCG. Separately learn Role Collections. Separately learn Business Catalogs. Three flashcards, three definitions, no connective thread.</p>
+<p>The moment you instead ask "what tension is this specific implementation negotiating, and why," the three stop being three things to memorize and become one pattern with three deliberate variations — each variation telling you something real about what the underlying system prioritizes.</p>
+<p>That reframing is also, not coincidentally, exactly what a hiring panel is testing for when they ask an open-ended access-control question. They're rarely testing whether you know a tool's name. They're testing whether you can look at an unfamiliar RBAC implementation and correctly infer what tradeoff it's making — because that's the actual, transferable skill.</p>
+<h2 id="the-transferable-lesson">The transferable lesson</h2>
+<p>This isn't really about SAP either. Every mature platform you'll ever secure — AWS IAM policies, Kubernetes RBAC, Azure role assignments — is running the same negotiation between granularity and manageability, tuned to what that specific platform is protecting and who's doing the provisioning.</p>
+<p>The question worth asking, every time you meet a new RBAC implementation: <strong>what is this system protecting, who provisions access to it, and what tradeoff did the designers make to reconcile that with sprawl?</strong> Answer that, and the specific tool's syntax becomes a detail you can look up — not the thing you need to have memorized in advance.</p>
+<p>The tool changes every few years. The pattern doesn't.</p>
+<hr />
+<p><em>Next in this series: Clean Core as a DevSecOps principle — why "keep the core untouchable, push change to the edges" is the same discipline any shift-left security program is already practicing, and where the pattern honestly breaks down.</em></p>
+<hr />
+<p><em>John Kayode-Abusi | Product Security Leader | Multi-Cloud, AI &amp; Data, Platform &amp; Software, Governance &amp; Assurance (GA)</em> <em>linkedin.com/in/johnkayode-abusi | YouTube: @SecureTechWithJKA</em></p>
+</article></div></section>
+<footer class="site"><div class="wrap"><p><b>John Kayode-Abusi</b><br>Cybersecurity Engineering Practitioner | Security across AI, Cloud, Product, Platform, Infrastructure and ERP<br>linkedin.com/in/johnkayode-abusi &middot; YouTube: @SecureTechWithJKA</p><p>A dagger (&dagger;) marks a claim I could not fully confirm. Confirm it in your own tenant before presenting it as fact. Click paths, menu names and transaction codes change between releases. Learning notes, not SAP documentation.</p><p><a href="https://github.com/jkayodeabusi/sap-security-learning">Source on GitHub</a></p></div></footer>
+</body>
+</html>

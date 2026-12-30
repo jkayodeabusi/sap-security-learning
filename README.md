@@ -5,6 +5,10 @@ Learning notes on how security connects across **S/4HANA, SAP HANA, SAP BTP, and
 **Author:** John Kayode-Abusi · Cybersecurity Engineering Practitioner | Security across AI, Cloud, Product, Platform, Infrastructure and ERP
 LinkedIn: linkedin.com/in/johnkayode-abusi · YouTube: @SecureTechWithJKA
 
+## Read it in your browser
+
+**[Open the site](https://jkayodeabusi.github.io/sap-security-learning/)** or use **[BROWSE.md](BROWSE.md)**, a clickable list of every deck, study document, article and script as a web page. Each page links back to the original PowerPoint, PDF, Word or Markdown file.
+
 ## The model in one paragraph
 
 S/4HANA sits above its embedded HANA database. BTP sits beside it, with its own SAP HANA Cloud. Identity (IAS signs in, IPS provisions) runs across S/4HANA and BTP. Governance (Access Control on-premise, IAG on BTP) spans all of it. HANA, BTP and GRC/IAG each use a five-stage pipeline: when something is wrong, name the stage that failed, then fix it there. S/4HANA uses seven jobs instead.
@@ -31,7 +35,7 @@ S/4HANA sits above its embedded HANA database. BTP sits beside it, with its own 
 
 Open `docs/index.html` locally, or publish it: **Settings → Pages → Deploy from a branch → `main` → `/docs`**.
 
-Pages: map, S/4HANA, HANA, BTP, GRC + IAG, and the diagram with its flow legend.
+Pages: map, S/4HANA, HANA, BTP, GRC + IAG, the diagram with its flow legend, and a Library of every deck (slide viewer with speaker notes), study document and article as a web page. The originals stay in `decks/`, `study-material/` and `writing/`.
 
 ## Rebuild
 
@@ -41,7 +45,8 @@ npm run build                      # HANA and BTP decks → decks/
 python3 src/diagrams/dfd.py        # diagram SVG → diagrams/
 python3 src/diagrams/render_png.py # diagram PNG (needs Playwright + Chromium)
 python3 src/cover/cover.py my_photo.png   # cover (you supply the photo)
-python3 src/site/build_site.py     # website → docs/
+python3 src/site/build_site.py     # website + library → docs/ and BROWSE.md (needs pandoc, pdftoppm; soffice for decks with no PDF)
+python3 src/site/build_site.py --force   # also re-render every slide image
 ```
 
 Site text lives in `src/site/content.py`; styles in `src/site/style.css`.

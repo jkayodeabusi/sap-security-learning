@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Episode 1: The Map (script) | SAP Security, End to End</title>
+<meta name="description" content="Episode 1: The Map (script)">
+<meta name="author" content="John Kayode-Abusi">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../viewer.css">
+<style>:root{--accent:#0a7c86}</style>
+</head>
+<body>
+<header class="bar"><div class="wrap"><a class="brand" href="../index.html">SAP Security, End to End</a><nav aria-label="Pages"><a href="../index.html">Map</a><a href="../s4hana.html">S/4HANA</a><a href="../hana.html">HANA</a><a href="../btp.html">BTP</a><a href="../grc-iag.html">GRC + IAG</a><a href="../diagram.html">Diagram</a><a href="../library.html" aria-current="page">Library</a></nav></div></header>
+<div class="hero" style="padding:28px 0 18px"><div class="wrap"><p class="kicker"><a href="../library.html" style="color:inherit">Library</a> / Writing</p>
+<h1 style="font-size:clamp(26px,4vw,38px)">Episode 1: The Map (script)</h1>
+<div class="btns"><a class="btn" href="https://github.com/jkayodeabusi/sap-security-learning/raw/main/writing/series-scripts/Episode_01_The_Map.md">Download the .md</a><a class="btn" href="https://github.com/jkayodeabusi/sap-security-learning/blob/main/writing/series-scripts/Episode_01_The_Map.md">View on GitHub</a></div></div></div>
+<section><div class="wrap"><article class="reading">
+<h2 id="episode-1--the-map-why-is-this-btp-is-the-wrong-question">Episode 1 — The Map: Why "Is This BTP?" Is the Wrong Question</h2>
+<p><strong>Runtime target:</strong> 10:00 (including 3-min demo) <strong>Screens confirmed current as of this script:</strong> SAP BTP Cockpit (Account Explorer / Service Marketplace / Security / Role Collections — verified current structure), SAP Fiori Launchpad tile-based navigation, SAP GRC 2026/12.0 now runs on Fiori as its primary front end (not just NWBC — GRC ships dedicated Business Catalogs and Business Roles for its Fiori apps, replicated from the backend)</p>
+<hr />
+<h3 id="000030-hook">[0:00–0:30] Hook</h3>
+<blockquote>
+<p>"If you've ever tried to learn SAP security and walked away thinking 'BTP replaced the old stuff' — you're not alone, and you're not entirely wrong either. But that one wrong assumption is the single biggest thing that trips people up when they move from classic SAP into the cloud side. So before we touch a single transaction code, we're fixing the map. Welcome to episode one of SAP Cloud Security Architect 101."</p>
+</blockquote>
+<h3 id="030230-what-it-is--the-three-way-split">[0:30–2:30] What It Is — The Three-Way Split</h3>
+<blockquote>
+<p>"Here's the mistake almost everyone makes, including me when I started digging into this: treating it as a two-way choice. Traditional ABAP on one side, BTP on the other. Pick one. That's wrong, and here's why.</p>
+<p>BTP isn't one thing you can put on one side of a comparison. BTP is a platform — and it hosts several different environments inside it. Two of those environments — Cloud Foundry and Kyma — are genuinely not ABAP at all. They use a completely different authorization model built around Role Collections.</p>
+<p>But BTP also offers a third environment — the ABAP Environment — and that one <em>does</em> run ABAP. Just a modern, cloud-native flavor of it, with its own restricted authorization model built around Business Roles and Business Catalogs, not classic PFCG.</p>
+<p>So the real picture isn't two boxes. It's three:</p>
+<ul>
+<li>Traditional ABAP — on-premise or private-cloud-hosted ECC or S/4HANA — governed by SU01 and PFCG</li>
+<li>BTP platform services — Cloud Foundry and Kyma — governed by Role Collections</li>
+<li>BTP's ABAP Environment — governed by Business Roles and Business Catalogs</li>
+</ul>
+<p>Same underlying question — who can do what — three genuinely different answers depending on where you're standing."</p>
+</blockquote>
+<h3 id="230330-authn-vs-authz--the-second-axis">[2:30–3:30] AuthN vs. AuthZ — The Second Axis</h3>
+<blockquote>
+<p>"There's a second distinction sitting underneath all of this, and it's easy to blur if you're new to security: authentication and authorization are two completely different questions.</p>
+<p>Authentication asks: who are you? Authorization asks: what are you allowed to do?</p>
+<p>Here's the part that surprises people — even in a fully traditional, on-premise S/4HANA system, authentication isn't locked into SU01. It can be as simple as a password check against what's stored in the user master record, or it can be SSO federated in from a corporate identity provider through SAP Cloud Identity Services. SU01 and PFCG are about identity administration and authorization — not authentication itself. We'll come back to this distinction hard in episode two."</p>
+</blockquote>
+<h3 id="330400-the-one-rule-to-remember">[3:30–4:00] The One Rule to Remember</h3>
+<blockquote>
+<p>"Here's the rule that replaces the wrong two-way assumption: don't ask 'is this BTP?' Ask: 'which specific environment or system am I actually administering right now?' That question has three possible answers in this series, and getting the right one is what separates someone who's memorized transaction codes from someone who actually understands the architecture."</p>
+</blockquote>
+<h3 id="400700-demo--three-worlds-side-by-side-3-min">[4:00–7:00] Demo — Three Worlds, Side by Side (3 min)</h3>
+<blockquote>
+<p>"Let me show you these three worlds exist as genuinely separate places you navigate to — not just a theoretical diagram."</p>
+</blockquote>
+<p><strong>[Screen: SAP Logon connection list]</strong></p>
+<blockquote>
+<p>"This is SAP Logon — the launcher for classic SAP GUI. Every one of these entries is a traditional ABAP system. Notice there's no BTP here at all — SAP Logon doesn't know BTP exists. This is world one."</p>
+</blockquote>
+<p><strong>[Screen: SAP Fiori Launchpad, reached via /UI2/FLP or a browser URL]</strong></p>
+<blockquote>
+<p>"Now here's the Fiori Launchpad — tile-based, browser-native. This can actually be serving content from two different places depending on what you click: a Fiori app calling back into a traditional S/4HANA backend, or an app native to a BTP service. Same launchpad, potentially two different worlds underneath."</p>
+</blockquote>
+<p><strong>[Screen: BTP Cockpit — Account Explorer]</strong></p>
+<blockquote>
+<p>"And this is the BTP Cockpit — Global Account, Directories, Subaccounts. This is world two and three combined — a subaccount here might be running Cloud Foundry role collections, or it might have the ABAP Environment provisioned inside it, running Business Roles instead."</p>
+</blockquote>
+<p><strong>[Screen: BTP Cockpit — Security &gt; Role Collections, briefly]</strong></p>
+<blockquote>
+<p>"One more thing worth planting now, since we'll dig into it properly later — GRC itself has moved onto this same Fiori-based navigation model in its current version. Even governance and compliance tooling isn't stuck on old-style menus anymore — it's tiles, business catalogs, business roles, same pattern you'll see everywhere else in this series."</p>
+</blockquote>
+<h3 id="700930-why-this-matters--setting-up-the-rest-of-the-series">[7:00–9:30] Why This Matters — Setting Up the Rest of the Series</h3>
+<blockquote>
+<p>"Every episode after this one lives inside one of these three worlds, or in the bridge between them. Episode two and three go deep into traditional ABAP — SU01 and PFCG. Episode five covers Fiori specifically, including the part most people get wrong: hiding a button in Fiori is not security, the real check happens in the backend. Episodes six through nine cover BTP identity and both of its authorization models. Episode seven is the one I'm most excited about — actually configuring S/4HANA to trust BTP's identity service, which is the real answer to 'how do these worlds connect.' And we close with GRC and a full capstone tracing one identity across everything.</p>
+<p>If you remember nothing else from this episode: three worlds, not two, and the question is never 'is this BTP' — it's 'which environment am I in.'"</p>
+</blockquote>
+<h3 id="9301000-close">[9:30–10:00] Close</h3>
+<blockquote>
+<p>"Next episode, we go deep on SU01 — the user master record — and I'm going to correct a mistake I made myself early on: SU01 is not your authentication model, it's your identity administration tool. There's a real difference, and it matters. Subscribe, and I'll see you there."</p>
+</blockquote>
+<hr />
+<p><em>John Kayode-Abusi | Product Security Leader | Multi-Cloud, AI &amp; Data, Platform &amp; Software, Governance &amp; Assurance (GA)</em> <em>linkedin.com/in/johnkayode-abusi | YouTube: @SecureTechWithJKA</em></p>
+</article></div></section>
+<footer class="site"><div class="wrap"><p><b>John Kayode-Abusi</b><br>Cybersecurity Engineering Practitioner | Security across AI, Cloud, Product, Platform, Infrastructure and ERP<br>linkedin.com/in/johnkayode-abusi &middot; YouTube: @SecureTechWithJKA</p><p>A dagger (&dagger;) marks a claim I could not fully confirm. Confirm it in your own tenant before presenting it as fact. Click paths, menu names and transaction codes change between releases. Learning notes, not SAP documentation.</p><p><a href="https://github.com/jkayodeabusi/sap-security-learning">Source on GitHub</a></p></div></footer>
+</body>
+</html>

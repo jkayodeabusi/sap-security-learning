@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Article 1: Zero Trust is an architecture decision | SAP Security, End to End</title>
+<meta name="description" content="Article 1: Zero Trust is an architecture decision">
+<meta name="author" content="John Kayode-Abusi">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../viewer.css">
+<style>:root{--accent:#0a7c86}</style>
+</head>
+<body>
+<header class="bar"><div class="wrap"><a class="brand" href="../index.html">SAP Security, End to End</a><nav aria-label="Pages"><a href="../index.html">Map</a><a href="../s4hana.html">S/4HANA</a><a href="../hana.html">HANA</a><a href="../btp.html">BTP</a><a href="../grc-iag.html">GRC + IAG</a><a href="../diagram.html">Diagram</a><a href="../library.html" aria-current="page">Library</a></nav></div></header>
+<div class="hero" style="padding:28px 0 18px"><div class="wrap"><p class="kicker"><a href="../library.html" style="color:inherit">Library</a> / Writing</p>
+<h1 style="font-size:clamp(26px,4vw,38px)">Article 1: Zero Trust is an architecture decision</h1>
+<div class="btns"><a class="btn" href="https://github.com/jkayodeabusi/sap-security-learning/raw/main/writing/articles/Part1_Zero_Trust_SAP_Case_Study.md">Download the .md</a><a class="btn" href="https://github.com/jkayodeabusi/sap-security-learning/blob/main/writing/articles/Part1_Zero_Trust_SAP_Case_Study.md">View on GitHub</a></div></div></div>
+<section><div class="wrap"><img class="banner" src="Part1_ZeroTrust_Banner.png" alt="" width="1200" height="400"><details class="toc"><summary>Contents (5 sections)</summary><ol><li><a href="#the-principle-stated-plainly">The principle, stated plainly</a></li><li><a href="#the-sap-case-two-layers-one-trust-boundary-between-them">The SAP case: two layers, one trust boundary between them</a></li><li><a href="#why-the-direction-matters">Why the direction matters</a></li><li><a href="#the-exception-that-proves-the-principle">The exception that proves the principle</a></li><li><a href="#the-transferable-lesson">The transferable lesson</a></li></ol></details><article class="reading">
+<h3 id="an-sap-case-study--part-1-of-4">An SAP Case Study | Part 1 of 4</h3>
+<hr />
+<p>Zero Trust gets treated like a checkbox in a lot of vendor decks. Buy this product, enable that feature, tick the box. It isn't a product. It's a design discipline — one principle, applied consistently at every boundary a request crosses: <strong>never trust a system's own proximity to a resource as a substitute for verifying identity at that exact moment.</strong></p>
+<p>I want to walk through what that principle actually looks like when you apply it to a real enterprise platform — not in the abstract, but in a system most security engineers have never had to reason about directly: SAP.</p>
+<h2 id="the-principle-stated-plainly">The principle, stated plainly</h2>
+<p>Zero Trust doesn't care what vendor you're running. The same question applies whether you're securing a Kubernetes cluster, an AWS VPC, or a twenty-year-old ERP system: <strong>at this specific boundary, who is actually asking, and how do we know?</strong></p>
+<p>Most security engineers already apply this instinctively in cloud-native environments. Service mesh mTLS, short-lived tokens instead of static credentials, identity federation instead of shared secrets — none of that is SAP-specific. It's just Zero Trust, applied.</p>
+<p>What's interesting is watching the same principle get applied to a system that predates the term by decades.</p>
+<h2 id="the-sap-case-two-layers-one-trust-boundary-between-them">The SAP case: two layers, one trust boundary between them</h2>
+<p>Every real SAP implementation today spans two architecturally distinct layers. The <strong>Functional layer</strong> — S/4HANA or ECC, whether on-premise, private-cloud-hosted, or public cloud — is the actual business system: financial postings, sales orders, approvals. The <strong>Platform layer</strong> — SAP BTP — is where identity federation, integration, and increasingly AI workloads live.</p>
+<p>Here's where the Zero Trust question gets genuinely interesting: <strong>which side authenticates the user first, and does the other side simply trust that decision, or does it re-verify?</strong></p>
+<p>The naive assumption — and one I've seen made by people otherwise sharp about security — is that it doesn't matter which direction trust flows, as long as <em>something</em> authenticates the user. That's wrong, and it's wrong for the same reason it would be wrong in any distributed system: <strong>the direction of trust determines your actual blast radius.</strong></p>
+<h2 id="why-the-direction-matters">Why the direction matters</h2>
+<p>SAP's classic on-premise identity tool, SU01, was built to authenticate a user into exactly one system. It has no concept of asserting identity outward to anything else. SAP's Identity Authentication Service (IAS), by contrast, was purpose-built as a federation hub — designed from day one to assert identity outward to BTP, to S/4HANA, to governance tooling, to HR systems, to whatever else needs to trust it.</p>
+<p>Trying to make SU01 the source of trust — having modern cloud services somehow defer to a decades-old, single-system identity store — inverts a tool that was never designed to carry that responsibility. It's the equivalent of trying to make a single microservice's local session store the trust anchor for an entire service mesh. It technically "authenticates a user," but it was never built to be trusted by anything else, and treating it that way creates exactly the kind of fragile, undocumented trust dependency Zero Trust exists to eliminate.</p>
+<p>The correct direction: the corporate identity provider — or IAS acting on its behalf — authenticates first. That authenticated identity is then used by BTP to assign the appropriate access, and separately trusted by the S/4HANA side via SAML or OIDC federation. The legacy system's own local user record still exists — but purely for authorization, not authentication. It answers "what can this person do," never "is this really them."</p>
+<h2 id="the-exception-that-proves-the-principle">The exception that proves the principle</h2>
+<p>Not every identity in this system is a human sitting at a browser. Technical and system users — RFC connections, scheduled background jobs — still authenticate locally, because there's no human to federate through an identity provider in the first place.</p>
+<p>This isn't a violation of the principle. It's the principle working correctly: Zero Trust doesn't mean "always use the modern path regardless of context." It means "verify appropriately for what's actually being verified." A background job calling an internal RFC endpoint is a genuinely different trust boundary than a human logging into a business application, and treating them identically would be its own kind of security theater — applying a pattern because it's fashionable, not because the boundary actually calls for it.</p>
+<h2 id="the-transferable-lesson">The transferable lesson</h2>
+<p>None of this is really about SAP. It's about a question every security engineer should be asking at every system boundary they touch, regardless of vendor:</p>
+<p><strong>Which side is the actual source of trust, and is the direction of that trust deliberate — or just whatever happened to be built first?</strong></p>
+<p>Legacy systems accumulate identity mechanisms the way old houses accumulate wiring — added in whatever order made sense at the time, rarely with a unifying plan. The security engineer's job isn't to rip all of it out. It's to identify which piece should actually be the trust anchor going forward, and make every other system defer to it deliberately — not accidentally, and never in the direction the system's original age might suggest.</p>
+<p>The tool changes every few years. The pattern doesn't.</p>
+<hr />
+<p><em>Next in this series: RBAC at scale — what three different implementations of the same access-control pattern taught me about the difference between memorizing tool names and understanding what they're actually for.</em></p>
+<hr />
+<p><em>John Kayode-Abusi | Product Security Leader | Multi-Cloud, AI &amp; Data, Platform &amp; Software, Governance &amp; Assurance (GA)</em> <em>linkedin.com/in/johnkayode-abusi | YouTube: @SecureTechWithJKA</em></p>
+</article></div></section>
+<footer class="site"><div class="wrap"><p><b>John Kayode-Abusi</b><br>Cybersecurity Engineering Practitioner | Security across AI, Cloud, Product, Platform, Infrastructure and ERP<br>linkedin.com/in/johnkayode-abusi &middot; YouTube: @SecureTechWithJKA</p><p>A dagger (&dagger;) marks a claim I could not fully confirm. Confirm it in your own tenant before presenting it as fact. Click paths, menu names and transaction codes change between releases. Learning notes, not SAP documentation.</p><p><a href="https://github.com/jkayodeabusi/sap-security-learning">Source on GitHub</a></p></div></footer>
+</body>
+</html>

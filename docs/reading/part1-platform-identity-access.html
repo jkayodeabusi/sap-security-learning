@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Part 1: Platform, identity and access foundations | SAP Security, End to End</title>
+<meta name="description" content="Part 1: Platform, identity and access foundations">
+<meta name="author" content="John Kayode-Abusi">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../viewer.css">
+<style>:root{--accent:#3b39c9}</style>
+</head>
+<body>
+<header class="bar"><div class="wrap"><a class="brand" href="../index.html">SAP Security, End to End</a><nav aria-label="Pages"><a href="../index.html">Map</a><a href="../s4hana.html">S/4HANA</a><a href="../hana.html">HANA</a><a href="../btp.html">BTP</a><a href="../grc-iag.html">GRC + IAG</a><a href="../diagram.html">Diagram</a><a href="../library.html" aria-current="page">Library</a></nav></div></header>
+<div class="hero" style="padding:28px 0 18px"><div class="wrap"><p class="kicker"><a href="../library.html" style="color:inherit">Library</a> / Study material</p>
+<h1 style="font-size:clamp(26px,4vw,38px)">Part 1: Platform, identity and access foundations</h1>
+<div class="btns"><a class="btn" href="https://github.com/jkayodeabusi/sap-security-learning/raw/main/study-material/Part1_Platform_Identity_Access_Foundations.docx">Download the .docx</a></div></div></div>
+<section><div class="wrap"><details class="toc"><summary>Contents (11 sections)</summary><ol><li><a href="#about-this-series">About This Series</a></li><li><a href="#series-map">Series Map</a></li><li><a href="#domain-platform-account-model">Domain: Platform &amp;amp; Account Model</a></li><li><a href="#the-sap-btp-account-model">The SAP BTP Account Model</a></li><li><a href="#platform-users-vs.-business-users-and-role-collections">Platform Users vs. Business Users, and Role Collections</a></li><li><a href="#cloud-foundry-kyma-and-the-abap-environment">Cloud Foundry, Kyma, and the ABAP Environment</a></li><li><a href="#domain-identity-access-management">Domain: Identity &amp;amp; Access Management</a></li><li><a href="#classic-sap-authorization-the-foundation-beneath-everything-cloud">Classic SAP Authorization — The Foundation Beneath Everything Cloud</a></li><li><a href="#xsuaa-oauth-and-cloud-native-authorization-on-btp">XSUAA, OAuth, and Cloud-Native Authorization on BTP</a></li><li><a href="#bridging-classic-and-cloud-where-the-two-models-actually-meet">Bridging Classic and Cloud: Where the Two Models Actually Meet</a></li><li><a href="#part-1-summary-whats-next">Part 1 Summary &amp;amp; What&#x27;s Next</a></li></ol></details><article class="reading"><p><strong>SAP BTP &amp; CLOUD SECURITY ARCHITECT</strong></p>
+<p><strong>CONSULTANT-READY LEARNING SERIES</strong></p>
+<p><em>Part 1 of 5 — Platform, Identity &amp; Access Foundations</em></p>
+<p>The account model, classic and cloud authorization, and identity federation that everything else in this series depends on</p>
+<p>Prepared for</p>
+<p><strong>John Kayode-Abusi</strong></p>
+<p>Product Security Leader | Multi-Cloud, AI &amp; Data, Platform &amp; Software, Governance &amp; Assurance (GA)</p>
+
+<h1 id="about-this-series">About This Series</h1>
+<p>This is a fresh, standalone five-part learning series built to take you end to end toward working as a SAP BTP and Cloud Security Architect Consultant. It draws on official SAP Learning course content, SAP's own product documentation and architecture guidance, and current job-market research — organized around eight functional domains rather than around any single SAP course structure.</p>
+<p>The eight domains covered across this series: Platform &amp; Account Model, Identity &amp; Access Management, Cloud Identity Services (Federation), Identity Access Governance (both cloud IAG and on-premise GRC Access Control), Integration Suite Security, Application Security &amp; DevSecOps (including Fiori authorization), Data &amp; AI Security, and the Cross-Cloud Capstone.</p>
+<div class="tablewrap"><table>
+
+<tbody>
+<tr class="odd">
+<td><p><strong>How each topic is structured</strong></p>
+<ul>
+<li><p>Concept — what it is and the problem it solves, in plain language</p></li>
+<li><p>Where to Find This — the actual console, transaction, or configuration path, with click-through steps</p></li>
+<li><p>Automation &amp; Tooling — the real CLI, Terraform, or API surface where one exists; stated plainly as console-only where it doesn't</p></li>
+<li><p>Architect's Note — the design-level judgment call, not just the mechanics, plus how this topic connects to others in the series</p></li>
+</ul></td>
+</tr>
+</tbody>
+</table></div>
+<h1 id="series-map">Series Map</h1>
+<div class="tablewrap"><table>
+
+<thead>
+<tr class="header">
+<th><strong>Part</strong></th>
+<th><strong>Title</strong></th>
+<th><strong>Domains Covered</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Platform, Identity &amp; Access Foundations</td>
+<td>Platform &amp; Account Model; Identity &amp; Access Management</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Federation &amp; Governance</td>
+<td>Cloud Identity Services (IAS/IPS); Identity Access Governance (Cloud IAG + on-prem GRC Access Control)</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Integration &amp; Application Security</td>
+<td>Integration Suite Security; AppSec &amp; DevSecOps (incl. Fiori authorization)</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>Data, Analytics &amp; AI Security</td>
+<td>Data &amp; AI Security (HANA, SAP Analytics Cloud, AI Core, Joule, Business Data Cloud)</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>Cross-Cloud Capstone &amp; Consultant Readiness</td>
+<td>RISE shared responsibility; SAP vs. AWS/Azure/GCP identity; capstone practice scenarios</td>
+</tr>
+</tbody>
+</table></div>
+<h1 id="domain-platform-account-model">Domain: Platform &amp; Account Model</h1>
+<p><strong>TOPIC 1.1</strong></p>
+<h1 id="the-sap-btp-account-model">The SAP BTP Account Model</h1>
+<p><em>Global Accounts, Directories, and Subaccounts — the structure every other decision in this series sits on top of.</em></p>
+<p><strong>Key references:</strong> SAP Learning: Exploring SAP Business Technology Platform; Architecting Security for SAP BTP</p>
+<h2 id="concept">Concept</h2>
+<p>A Global Account is the realization of your organization's contract with SAP. It is the top-level container used to manage Directories, Subaccounts, members, entitlements, and quotas. You receive entitlements and quotas at the Global Account level and distribute them down to Subaccounts for actual consumption.</p>
+<p>Directories are an optional grouping layer between the Global Account and Subaccounts, used to organize subaccounts by business need — division, region, or project. A directory can itself contain further directories and subaccounts, creating a hierarchy — SAP explicitly supports a structure up to seven levels deep. Using directories is optional; subaccounts can be created directly under the Global Account.</p>
+<p>Subaccounts are where the real work happens: applications get deployed, services get consumed, and subscriptions get managed. Each subaccount is tied to a specific region — the physical location where its applications, data, and services are hosted — and that region determines your Cockpit URL. Subaccounts within a Global Account are independent of one another, which matters enormously for security, member management, and data handling as you plan a landscape.</p>
+<p>An entitlement is your contractual right to provision and consume a specific resource or service plan. Entitlements and quotas flow from Global Account down through any directories to the subaccounts that actually consume them.</p>
+<h2 id="where-to-find-this-btp-cockpit">Where to Find This — BTP Cockpit</h2>
+<p><strong>Global Account view</strong> Top-level Cockpit screen — Directories, Subaccounts, Entitlements, Members, Usage</p>
+<blockquote>
+<p><strong>1.</strong> Log in to the Cockpit at your region's URL (e.g., cockpit.us10.hana.ondemand.com — the exact host depends on your subaccount's region).</p>
+<p><strong>2.</strong> From the Global Account home, select Account Explorer to see the full Directory/Subaccount tree.</p>
+<p><strong>3.</strong> Select Entitlements to view and assign quota to directories or subaccounts.</p>
+<p><strong>4.</strong> Drill into any Subaccount to see its own Members, Security, Services, and Entitlements screens.</p>
+</blockquote>
+<h2 id="automation-tooling">Automation &amp; Tooling</h2>
+<p>Global account, directory, and subaccount structure is scriptable via the SAP BTP command-line interface (the `btp` CLI) and the official Terraform provider for SAP BTP. This is genuinely one of the more mature IaC surfaces in the whole BTP security stack — account structure, entitlement assignment, and subaccount creation can all be captured as code and applied repeatably across environments.</p>
+<h2 id="architects-note">Architect's Note</h2>
+<p>The seven-level directory depth limit is a real design constraint, not a theoretical one. Organizations that nest directories by business-unit × region × environment × project can hit that ceiling faster than they expect. Model your hierarchy depth deliberately before you start creating directories — retrofitting a flatter structure later means moving live subaccounts, which is disruptive.</p>
+<p><strong>TOPIC 1.2</strong></p>
+<h1 id="platform-users-vs.-business-users-and-role-collections">Platform Users vs. Business Users, and Role Collections</h1>
+<p><em>The foundational distinction that determines how every access decision on BTP gets made.</em></p>
+<p><strong>Key references:</strong> SAP Learning: Architecting Security for SAP BTP; Introducing SAP BTP Security</p>
+<h2 id="concept-1">Concept</h2>
+<p>BTP draws a hard distinction between two categories of user. Platform users are administrators, operators, and developers who work with cloud management tools — they deploy, administer, and troubleshoot services, typically logging into the BTP Cockpit directly or working with Cloud Foundry Spaces. Business users are the people who actually use the business applications deployed on BTP — end users of a custom application, or users of subscribed apps and services such as SAP Business Application Studio.</p>
+<p>Every meaningful action a user takes is governed by Role Collections, not individual permissions assigned one at a time. SAP BTP ships a predefined set of role collections for both platform and application users out of the box. To grant administrator access at the Global Account, Directory, or Subaccount level, an existing administrator with sufficient rights assigns a predefined role collection to the target user. For applications subscribed to on BTP, their own predefined role collections become available automatically once the subscription is active. You can also build custom role collections bundling custom roles that grant permissions specific to your own deployed applications.</p>
+<h2 id="where-to-find-this-btp-cockpit-1">Where to Find This — BTP Cockpit</h2>
+<p><strong>Subaccount &gt; Security &gt; Users</strong> Assign role collections to individual platform users</p>
+<p><strong>Subaccount &gt; Security &gt; Role Collections</strong> View, edit, or create role collections</p>
+<blockquote>
+<p><strong>1.</strong> In a subaccount, go to Security, then Role Collections, to see every role collection currently available — predefined and custom.</p>
+<p><strong>2.</strong> Select a role collection to see which roles it bundles, and which users or groups it's assigned to.</p>
+<p><strong>3.</strong> To grant access, go to Security &gt; Users, select the target user, and assign the appropriate role collection.</p>
+<p><strong>4.</strong> To build a custom role collection for a custom application, first ensure the application's roles exist (defined in its xs-security.json at deployment), then create a new role collection and add those roles to it.</p>
+</blockquote>
+<h2 id="automation-tooling-1">Automation &amp; Tooling</h2>
+<p>Role collection creation and assignment at every account level is scriptable through the BTP CLI. This is the level of precision needed to actually automate identity provisioning as part of a CI/CD pipeline rather than clicking through the Cockpit by hand for every new administrator or developer.</p>
+<h2 id="architects-note-1">Architect's Note</h2>
+<p>Role collections are strictly scoped to the account level where they're created — a role collection built at Global Account level does not exist at Subaccount level, and vice versa. This is easy to assume away when scripting infrastructure as code: your automation needs to create role collections independently at every level they're needed, not assume inheritance that doesn't exist.</p>
+<p><strong>TOPIC 1.3</strong></p>
+<h1 id="cloud-foundry-kyma-and-the-abap-environment">Cloud Foundry, Kyma, and the ABAP Environment</h1>
+<p><em>Choosing and securing the right runtime environment for a given workload.</em></p>
+<p><strong>Key references:</strong> SAP Learning: Architecting Security for SAP BTP, Unit 1 Lesson 4</p>
+<h2 id="concept-2">Concept</h2>
+<p>When you enable the Cloud Foundry environment on a subaccount, the system automatically creates a Cloud Foundry Organization for you, in a fixed 1:1 relationship with that subaccount. You then create Spaces within that Organization to further break down account structure by service or function — every application, service instance, and route belongs to a specific space, and access roles apply at the space level, not just the subaccount level.</p>
+<p>Kyma is BTP's Kubernetes-based environment, secured differently from Cloud Foundry: cloud infrastructure security is managed through SAP's own IaaS provisioning guidelines, authentication and authorization follow strict password policy, MFA, and RBAC, and Kubernetes-specific security is layered on through Pod security recommendations, Kubernetes Network Policies restricting traffic, and an Istio sidecar proxy combined with API Gateway for controlled workload exposure. Kyma also supports a custom identity provider option and native auditing and logging.</p>
+<p>The ABAP Environment is a dedicated Cloud Foundry space purpose-built for cloud-native ABAP development — extending S/4HANA Cloud, building new cloud applications, or migrating existing custom ABAP code. Each ABAP system in this environment uses its own dedicated, 1:1-linked HANA database, which meaningfully strengthens isolation compared to shared-database models. It uses a 'released objects' approach that keeps custom code cleanly separated from SAP-delivered code.</p>
+<h2 id="where-to-find-this-btp-cockpit-2">Where to Find This — BTP Cockpit</h2>
+<p><strong>Subaccount &gt; Overview</strong> Enable an environment (Cloud Foundry, Kyma, ABAP) for the subaccount</p>
+<blockquote>
+<p><strong>1.</strong> From the subaccount Overview page, check whether Cloud Foundry is already enabled — if so, its linked Organization is shown here.</p>
+<p><strong>2.</strong> Under Cloud Foundry, select Spaces to create and manage individual spaces.</p>
+<p><strong>3.</strong> For Kyma, enable it from the subaccount's environment options; Kyma-specific security configuration (Network Policies, Istio) happens through kubectl or the Kyma dashboard once enabled, not the BTP Cockpit itself.</p>
+<p><strong>4.</strong> For the ABAP Environment, provision it as its own service instance from the subaccount's Service Marketplace.</p>
+</blockquote>
+<h2 id="automation-tooling-2">Automation &amp; Tooling</h2>
+<p>Cloud Foundry Organization and Space provisioning is scriptable via the BTP CLI and the Cloud Foundry CLI, and Terraform-manageable through the SAP BTP provider. Kyma's Kubernetes-native controls — Network Policies, Istio configuration — are themselves expressible as version-controlled YAML manifests or Helm charts, making Kyma arguably the most IaC-native of the three environments.</p>
+<h2 id="architects-note-2">Architect's Note</h2>
+<p>The right environment choice isn't about which is 'best' — it's about matching the workload. Cloud Foundry suits standard application deployment and the majority of BTP services (Integration Suite, IAG). Kyma suits container-native, Kubernetes-fluent teams building microservices. The ABAP Environment suits teams extending S/4HANA who need to stay inside the ABAP ecosystem while going cloud-native. Choosing the wrong one doesn't just cost convenience — it changes your entire security control surface, since each environment's controls are genuinely different, not just differently named.</p>
+<h1 id="domain-identity-access-management">Domain: Identity &amp; Access Management</h1>
+<p><strong>TOPIC 1.4</strong></p>
+<h1 id="classic-sap-authorization-the-foundation-beneath-everything-cloud">Classic SAP Authorization — The Foundation Beneath Everything Cloud</h1>
+<p><em>SU01, PFCG, and the ABAP authorization model that XSUAA sits alongside, not on top of.</em></p>
+<p><strong>Key references:</strong> SAP Learning: Exploring the Authorization Concept for SAP S/4HANA and SAP Business Suite</p>
+<h2 id="concept-3">Concept</h2>
+<p>Every SAP organization running S/4HANA or ECC on-premise or in a private cloud already runs on classic ABAP authorization — and understanding it is not optional background for a BTP-focused architect, because federation, hybrid identity, and Fiori security all sit directly on top of it.</p>
+<p>The user master record, maintained in transaction SU01, has ten functional areas covering address, logon data, SNC settings, default parameters, assigned roles, assigned profiles, license data, and more. SAP defines five distinct user types, each with different logon and password-check behavior: Dialog (a normal interactive human user), System (background and RFC processing, no interactive logon), Communication (dialog-free system-to-system connections such as ALE or Workflow), Service (shared, anonymous dialog access with tightly restricted authorizations), and Reference (a non-logon identity used purely to grant additional inherited authorizations to other users).</p>
+<p>Role Maintenance, transaction PFCG, is where authorizations actually get bundled into something assignable. A role defines a menu of transactions the user can access and generates an authorization profile behind the scenes, built from authorization objects — each object grouping one to ten related authorization fields that are checked together. Roles can be Single (built directly), Derived (inheriting a menu from a parent 'imparting' role but allowed to vary organizational-level values like company code or plant), or Composite (a pure assignment container bundling several single roles with no authorization data of its own).</p>
+<h2 id="where-to-find-this-sap-gui">Where to Find This — SAP GUI</h2>
+<p><strong>SU01</strong> User Maintenance — create, display, and modify user master records</p>
+<p><strong>PFCG</strong> Role Maintenance — build, modify, and generate authorization profiles</p>
+<blockquote>
+<p><strong>1.</strong> In SU01, enter a username and choose Create; the Address tab requires only a Last Name, but the Logon Data tab is where the initial password and user type are set.</p>
+<p><strong>2.</strong> In PFCG, enter a role name and choose Create Single Role; use the Menu tab to assign transactions, then the Authorizations tab to generate the resulting profile.</p>
+<p><strong>3.</strong> For a derived role, enter the parent role's name in the Derive from Role field — the menu is inherited and read-only; only organizational-level authorization values can differ.</p>
+<p><strong>4.</strong> Assign the finished role to a user directly in PFCG's User tab, or back in SU01's Roles tab.</p>
+</blockquote>
+<h2 id="automation-tooling-3">Automation &amp; Tooling</h2>
+<p>There is no IaC equivalent for classic PFCG role design — this is console-and-transport-only work, and any material claiming otherwise is not being honest with you. The closest thing to scale automation is PFCGMASSVAL for bulk-editing authorization values across many roles at once, and SU10 for bulk user maintenance — both console tools, not declarative infrastructure.</p>
+<h2 id="architects-note-3">Architect's Note</h2>
+<p>The most common mistake architects make when they come from a pure-cloud background is assuming XSUAA replaced classic authorization. It didn't — it sits alongside it. Any hybrid landscape, and most real S/4HANA implementations still are hybrid to some degree, requires fluency in both models simultaneously, plus an understanding of exactly where one hands off to the other.</p>
+<p><strong>TOPIC 1.5</strong></p>
+<h1 id="xsuaa-oauth-and-cloud-native-authorization-on-btp">XSUAA, OAuth, and Cloud-Native Authorization on BTP</h1>
+<p><em>The service-instance-based, scope-driven authorization model every custom BTP application is built on.</em></p>
+<p><strong>Key references:</strong> SAP Learning: Architecting Security for SAP BTP</p>
+<h2 id="concept-4">Concept</h2>
+<p>BTP separates two distinct authorization layers that are easy to conflate. Platform UAA governs what a person can do inside the Cockpit itself — create subaccounts, assign entitlements, manage platform-level users. XSUAA, the Extended Services User Account and Authentication service, governs what a user can do inside a specific application deployed on BTP. They share an underlying OAuth foundation but answer entirely different questions.</p>
+<p>Every secured application on BTP defines its own scopes and role templates in a file called xs-security.json at deployment time. When the application deploys, BTP automatically provisions a dedicated XSUAA service instance for it, and the roles that file defines become available as role collections — assignable to users exactly like any predefined platform role collection.</p>
+<p>Two OAuth flows matter most in practice. Authorization Code flow is for interactive, browser-based logins — anything a human clicks through in a web application. Client Credentials flow is for service-to-service, machine-to-machine calls with no human in the loop — the flow your integration jobs and backend automation should be using. Using the wrong flow for the wrong use case is one of the most common findings in real SAP security reviews.</p>
+<p>Every secured BTP application sits behind an AppRouter, functioning as a reverse proxy that completes the OAuth handshake before a request ever reaches the application's own code. Its routing rules and required scopes per path are defined in a companion file, xs-app.json.</p>
+<h2 id="where-to-find-this-btp-cockpit-and-application-code">Where to Find This — BTP Cockpit and Application Code</h2>
+<p><strong>Subaccount &gt; Security &gt; Role Collections</strong> Where application-defined roles from xs-security.json become assignable role collections</p>
+<blockquote>
+<p><strong>1.</strong> Open the application's xs-security.json in its source repository to see exactly what scopes and role templates it defines.</p>
+<p><strong>2.</strong> After deployment, go to Security &gt; Role Collections in the Cockpit — the application's roles now appear as available role collections.</p>
+<p><strong>3.</strong> Assign these role collections to business users the same way you would any other role collection.</p>
+<p><strong>4.</strong> Review xs-app.json to see how AppRouter maps URL paths to required scopes — this is the actual enforcement point for every incoming request.</p>
+</blockquote>
+<h2 id="automation-tooling-4">Automation &amp; Tooling</h2>
+<p>xs-security.json and xs-app.json are themselves code — version-controlled, reviewed, and deployed through your normal CI/CD pipeline alongside the application. Role collection assignment to users is BTP-CLI-scriptable. This is a genuinely code-first authorization model, which is the single biggest practical difference from the classic ABAP world.</p>
+<h2 id="architects-note-4">Architect's Note</h2>
+<p>Scope granularity is the real design decision here, and it has no universal right answer. Too coarse — one broad 'Admin' scope — and you've violated least privilege and created an audit problem. Too fine — a distinct scope for every button — and role collections become unmanageable, and business users can't self-navigate access requests. Design your scopes at the same time you design your application's data model, not as an afterthought once the application already works.</p>
+<p><strong>TOPIC 1.6</strong></p>
+<h1 id="bridging-classic-and-cloud-where-the-two-models-actually-meet">Bridging Classic and Cloud: Where the Two Models Actually Meet</h1>
+<p><em>Practical guidance for reasoning about identity across a genuinely hybrid landscape.</em></p>
+<p><strong>Key references:</strong> Synthesis of Topics 1.4 and 1.5</p>
+<h2 id="concept-5">Concept</h2>
+<p>A real consulting engagement almost never involves a purely cloud-native or purely on-premise landscape — it involves both, connected. The practical question an architect has to answer is not 'which model is correct' but 'which system of record governs this specific user, in this specific context, right now.'</p>
+<h3 id="side-by-side-comparison">Side-by-side comparison</h3>
+<div class="tablewrap"><table>
+
+<thead>
+<tr class="header">
+<th><strong>Aspect</strong></th>
+<th><strong>Classic (On-Premise)</strong></th>
+<th><strong>Cloud (BTP)</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Identity store</td>
+<td>SU01 user master record</td>
+<td>XSUAA service instance per application</td>
+</tr>
+<tr class="even">
+<td>Authorization grouping</td>
+<td>PFCG roles, authorization objects and profiles</td>
+<td>Role collections built from app-defined scopes</td>
+</tr>
+<tr class="odd">
+<td>Where scopes are defined</td>
+<td>Authorization objects (SAP-delivered or custom, Y/Z namespace)</td>
+<td>xs-security.json, owned by the application team</td>
+</tr>
+<tr class="even">
+<td>Enforcement point</td>
+<td>Kernel-level authority-check inside ABAP programs</td>
+<td>AppRouter at the HTTP request layer</td>
+</tr>
+<tr class="odd">
+<td>Promotion mechanism</td>
+<td>Transport requests through the classic Transport Management System</td>
+<td>CI/CD pipeline deploying application code and its security descriptors together</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="where-to-find-this">Where to Find This</h2>
+<p>This isn't a single console — it's a reasoning skill exercised across both the SAP GUI (SU01, PFCG) and the BTP Cockpit (Security &gt; Role Collections) depending on which system actually owns the identity or authorization decision in front of you.</p>
+<h2 id="automation-tooling-5">Automation &amp; Tooling</h2>
+<p>The two worlds have fundamentally different automation maturity: classic authorization has essentially none (transport-based promotion only), while cloud authorization is code-first and CI/CD-native. A consultant working a hybrid engagement needs to be comfortable operating at both maturity levels simultaneously, without expecting the classic side to modernize just because the cloud side already has.</p>
+<h2 id="architects-note-5">Architect's Note</h2>
+<p>This bridge is exactly where Identity Authentication Service and Identity Provisioning Service earn their keep — covered next in Part 2 — because federation is the actual mechanism that reconciles these two otherwise-separate identity worlds into one coherent access model for a real user.</p>
+<h1 id="part-1-summary-whats-next">Part 1 Summary &amp; What's Next</h1>
+<p>Part 1 covered the platform foundation — the Global Account, Directory, and Subaccount model, the three primary BTP runtime environments, and both halves of identity and access management: classic ABAP authorization via SU01 and PFCG, and cloud-native authorization via XSUAA, OAuth, and AppRouter — plus the practical bridge between the two.</p>
+<div class="tablewrap"><table>
+
+<tbody>
+<tr class="odd">
+<td><p><strong>Coming in Part 2 — Federation &amp; Governance</strong></p>
+<ul>
+<li><p>Cloud Identity Services (IAS/IPS): SAML and OIDC federation, shadow users, Proxy Mode vs. Source/Target Mode, and Secure Login Service for classic SAP GUI SSO</p></li>
+<li><p>Cloud Identity Access Governance (IAG): Access Analysis, Role Design, Access Request, Access Certification</p></li>
+<li><p>On-premise SAP GRC Access Control: Access Risk Analysis, Access Request Management, Business Role Management, and Emergency Access Management — the classic governance stack most real job postings still name first</p></li>
+<li><p>The explicit boundary between IAG and GRC Access Control, and how the IAG Bridge connects them in a hybrid landscape</p></li>
+</ul></td>
+</tr>
+</tbody>
+</table></div>
+</article></div></section>
+<footer class="site"><div class="wrap"><p><b>John Kayode-Abusi</b><br>Cybersecurity Engineering Practitioner | Security across AI, Cloud, Product, Platform, Infrastructure and ERP<br>linkedin.com/in/johnkayode-abusi &middot; YouTube: @SecureTechWithJKA</p><p>A dagger (&dagger;) marks a claim I could not fully confirm. Confirm it in your own tenant before presenting it as fact. Click paths, menu names and transaction codes change between releases. Learning notes, not SAP documentation.</p><p><a href="https://github.com/jkayodeabusi/sap-security-learning">Source on GitHub</a></p></div></footer>
+</body>
+</html>

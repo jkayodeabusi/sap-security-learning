@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Part 4: Data, analytics and AI security | SAP Security, End to End</title>
+<meta name="description" content="Part 4: Data, analytics and AI security">
+<meta name="author" content="John Kayode-Abusi">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../viewer.css">
+<style>:root{--accent:#3b39c9}</style>
+</head>
+<body>
+<header class="bar"><div class="wrap"><a class="brand" href="../index.html">SAP Security, End to End</a><nav aria-label="Pages"><a href="../index.html">Map</a><a href="../s4hana.html">S/4HANA</a><a href="../hana.html">HANA</a><a href="../btp.html">BTP</a><a href="../grc-iag.html">GRC + IAG</a><a href="../diagram.html">Diagram</a><a href="../library.html" aria-current="page">Library</a></nav></div></header>
+<div class="hero" style="padding:28px 0 18px"><div class="wrap"><p class="kicker"><a href="../library.html" style="color:inherit">Library</a> / Study material</p>
+<h1 style="font-size:clamp(26px,4vw,38px)">Part 4: Data, analytics and AI security</h1>
+<div class="btns"><a class="btn" href="https://github.com/jkayodeabusi/sap-security-learning/raw/main/study-material/Part4_Data_Analytics_AI_Security.docx">Download the .docx</a></div></div></div>
+<section><div class="wrap"><details class="toc"><summary>Contents (23 sections)</summary><ol><li><a href="#part-4-overview">Part 4 Overview</a></li><li><a href="#domain-data-ai-security">Domain: Data &amp;amp; AI Security</a></li><li><a href="#hana-data-security-masking-anonymization-and-encryption">HANA Data Security: Masking, Anonymization, and Encryption</a></li><li><a href="#concept">Concept</a></li><li><a href="#where-to-find-this-hana-cloud">Where to Find This — HANA Cloud</a></li><li><a href="#automation-tooling">Automation &amp;amp; Tooling</a></li><li><a href="#architects-note">Architect&#x27;s Note</a></li><li><a href="#sap-analytics-cloud-data-access-control-vs.-model-data-privacy">SAP Analytics Cloud: Data Access Control vs. Model Data Privacy</a></li><li><a href="#concept-1">Concept</a></li><li><a href="#where-to-find-this-sap-analytics-cloud">Where to Find This — SAP Analytics Cloud</a></li><li><a href="#automation-tooling-1">Automation &amp;amp; Tooling</a></li><li><a href="#architects-note-1">Architect&#x27;s Note</a></li><li><a href="#ai-core-generative-ai-hub-and-securing-joule">AI Core, Generative AI Hub, and Securing Joule</a></li><li><a href="#concept-2">Concept</a></li><li><a href="#where-to-find-this-sap-ai-launchpad">Where to Find This — SAP AI Launchpad</a></li><li><a href="#automation-tooling-2">Automation &amp;amp; Tooling</a></li><li><a href="#architects-note-2">Architect&#x27;s Note</a></li><li><a href="#sap-business-data-cloud-and-sap-databricks">SAP Business Data Cloud and SAP Databricks</a></li><li><a href="#concept-3">Concept</a></li><li><a href="#where-to-find-this">Where to Find This</a></li><li><a href="#automation-tooling-3">Automation &amp;amp; Tooling</a></li><li><a href="#architects-note-3">Architect&#x27;s Note</a></li><li><a href="#part-4-summary-whats-next">Part 4 Summary &amp;amp; What&#x27;s Next</a></li></ol></details><article class="reading"><p><strong>SAP BTP &amp; CLOUD SECURITY ARCHITECT</strong></p>
+<p><strong>CONSULTANT-READY LEARNING SERIES</strong></p>
+<p><em>Part 4 of 5 — Data, Analytics &amp; AI Security</em></p>
+<p>Masking, model-level access, and making sure Joule never surfaces what a user was never authorized to see</p>
+<p>Prepared for</p>
+<p><strong>John Kayode-Abusi</strong></p>
+<p>Product Security Leader | Multi-Cloud, AI &amp; Data, Platform &amp; Software, Governance &amp; Assurance (GA)</p>
+
+<h1 id="part-4-overview">Part 4 Overview</h1>
+<p>Part 4 covers the data layer directly — how HANA Cloud and SAP Analytics Cloud restrict who sees what, and how that same discipline has to extend into AI Core and Joule, since a generative AI assistant is only as safe as the access controls governing the data it can retrieve.</p>
+<h1 id="domain-data-ai-security">Domain: Data &amp; AI Security</h1>
+<p><strong>TOPIC 4.1</strong></p>
+<h1 id="hana-data-security-masking-anonymization-and-encryption">HANA Data Security: Masking, Anonymization, and Encryption</h1>
+<p><em>Three distinct controls solving three different problems — and why conflating them is a real risk.</em></p>
+<p><strong>Key references:</strong> SAP HANA Cloud documentation; this session's prior research</p>
+<h2 id="concept">Concept</h2>
+<p>Masking, anonymization, and encryption are not interchangeable, and treating them as if they were is a common and consequential mistake. Dynamic data masking hides data in query results for unauthorized users while leaving the underlying stored data completely unchanged — it happens on the fly, at query time, with no physical replication of the data required. Anonymization genuinely alters the result set to prevent re-identification, using techniques like k-anonymity, and is typically applied at the view level for analytical use cases where individual-level identification isn't needed. Encryption scrambles the data itself at rest, protecting it if the underlying storage is ever accessed directly, independent of any query-time control.</p>
+<p>A real data security architecture needs all three, applied deliberately to the right layer — not one chosen as if it could substitute for the others.</p>
+<h2 id="where-to-find-this-hana-cloud">Where to Find This — HANA Cloud</h2>
+<p><strong>HANA Cloud &gt; Security &gt; Data Masking Policies</strong> Configure row-level dynamic masking on specific columns</p>
+<blockquote>
+<p><strong>1.</strong> Identify which columns in a table hold sensitive data requiring masking — typically PII fields like national ID numbers, full dates of birth, or financial account details.</p>
+<p><strong>2.</strong> Create a masking policy scoped to specific roles or users who should see the real value; all other users see the masked representation automatically.</p>
+<p><strong>3.</strong> For analytical use cases where individual identification isn't needed, apply anonymization at the view level rather than masking at the table level.</p>
+<p><strong>4.</strong> Confirm encryption at rest is enabled for the underlying HANA Cloud instance — this protects the data independent of any masking or anonymization policy.</p>
+</blockquote>
+<h2 id="automation-tooling">Automation &amp; Tooling</h2>
+<p>HANA security policies, including masking rules, can be scripted via SQL DDL statements — this is genuinely close to infrastructure-as-code, since masking policy definitions can be version-controlled as SQL scripts and applied consistently across environments.</p>
+<h2 id="architects-note">Architect's Note</h2>
+<p>The most common real-world gap here isn't choosing the wrong control — it's applying only one of the three where the situation actually called for a combination. A dataset holding customer PII for both operational and analytical use typically needs encryption at rest as the baseline, dynamic masking for operational users who don't need to see full values, and anonymization specifically for the analytics layer where individual identification would violate the whole point of an aggregate report.</p>
+<p><strong>TOPIC 4.2</strong></p>
+<h1 id="sap-analytics-cloud-data-access-control-vs.-model-data-privacy">SAP Analytics Cloud: Data Access Control vs. Model Data Privacy</h1>
+<p><em>Two genuinely different mechanisms that are easy to conflate — row-level filtering versus whole-model gating.</em></p>
+<p><strong>Key references:</strong> SAP Learning: Managing Security and Administration in SAP Analytics Cloud</p>
+<h2 id="concept-1">Concept</h2>
+<p>Data Access Control (DAC) restricts access to individual dimension values within a model — for example, restricting the Entity dimension to a specific region for a given user, so their stories only ever surface data for that region. Enable it per-dimension from Model Preferences; once enabled, Read and Write columns appear for assigning access by user or team. A critical exception: DAC restrictions apply only to transaction data — master data on that same dimension remains visible to every user regardless of DAC settings, and the model owner plus anyone with the BI Admin role always retain full access no matter what DAC says.</p>
+<p>Model Data Privacy (MDP) is a fundamentally different mechanism: rather than filtering rows, it gates visibility of an entire model. With MDP enabled, only the model owner and roles specifically granted access can see the model's data at all; disabling it makes the model public. Granting access happens at the role level — open a role, select the MDP-enabled model, and choose either Full Access or Limited Access with data filters defined by dimension attribute.</p>
+<h3 id="the-distinction-that-matters-most">The distinction that matters most</h3>
+<div class="tablewrap"><table>
+
+<thead>
+<tr class="header">
+<th><strong>Mechanism</strong></th>
+<th><strong>What it controls</strong></th>
+<th><strong>Scope</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Data Access Control (DAC)</td>
+<td>Which rows of transaction data a user can see, filtered by dimension value</td>
+<td>Applies regardless of role; exempts master data</td>
+</tr>
+<tr class="even">
+<td>Model Data Privacy (MDP)</td>
+<td>Whether a user can see the model's data at all</td>
+<td>Gated by role assignment; optional row filters layered on top</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="where-to-find-this-sap-analytics-cloud">Where to Find This — SAP Analytics Cloud</h2>
+<p><strong>Modeler &gt; Model Preferences &gt; Access and Privacy</strong> Enable DAC per-dimension, or MDP for the whole model</p>
+<p><strong>Security &gt; Roles &gt; Select Model</strong> Grant Full or Limited access to an MDP-enabled model</p>
+<blockquote>
+<p><strong>1.</strong> For DAC, open the target dimension's settings in the Modeler and switch on Data Access Control; assign Read/Write per user or team.</p>
+<p><strong>2.</strong> For MDP, enable it in Model Preferences, then open the relevant role, select the model, and choose Full or Limited Access with filters as needed.</p>
+<p><strong>3.</strong> Validate as an actual test user in each affected role — never validate as an administrator, since admin sessions bypass exactly the restrictions you're trying to confirm.</p>
+</blockquote>
+<h2 id="automation-tooling-1">Automation &amp; Tooling</h2>
+<p>Neither DAC nor MDP configuration is exposed through an API — both are console-only, Modeler-driven work, and neither transports automatically between SAC tenants; both need to be manually reconfigured in every destination environment during a promotion.</p>
+<h2 id="architects-note-1">Architect's Note</h2>
+<p>A model can use DAC, MDP, both, or neither — the architect's job is deciding which problem a given model actually has before picking a mechanism. Don't default to DAC because it's more commonly discussed; a model that needs to be entirely invisible to unauthorized roles needs MDP, and no amount of row-level DAC filtering achieves that same whole-model gate.</p>
+<p><strong>TOPIC 4.3</strong></p>
+<h1 id="ai-core-generative-ai-hub-and-securing-joule">AI Core, Generative AI Hub, and Securing Joule</h1>
+<p><em>Tenant isolation for AI workloads, governed multi-model access, and the threat model an AI-specific architect actually needs.</em></p>
+<p><strong>Key references:</strong> This session's prior research; SAP AI Core documentation</p>
+<h2 id="concept-2">Concept</h2>
+<p>AI Core is SAP's runtime for AI workloads on BTP, and its core tenant-isolation mechanism is the Resource Group — a workload boundary conceptually similar to a subaccount. Two genuinely different AI use cases, such as a finance-forecasting model and an HR-attrition model, should sit in separate resource groups as a matter of course, not as an afterthought.</p>
+<p>The Generative AI Hub provides governed, multi-model access — a single controlled endpoint inside an AI Core instance that can route to Azure OpenAI, Anthropic, Google, and other model providers, with a distinct deployment created per resource group for each model in use. Before any sensitive data reaches this layer, review the Data Processing Agreement for whichever underlying model is in use; SAP's contracts with these providers explicitly prohibit training on customer data, but confirming that's actually validated for a specific deployment is the architect's job, not an assumption to make.</p>
+<p>Grounding strategy matters as much as access control. Prompt engineering and retrieval-augmented generation (RAG) should be the default approach before fine-tuning a model on organizational data is ever considered. RAG pipelines introduce their own attack surface: the vector database and embeddings a RAG pipeline relies on need to inherit the exact same Data Access Controls as the source data feeding them — otherwise you've built a clean bypass around every access control configured elsewhere in this series. The OWASP Top 10 for LLMs — prompt injection and data poisoning chief among them — is the threat model current SAP AI Security Architect job postings name explicitly, and Joule Agents introduce a further, genuinely new concern: agent-to-agent communication security, which doesn't map cleanly onto any legacy application security model.</p>
+<h2 id="where-to-find-this-sap-ai-launchpad">Where to Find This — SAP AI Launchpad</h2>
+<p><strong>AI Launchpad &gt; Workspaces</strong> Connect to the AI Core runtime and select a Resource Group</p>
+<p><strong>Generative AI Hub &gt; Model Deployments</strong> Configure governed access to specific LLM providers per resource group</p>
+<blockquote>
+<p><strong>1.</strong> In AI Launchpad, create or select a Resource Group scoped to one specific business use case — never share one resource group across unrelated workloads.</p>
+<p><strong>2.</strong> In Generative AI Hub, create a model deployment within that resource group, and review the Data Processing Agreement for the specific model provider before enabling it for any sensitive data.</p>
+<p><strong>3.</strong> If building a RAG pipeline, confirm the vector database's access controls mirror the source data's Data Access Controls exactly — test this explicitly with a restricted test user, not just an administrator.</p>
+<p><strong>4.</strong> Before enabling Joule for a business function, confirm every underlying data source it will query already has appropriate DAC/MDP or HANA masking configured — Joule inherits whatever gap already exists; it doesn't create new discipline on its own.</p>
+</blockquote>
+<h2 id="automation-tooling-2">Automation &amp; Tooling</h2>
+<p>AI Core resource group and deployment configuration has real REST API and SDK scripting surface, making this one of the more automatable domains in the AI/data space — resource group provisioning can realistically be captured as part of a repeatable deployment pipeline.</p>
+<h2 id="architects-note-2">Architect's Note</h2>
+<p>The single most important architectural principle in this topic: Joule and any AI assistant should always be the last piece enabled, not the first. It inherits every access control already built beneath it — masking, DAC, MDP, resource group isolation — and enabling it before those foundations are solid means the AI assistant becomes the fastest, easiest way for a user to reach data they were never supposed to see, simply by asking for it in natural language.</p>
+<p><strong>TOPIC 4.4</strong></p>
+<h1 id="sap-business-data-cloud-and-sap-databricks">SAP Business Data Cloud and SAP Databricks</h1>
+<p><em>The newest layer sitting above HANA Cloud and DataSphere — worth knowing before you assume data security stops at masking.</em></p>
+<p><strong>Key references:</strong> SAP Business Data Cloud product material (this session's supplied source)</p>
+<h2 id="concept-3">Concept</h2>
+<p>SAP Business Data Cloud is a managed SaaS layer combining DataSphere for integration and modeling, SAP Analytics Cloud for analysis, optionally SAP BW, and two newer components: SAP Databricks for AI and ML model development, and Foundation Services for managing data products as governed assets. Its core proposition is that SAP itself now owns data replication and harmonization from S/4HANA, SuccessFactors, Ariba, Concur, and Fieldglass automatically — rather than the customer owning that integration work directly.</p>
+<p>SAP Databricks specifically brings AI and ML model development directly onto governed, harmonized data within this platform, rather than requiring a separate export of that data into an external data science environment — which is itself a meaningful security improvement, since data that never leaves a governed boundary can't drift out of sync with the access controls protecting it.</p>
+<h2 id="where-to-find-this">Where to Find This</h2>
+<p>SAP Business Data Cloud is provisioned and administered through its own dedicated environment, distinct from a standalone DataSphere or SAC tenant — organizations adopting it are consolidating what would otherwise be several separately-managed data products into one governed platform.</p>
+<h2 id="automation-tooling-3">Automation &amp; Tooling</h2>
+<p>As a newer, still-maturing product line, publicly documented IaC/CLI tooling is limited; treat this topic as architecture-level awareness rather than click-through configuration depth for now, and revisit as SAP's own tooling for this platform matures.</p>
+<h2 id="architects-note-3">Architect's Note</h2>
+<p>Worth knowing this exists before you assume 'data security' stops at HANA masking and SAC's DAC/MDP — if a client engagement involves SAP Business Data Cloud, the governance model is Foundation Services managing data products as assets, which is a security boundary as much as a data-modeling one, and it's a genuinely different mental model from securing an individual HANA table or SAC model in isolation.</p>
+<h1 id="part-4-summary-whats-next">Part 4 Summary &amp; What's Next</h1>
+<p>Part 4 covered HANA Cloud's three-part data protection model, the DAC-versus-MDP distinction in SAP Analytics Cloud, AI Core and Joule security including resource group isolation and RAG-specific risk, and SAP Business Data Cloud as the newest layer above everything else in this domain.</p>
+<div class="tablewrap"><table>
+
+<tbody>
+<tr class="odd">
+<td><p><strong>Coming in Part 5 — Cross-Cloud Capstone &amp; Consultant Readiness</strong></p>
+<ul>
+<li><p>RISE with SAP shared responsibility, formalized as a concrete responsibility matrix</p></li>
+<li><p>SAP identity model compared directly against AWS, Azure, and GCP entitlement models</p></li>
+<li><p>CIEM framing applied across the whole series, tying IAG and GRC Access Control into vendor-neutral language</p></li>
+<li><p>Consultant-readiness capstone: scenario-based practice questions drawn from real SAP Security Architect and GRC Consultant interview patterns</p></li>
+</ul></td>
+</tr>
+</tbody>
+</table></div>
+</article></div></section>
+<footer class="site"><div class="wrap"><p><b>John Kayode-Abusi</b><br>Cybersecurity Engineering Practitioner | Security across AI, Cloud, Product, Platform, Infrastructure and ERP<br>linkedin.com/in/johnkayode-abusi &middot; YouTube: @SecureTechWithJKA</p><p>A dagger (&dagger;) marks a claim I could not fully confirm. Confirm it in your own tenant before presenting it as fact. Click paths, menu names and transaction codes change between releases. Learning notes, not SAP documentation.</p><p><a href="https://github.com/jkayodeabusi/sap-security-learning">Source on GitHub</a></p></div></footer>
+</body>
+</html>

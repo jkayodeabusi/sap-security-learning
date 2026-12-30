@@ -1,0 +1,534 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Module 1: SAP classic authorization (ADM940) | SAP Security, End to End</title>
+<meta name="description" content="Module 1: SAP classic authorization (ADM940)">
+<meta name="author" content="John Kayode-Abusi">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../viewer.css">
+<style>:root{--accent:#3b39c9}</style>
+</head>
+<body>
+<header class="bar"><div class="wrap"><a class="brand" href="../index.html">SAP Security, End to End</a><nav aria-label="Pages"><a href="../index.html">Map</a><a href="../s4hana.html">S/4HANA</a><a href="../hana.html">HANA</a><a href="../btp.html">BTP</a><a href="../grc-iag.html">GRC + IAG</a><a href="../diagram.html">Diagram</a><a href="../library.html" aria-current="page">Library</a></nav></div></header>
+<div class="hero" style="padding:28px 0 18px"><div class="wrap"><p class="kicker"><a href="../library.html" style="color:inherit">Library</a> / Study material</p>
+<h1 style="font-size:clamp(26px,4vw,38px)">Module 1: SAP classic authorization (ADM940)</h1>
+<div class="btns"><a class="btn" href="https://github.com/jkayodeabusi/sap-security-learning/raw/main/study-material/Module1_SAP_Classic_Authorization_ADM940.docx">Download the .docx</a></div></div></div>
+<section><div class="wrap"><details class="toc"><summary>Contents (21 sections)</summary><ol><li><a href="#how-this-module-fits-the-series">How This Module Fits the Series</a></li><li><a href="#how-to-use-this-guide">How to Use This Guide</a></li><li><a href="#describing-authorizations">Describing Authorizations</a></li><li><a href="#creating-and-implementing-an-authorization-concept">Creating and Implementing an Authorization Concept</a></li><li><a href="#explaining-elements-and-terminology-of-the-abap-authorization-concept">Explaining Elements and Terminology of the ABAP Authorization Concept</a></li><li><a href="#identifying-authorization-checks-in-the-sap-system">Identifying Authorization Checks in the SAP System</a></li><li><a href="#maintaining-and-evaluating-user-data">Maintaining and Evaluating User Data</a></li><li><a href="#understanding-the-business-user-concept">Understanding the Business User Concept</a></li><li><a href="#creating-standard-roles">Creating Standard Roles</a></li><li><a href="#creating-customizing-roles">Creating Customizing Roles</a></li><li><a href="#implementing-a-composite-role-strategy">Implementing a Composite Role Strategy</a></li><li><a href="#implementing-a-derived-role-strategy">Implementing a Derived Role Strategy</a></li><li><a href="#outlining-subtleties-of-authorization-maintenance">Outlining Subtleties of Authorization Maintenance</a></li><li><a href="#investigating-installation-and-upgrade-tasks">Investigating Installation and Upgrade Tasks</a></li><li><a href="#maintaining-access-control-and-user-administration">Maintaining Access Control and User Administration</a></li><li><a href="#implementing-user-and-authorization-management-strategies">Implementing User and Authorization Management Strategies</a></li><li><a href="#troubleshooting-authorization-checks">Troubleshooting Authorization Checks</a></li><li><a href="#using-traces-to-maintain-role-menus-and-authorizations">Using Traces to Maintain Role Menus and Authorizations</a></li><li><a href="#transporting-authorization-components">Transporting Authorization Components</a></li><li><a href="#working-with-the-central-user-administration">Working with the Central User Administration</a></li><li><a href="#module-1-summary-bridge-to-later-modules">Module 1 Summary &amp;amp; Bridge to Later Modules</a></li></ol></details><article class="reading"><p><strong>SAP CLOUD SECURITY ARCHITECT</strong></p>
+<p><strong>STUDENT LEARNING GUIDE — MODULE 1</strong></p>
+<p><em>Classic SAP Authorization: S/4HANA &amp; SAP Business Suite</em></p>
+<p>The on-premise authorization foundation beneath every SAP BTP identity integration</p>
+<p>Prepared for</p>
+<p><strong>John Kayode-Abusi</strong></p>
+<p>Senior Security Engineer &amp; Architect — Multi-Cloud, Data, AI &amp; ERP Security</p>
+
+<h1 id="how-this-module-fits-the-series">How This Module Fits the Series</h1>
+<p>This is Module 1 of a multi-part SAP Cloud Security Architect learning guide, built from source material pulled from SAP Learning's official course pages rather than summarized secondhand. It is delivered as a standalone document so each module can be produced, reviewed, and used independently.</p>
+<p>This module covers the SAP Learning course “Exploring the Authorization Concept for SAP S/4HANA and SAP Business Suite” (course code ADM940) — all 18 lessons, in their original course sequence. This is classic ABAP authorization: PFCG, SU01, user buffers, transports, and Central User Administration. It is deliberately on-premise and pre-cloud in scope.</p>
+<div class="tablewrap"><table>
+
+<tbody>
+<tr class="odd">
+<td><p><strong>Why an on-prem module belongs in a cloud security architect track</strong></p>
+<ul>
+<li><p>Every SAP BTP identity integration — IAS federation, IAG risk analysis, Cloud Connector-based hybrid access — ultimately reconciles with this classic authorization model on the S/4HANA side.</p></li>
+<li><p>A cloud security architect who cannot read a PFCG role, explain a user buffer, or reason about S_TCODE checks cannot credibly assess hybrid landscape risk.</p></li>
+<li><p>This module is the prerequisite vocabulary for later modules covering BTP security architecture and cross-cloud identity federation.</p></li>
+</ul></td>
+</tr>
+</tbody>
+</table></div>
+<h1 id="how-to-use-this-guide">How to Use This Guide</h1>
+<p>Each of the 18 lessons below follows a consistent structure:</p>
+<ul>
+<li><p>Concept — what the lesson teaches, in plain language</p></li>
+<li><p>Screen click-through — a step-by-step walkthrough of the actual SAP GUI screens and transaction codes, written so you can follow along in a live or trial system</p></li>
+<li><p>Automation &amp; scale equivalent — how this task is done at scale or via scripting/mass tools, since classic ABAP authorization predates Infrastructure-as-Code; there is no Terraform for PFCG roles, but there are real automation patterns (mass maintenance transactions, batch input, CTS+ transport automation) covered honestly rather than forced into an IaC framing that doesn't fit</p></li>
+<li><p>Architect's note — why this matters at a design-decision level, not just an execution level</p></li>
+</ul>
+<p><em>Source: SAP Learning — “Exploring the Authorization Concept for SAP S/4HANA and SAP Business Suite” (course ADM940), pulled from learning.sap.com, July 2026.</em></p>
+<p><strong>MODULE 1</strong></p>
+<h1 id="describing-authorizations">Describing Authorizations</h1>
+<p><em>The business case for authorizations — why they exist before you touch a single transaction.</em></p>
+<p><strong>Key transactions:</strong> None (conceptual)</p>
+<h2 id="concept">Concept</h2>
+<p>Authorizations exist to protect sensitive business data against three categories of requirement: legal/regulatory (data protection laws, employee protection), contractual (agreements with partners and vendors), and organizational (published, enforced security policy). The lesson frames this with a cost-benefit principle: perfect security is unachievable, so effort should concentrate where the benefit clearly outweighs the cost — and over-restricting authorizations to the point of obstructing business processes is itself a design failure, not a security win.</p>
+<p>The core mental model: People perform Roles that belong to Business Scenarios. A Role is a group of Activities (e.g., CREATE PURCHASE REQUISITION). One person can hold multiple roles; one scenario can require multiple roles; roles are technically implemented as a Role Menu (transactions/reports/links) plus Authorizations (access rights) plus User assignment.</p>
+<h2 id="screen-click-through">Screen Click-Through</h2>
+<p><em>[SCREEN: SAP Easy Access — report RSUSR070 to browse SAP-delivered role templates]</em></p>
+<blockquote>
+<p><strong>1.</strong> From any SAP GUI session, enter transaction SA38 (or use SAP Menu → System → Services → Reporting).</p>
+<p><strong>2.</strong> Enter program name RSUSR070 and execute.</p>
+<p><strong>3.</strong> In the selection screen, enter SAP* in the Role field to list every role template SAP ships out of the box.</p>
+<p><strong>4.</strong> Review results — note that these are templates only; their authorization profiles have not yet been generated.</p>
+</blockquote>
+<h2 id="automation-scale-equivalent">Automation &amp; Scale Equivalent</h2>
+<p>There is no declarative IaC equivalent here — this lesson is conceptual. The closest “automation” practice is treating your organization's authorization concept itself as a versioned artifact: many shops maintain the authorization list (see Lesson 2) as a source-controlled spreadsheet or structured document that role design work is generated from, rather than working ad hoc in PFCG.</p>
+<h2 id="architects-note">Architect's Note</h2>
+<p>This lesson's cost-benefit framing is the same risk-based prioritization logic used in any modern security program — it's worth explicitly bridging this to NIST/ISO risk frameworks when explaining classic SAP security to a cloud-native audience, since the vocabulary differs but the underlying discipline does not.</p>
+<p><em>Source: ADM940 — “Describing Authorizations”</em></p>
+<p><strong>MODULE 2</strong></p>
+<h1 id="creating-and-implementing-an-authorization-concept">Creating and Implementing an Authorization Concept</h1>
+<p><em>The five-phase project methodology for standing up an authorization concept from scratch.</em></p>
+<p><strong>Key transactions:</strong> PFCG</p>
+<h2 id="concept-1">Concept</h2>
+<p>SAP's implementation methodology divides an authorization project into five phases: Project Preparation, Business Blueprint, Implementation, Final Preparation, and Go-Live &amp; Support. Within this, role design follows its own five-step thread: Preparation (team + security requirements per business area), Analysis &amp; Conception (identify required roles from org chart + process analysis, build the authorization list), Implementation (build individual → derived → composite roles), Quality Assurance &amp; Tests (positive and negative authorization checks), and Cutover (model user records, final approval, communicate credentials).</p>
+<h2 id="screen-click-through-1">Screen Click-Through</h2>
+<p><em>[SCREEN: Building the authorization list (typically done outside SAP, in a spreadsheet, before any PFCG work begins)]</em></p>
+<blockquote>
+<p><strong>1.</strong> Sheet 1 — Process View: list business processes selected during Blueprint; map job roles and user roles against them.</p>
+<p><strong>2.</strong> Sheet 2 — Transaction Overview: for each role, generate the list of transaction codes it requires.</p>
+<p><strong>3.</strong> Identify activity blocks — groups of transactions used together across multiple roles — as candidates for reusable individual/derived roles.</p>
+<p><strong>4.</strong> Only after the list is validated with business area owners, begin technical role-building in PFCG (see Lesson 4).</p>
+</blockquote>
+<h2 id="automation-scale-equivalent-1">Automation &amp; Scale Equivalent</h2>
+<p>Mass role creation from a validated authorization list can be scripted via batch input (transaction SHDB recording of PFCG steps) or LSMW for very large role catalogs. For ongoing changes at scale post-go-live, PFCGMASSVAL (covered in Lesson 8) is the standard mass-maintenance tool — the nearest thing classic ABAP authorization has to a bulk “apply” operation, though it edits existing roles rather than declaring desired state from a manifest.</p>
+<h2 id="architects-note-1">Architect's Note</h2>
+<p>The explicit recommendation to treat role/authorization design as its own project — separate from the technical SAP implementation — is a governance decision many organizations skip, and it is the single biggest predictor of whether an authorization concept is still maintainable three years later.</p>
+<p><em>Source: ADM940 — “Creating and Implementing an Authorization Concept”</em></p>
+<p><strong>MODULE 3</strong></p>
+<h1 id="explaining-elements-and-terminology-of-the-abap-authorization-concept">Explaining Elements and Terminology of the ABAP Authorization Concept</h1>
+<p><em>The five-level object hierarchy every other lesson assumes you already know.</em></p>
+<p><strong>Key transactions:</strong> PFCG, SM30 (TACT), SE16 (TACTZ)</p>
+<h2 id="concept-2">Concept</h2>
+<p>The hierarchy, smallest to largest: Authorization Field (smallest checkable unit, e.g., ACTVT, BUKRS) → Authorization Object (groups 1–10 fields checked simultaneously, e.g., F_BKPF_BUK) → Authorization (one instance — a specific value combination) → Authorization Profile (a bundle of authorizations) → Role (built via PFCG, auto-generates the profile, adds a role menu). Authorization Object Class sits above all of this as a pure grouping label.</p>
+<p>Naming convention rule: authorizations and profiles are Customizing objects and must NOT use the customer namespace (Y/Z) or an underscore in position 2. Authorization classes, objects, and fields are development objects and MUST begin with Y or Z if customer-created.</p>
+<p>Multiple authorizations combine additively: Authorization A (create/change/display in company codes 1000+2000) plus Authorization B (display-only in 1000/2000/3000) together grant create/change/display in 1000+2000, but only display in 3000.</p>
+<h2 id="screen-click-through-2">Screen Click-Through</h2>
+<p><em>[SCREEN: User Information System — investigating a user's actual granted authorizations]</em></p>
+<p><strong>SU01</strong> User Maintenance → display a user, open Roles and Profiles tabs</p>
+<blockquote>
+<p><strong>1.</strong> Double-click a profile name on the Profiles tab to drill into its authorization object tree.</p>
+<p><strong>2.</strong> Navigate: SAP Menu → Tools → Administration → User Maintenance → Information System.</p>
+<p><strong>3.</strong> Under Authorization Objects, run “By Object Name, Text” and enter an object (e.g., S_USER_GRP).</p>
+<p><strong>4.</strong> Choose Display Object Documentation to see which transactions check this object and what every ACTVT value means (01=Create, 02=Change, 03=Display, 05=Lock/Unlock, 06=Delete, 08=Display Change Docs, 22=Add Users to Roles, etc.).</p>
+<p><strong>5.</strong> Under Roles → Roles by Complex Selection Criteria → By Role Name, enter a role and use Transaction Assignments to confirm exactly which T-codes it grants.</p>
+</blockquote>
+<h2 id="automation-scale-equivalent-2">Automation &amp; Scale Equivalent</h2>
+<p>Report RSUSR070 (role templates) and RSUSR002/RSUSR030/RSUSR040 (users/authorizations/objects by complex selection) are the scriptable, batch-executable equivalents of manual SUIM drill-down — all callable via SA38 or scheduled as background jobs for periodic access reviews.</p>
+<h2 id="architects-note-2">Architect's Note</h2>
+<p>The admin-specific authorization objects required to even use Role Maintenance (S_USER_TCD=PFCG, S_USER_PRO=*, S_USER_AUT=*, S_USER_GRP=*) illustrate a control-over-the-controller pattern: the tool that grants access is itself gated by access. This is worth naming explicitly when mapping classic SAP authorization onto a Zero Trust narrative for a cloud-native audience.</p>
+<p><em>Source: ADM940 — “Explaining Elements and Terminology of the ABAP Authorization Concept”</em></p>
+<p><strong>MODULE 4</strong></p>
+<h1 id="identifying-authorization-checks-in-the-sap-system">Identifying Authorization Checks in the SAP System</h1>
+<p><em>How and where the system actually enforces authorization — at startup and inside program logic.</em></p>
+<p><strong>Key transactions:</strong> SE93, SU53, SU56</p>
+<h2 id="concept-3">Concept</h2>
+<p>Start authorization checks occur for four application types, each with its own gating object: SAP transactions (S_TCODE, field TCD), Web Dynpro ABAP apps (S_START — inactive by default, must be explicitly activated), RFC-enabled function modules (S_RFC, checked once per RFC session), and Fiori apps (S_SERVICE, tied to activated OData services).</p>
+<p>In-program checks use the ABAP statement authority-check, which can appear any number of times in a program. It returns one of four codes: 0 = authorized; 4 = user has the object but not the checked values; 12 = user has no authorization for the object at all; 16 = no profile in the user master record.</p>
+<p>Every authorization decision is evaluated against the User Buffer — a per-user, in-memory cache of all granted authorizations built at logon. A check fails if the object is missing from the buffer, or if the buffer's values for that object don't match what the program requires.</p>
+<h2 id="screen-click-through-3">Screen Click-Through</h2>
+<p><em>[SCREEN: Diagnosing a failed authorization check — the exact troubleshooting sequence]</em></p>
+<p><strong>SE93</strong> Display a transaction's definition and its gating authorization object</p>
+<blockquote>
+<p><strong>1.</strong> Enter the transaction code (e.g., FB03) and choose Display; the Authorization Object field shows what's checked (e.g., F_BKPF_BUK).</p>
+<p><strong>2.</strong> Choose the Values button to see which specific field values (e.g., ACTVT=03) must be present for the check to pass.</p>
+</blockquote>
+<p><strong>SU53</strong> Display Authorization Check — shows the last failed check for the current session, or any user via remote lookup</p>
+<blockquote>
+<p><strong>3.</strong> After a “not authorized” error, immediately run SU53 (System → Utilities → Display Authorization Check).</p>
+<p><strong>4.</strong> Double-click the flagged row to expand “User's Authorization Data” and see exactly which values the user does and doesn't have.</p>
+</blockquote>
+<p><strong>SU56</strong> Analyze User Buffer — full dump of everything currently granted to a user</p>
+<blockquote>
+<p><strong>5.</strong> Run SU56 to see the complete authorization buffer; use the Display for Different User icon (F5) if you have admin rights to inspect a colleague's buffer.</p>
+</blockquote>
+<h2 id="automation-scale-equivalent-3">Automation &amp; Scale Equivalent</h2>
+<p>For systematic (not one-off) diagnosis, the System Trace for Authorization Checks (STAUTHTRACE, covered fully in Lesson 13) is the scalable equivalent — it records every check across a whole session or user population rather than just the single most recent failure that SU53 shows.</p>
+<h2 id="architects-note-3">Architect's Note</h2>
+<p>The S_START check being inactive by default for Web Dynpro apps is a real, easy-to-miss gap: many organizations assume all their custom Web Dynpro applications are authorization-gated when in fact this check must be explicitly activated per SAP Note 1413011. This is exactly the kind of default-insecure configuration a security architect should proactively audit for, not assume away.</p>
+<p><em>Source: ADM940 — “Identifying Authorization Checks in the SAP System”</em></p>
+<p><strong>MODULE 5</strong></p>
+<h1 id="maintaining-and-evaluating-user-data">Maintaining and Evaluating User Data</h1>
+<p><em>Transaction SU01 in full depth — every tab of the user master record.</em></p>
+<p><strong>Key transactions:</strong> SU01, SU10, SUGR, SU56, SM30 (RSUSR_DELETE_USERDOCU)</p>
+<h2 id="concept-4">Concept</h2>
+<p>The User Master Record has ten functional tabs. Only Last Name (Address tab) and Initial Password (Logon Data tab) are strictly required to create a user. Key tabs and their purpose: Documentation (description, Person Responsible — critical for anonymous/technical user traceability, append-only change log); Logon Data (Alias — 40-char alternative ID vs. 12-char username; Security Policy override; Initial Password can be fully deactivated to force SSO-only logon; User Group scopes decentralized admin rights); SNC (network-layer encryption for end-to-end security, integrity, and authentication); Defaults (Start Menu restricts the entire SAP Easy Access tree; Parameters auto-fill fields like company code); Roles (validity-dated assignment; reference users can grant additional inherited authorizations); Profiles (SAP_ALL and SAP_NEW flagged as the two dangerous predefined profiles — never assign generated profiles here directly); DBMS (HANA-specific 1:1 user mapping, required for SAP BW analytic privilege mapping).</p>
+<p>Five User Types, each with distinct behavior: Dialog (A) — one interactive human user, password expiry checked; System (B) — background/RFC only, no dialog logon, multiple concurrent logons allowed, used heavily in CUA; Communication (C) — dialog-free system-to-system (ALE, Workflow, TMS); Service (S) — shared anonymous dialog access, very restricted authorizations, no password-expiry check; Reference (L) — non-logon identity used purely to grant additional inherited authorizations to other users.</p>
+<h2 id="screen-click-through-4">Screen Click-Through</h2>
+<p><em>[SCREEN: Creating a dialog user with a documented, group-scoped, role-assigned master record]</em></p>
+<p><strong>SUGR</strong> Maintain User Groups — create the group before the user</p>
+<blockquote>
+<p><strong>1.</strong> SAP Menu → Tools → Administration → User Maintenance → User Groups. Create group, enter description, save.</p>
+</blockquote>
+<p><strong>SU01</strong> User Maintenance — create the user master record</p>
+<blockquote>
+<p><strong>2.</strong> Enter the user ID, choose Create. On Address, enter Last Name (minimum required field).</p>
+<p><strong>3.</strong> On Documentation, enter a Description and populate Person Responsible — essential if this will ever be a technical/shared account.</p>
+<p><strong>4.</strong> On Logon Data, set the initial password and assign the User Group created above.</p>
+<p><strong>5.</strong> On Defaults, set logon language and any Start Menu restriction.</p>
+<p><strong>6.</strong> On Roles, enter the role name(s) and press Enter; save.</p>
+</blockquote>
+<h2 id="automation-scale-equivalent-4">Automation &amp; Scale Equivalent</h2>
+<p>Transaction SU10 (User Mass Maintenance) is the scale tool for this entire lesson: bulk-create users, bulk-assign roles/groups/logon defaults, with a change log generated for every run. Bulk password generation (40-character auto-generated passwords) can be exported directly from the SU10 protocol. For governed cleanup, report RSUSR_DELETE_USERDOCU purges documentation entries post-client-copy without touching the append-only audit trail integrity of live records.</p>
+<h2 id="architects-note-4">Architect's Note</h2>
+<p>The ability to fully deactivate a user's initial password — forcing SSO-only authentication via X.509 certificate or logon ticket — is a genuine hardening lever that predates and directly parallels the “no standing local credentials” principle in modern cloud IAM. This is a strong bridge point when explaining classic SAP hardening to a cloud-native security audience.</p>
+<p><em>Source: ADM940 — “Maintaining and Evaluating User Data”</em></p>
+<p><strong>MODULE 6</strong></p>
+<h1 id="understanding-the-business-user-concept">Understanding the Business User Concept</h1>
+<p><em>S/4HANA's ‘Principle of One’ identity model — solving the three-copies-of-identity problem.</em></p>
+<p><strong>Key transactions:</strong> SU01, BP, PA30, PA40</p>
+<h2 id="concept-5">Concept</h2>
+<p>In classic SAP R/3, one person's identity existed in three disconnected places: HR system (employee), SU01 (user master), and Business Partner (employee-type BP) — each maintained independently, prone to drift. S/4HANA's Business User model fixes this: a natural person is represented by exactly one Business Partner, linked 1:1 and PERMANENTLY to exactly one SU01 user. Once made, this link cannot be changed.</p>
+<p>Business users are mandatory the moment Fiori apps are activated (Teams, Credit Management's CreditAnalyst, Situations, etc.) — you cannot go Fiori-first without first solving identity via this model. Transaction BP is explicitly blocked from assigning users to business partners in S/4HANA (allowed in classic Business Suite) specifically to prevent an inconsistent data model. Existing business partners cannot be retroactively converted — this is a stated Data Protection and Privacy (DPP) decision, not a technical limitation, because those older BPs may have been part of a distribution scenario.</p>
+<p>Four data categories flow from the Business Partner into the business user: Person, Work Center, Communication, Company — sourced from HCM infotypes if HCM integration is active, otherwise directly from the Business Partner record. Technical users (RFC interfaces, batch jobs) are explicitly excluded from this model and remain managed the old way in SU01.</p>
+<h2 id="screen-click-through-5">Screen Click-Through</h2>
+<p><em>[SCREEN: Two creation paths, gated by whether HCM integration is active]</em></p>
+<h3 id="path-a-hcm-integration-active">Path A — HCM integration active</h3>
+<p><strong>PA40</strong> Create an employee (Personnel Actions)</p>
+<blockquote>
+<p><strong>1.</strong> Run PA40 to create the employee; this assigns a System ID (PERNR).</p>
+</blockquote>
+<p><strong>PA30</strong> Maintain the HR mini-master for that System ID</p>
+<blockquote>
+<p><strong>2.</strong> Complete the HR infotype records for the new System ID.</p>
+</blockquote>
+<p><strong>SU01</strong> Create the SU01 user against the System ID</p>
+<blockquote>
+<p><strong>3.</strong> Enter the System ID as the username; the Maintain Users screen will indicate “User with Business Partner Assignment.”</p>
+</blockquote>
+<h3 id="path-b-hcm-integration-inactive">Path B — HCM integration inactive</h3>
+<blockquote>
+<p><strong>1.</strong> Launch the Maintain Employees Fiori app and choose Create; this assigns both an Employee ID and a User ID.</p>
+<p><strong>2.</strong> Run SU01, enter the User ID from the app, choose Create; the screen again shows “User with Business Partner Assignment.”</p>
+</blockquote>
+<h3 id="verifying-the-link-either-path">Verifying the link (either path)</h3>
+<p><strong>BP</strong> Maintain Business Partner — verify the reverse mapping</p>
+<blockquote>
+<p><strong>1.</strong> Search by term (e.g., last name), open the resulting Business Partner.</p>
+<p><strong>2.</strong> Switch BP role to Employee (BUP003) and open the Identification tab to confirm the linked username appears in the User Name field.</p>
+</blockquote>
+<h2 id="automation-scale-equivalent-5">Automation &amp; Scale Equivalent</h2>
+<p>There is no bulk “convert to business user” tool by design — the DPP-driven ban on retroactive conversion means this must always be a forward-looking, per-hire process. For high-volume onboarding, the realistic automation path is integrating PA40/PA30 (or the SuccessFactors Employee Central feed, if HCM integration uses an external system) directly into the HR onboarding workflow, so business user creation happens as a byproduct of hiring rather than a separate manual IT step.</p>
+<h2 id="architects-note-5">Architect's Note</h2>
+<p>This is the single most important concept in the whole module for hybrid-identity architecture work: any BTP-side identity federation (IAS, IPS) that reaches into S/4HANA is federating against this exact 1:1, permanent, DPP-protected link — not against a flexible or reversible mapping. Design your cloud identity provisioning logic assuming this constraint, not around it.</p>
+<p><em>Source: ADM940 — “Understanding the Business User Concept”</em></p>
+<p><strong>MODULE 7</strong></p>
+<h1 id="creating-standard-roles">Creating Standard Roles</h1>
+<p><em>PFCG in full — the six-step thread from role name to a working user assignment.</em></p>
+<p><strong>Key transactions:</strong> PFCG, SU24, SU22, ROLE_CMP, PFUD</p>
+<h2 id="concept-6">Concept</h2>
+<p>Role Maintenance (PFCG) is the central tool generating authorizations, profiles, and user assignments together. It offers Basic Maintenance (menus/profiles/other objects, SAP-user-only assignment) and Complete View (adds Organizational Management integration — validity periods, task linkage, org-plan assignment).</p>
+<p>The six-step thread: (1) Define role name — SAP-delivered roles use prefix SAP_ and CAN be overwritten on upgrade/Support Package import, so treat them strictly as templates; custom roles must avoid the SAP namespace; role names are NOT language-dependent, max 30 characters. (2) Determine activities and design the user menu — copy-and-customize from an SAP template is the norm over building from scratch; “Copy selectively” vs. “Copy all” (the latter also copies personalization and user assignment). (3) Maintain authorization data — Role Maintenance proposes defaults but cannot know context-specific answers (e.g., read vs. write file access), so manual post-processing with the business/audit teams is normal and expected, using Organizational Levels to bulk-set fields like company code across many objects at once. (4) Generate the authorization profile — profiles beyond a certain size automatically split into sequential numbered profiles (first 10 characters identical + appended 01–99). (5) Assign users — time-limited assignments are supported (useful for year-end physical inventory windows, etc.). (6) Compare the user master record — required before a time-dependent assignment actually takes effect, via either the background job pfcg_time_dependency or manual transaction PFUD.</p>
+<h2 id="screen-click-through-6">Screen Click-Through</h2>
+<p><em>[SCREEN: Building a role end-to-end from a sample authorization concept]</em></p>
+<p><strong>PFCG</strong> Role Maintenance</p>
+<blockquote>
+<p><strong>1.</strong> Enter a role name, choose Create Single Role, enter a Description, save.</p>
+<p><strong>2.</strong> Menu tab → Transaction button → enter transaction codes → Assign Transactions → save.</p>
+<p><strong>3.</strong> (Optional) Create Folder for grouped links (e.g., “WWW Links”), add a web address via Other → Web address or file.</p>
+<p><strong>4.</strong> Authorizations tab → Change Authorization Data → Organizational Levels — set values like Company Code, Plant, Sales Organization in one pass.</p>
+<p><strong>5.</strong> Review traffic lights: green fields are fully proposed; yellow/red need manual attention. Use the Status button to bulk-assign full authorization (*) to any remaining open fields if appropriate.</p>
+<p><strong>6.</strong> Choose Generate, accept the proposed profile name, execute.</p>
+<p><strong>7.</strong> User tab → enter user IDs → save → choose User Comparison → Full Comparison to push the profile into each user's master record.</p>
+</blockquote>
+<h2 id="automation-scale-equivalent-6">Automation &amp; Scale Equivalent</h2>
+<p>SU24 / SU22 application variants let you pre-define authorization defaults so future roles built from the same transactions don't require repeated manual post-processing (see Lesson 12 for full mechanics). Transaction ROLE_CMP compares and reconciles role menus across systems — the closest classic-ABAP equivalent to a cross-environment configuration drift check. Distributing a role to a target system (Distribute button) moves the menu but explicitly NOT the authorization data — that must be separately maintained target-side, an important gotcha for any “promote role to production” pipeline.</p>
+<h2 id="architects-note-6">Architect's Note</h2>
+<p>The fact that SAP_-prefixed roles can be silently overwritten on upgrade is a real production risk if anyone ever assigns an unmodified SAP_ role directly rather than copying it into the customer namespace first — flag this explicitly in any authorization concept review.</p>
+<p><em>Source: ADM940 — “Creating Standard Roles”</em></p>
+<p><strong>MODULE 8</strong></p>
+<h1 id="creating-customizing-roles">Creating Customizing Roles</h1>
+<p><em>A narrow, project-scoped role type for time-boxed IMG/Customizing access.</em></p>
+<p><strong>Key transactions:</strong> PFCG</p>
+<h2 id="concept-7">Concept</h2>
+<p>A Customizing role assigns IMG (Implementation Guide) projects or project views to a role, generating exactly the authorization needed to perform those specific Customizing activities — nothing more. Once a project/view is assigned, manual transaction assignment to that role is blocked entirely; a role is either a Customizing role or a normal transaction-based role, never both. The project's transactions don't appear in Session Manager or SAP Easy Access, and if the Enterprise IMG or Project IMG changes, the role's authorization data must be regenerated.</p>
+<h2 id="screen-click-through-7">Screen Click-Through</h2>
+<p><em>[SCREEN: Assigning IMG scope to a Customizing role]</em></p>
+<p><strong>PFCG</strong> On the Menu tab, choose Utilities → Customizing Auth</p>
+<blockquote>
+<p><strong>1.</strong> Select the IMG project or project view to assign.</p>
+<p><strong>2.</strong> Generate the profile — the system automatically creates authorization for every activity in the assigned project/view.</p>
+</blockquote>
+<h2 id="automation-scale-equivalent-7">Automation &amp; Scale Equivalent</h2>
+<p>Because Customizing work is inherently project-bound and time-limited, the practical automation pattern is scheduling the end date on the user assignment (not a system feature unique to this role type, but especially important here) combined with the routine background comparison job (pfcg_time_dependency) so access expires automatically at project close without requiring anyone to remember a manual revocation step.</p>
+<h2 id="architects-note-7">Architect's Note</h2>
+<p>This is a clean, purpose-built least-privilege mechanism for exactly the kind of temporary elevated access (consultants, project teams) that cloud environments solve with time-bound IAM roles or PIM/PAM — worth citing directly when making the case that classic ABAP already had a primitive form of just-in-time access.</p>
+<p><em>Source: ADM940 — “Creating Customizing Roles”</em></p>
+<p><strong>MODULE 9</strong></p>
+<h1 id="implementing-a-composite-role-strategy">Implementing a Composite Role Strategy</h1>
+<p><em>Bundling multiple single roles into one assignable unit — without any authorization data of its own.</em></p>
+<p><strong>Key transactions:</strong> PFCG</p>
+<h2 id="concept-8">Concept</h2>
+<p>A composite role is a container for multiple single roles, letting a work center be described by “One work center → one composite role → one assignment → one central menu.” Critically, composite roles hold NO authorization data themselves — they are purely an assignment shell. To change what a composite role grants, you must edit the authorization data of each contained single role individually. Composite roles cannot contain other composite roles.</p>
+<p>When a user is assigned a composite role, the comparison process automatically resolves and assigns every contained single role beneath it; in the user master, those inherited roles display in blue text on a gray background and cannot be individually removed — only by changing the composite role assignment.</p>
+<p>Menu building has two failure modes to watch for: (1) the composite menu can show MORE than the roles actually authorize, if a contained role's scope was later reduced without refreshing the composite menu; (2) it can show LESS than authorized, if a contained role's authorizations were extended without the composite menu being refreshed. A comparison (Read Menu → Merge or Reimport) is required after any change to a contained role.</p>
+<h2 id="screen-click-through-8">Screen Click-Through</h2>
+<p><em>[SCREEN: Building a composite role from existing single roles]</em></p>
+<p><strong>PFCG</strong> Choose Create Comp. Role (not Create Single Role) on the initial screen</p>
+<blockquote>
+<p><strong>1.</strong> Enter the composite role name and description, save — notice the Authorizations tab disappears and a Roles tab appears.</p>
+<p><strong>2.</strong> Roles tab → enter the names of each single role to include.</p>
+<p><strong>3.</strong> Menu tab → choose Read Menu (or Import Menu) to pull in the combined menu structure; reorganize with folders as needed, but you can only remove entries, never add ones the single roles don't already grant.</p>
+<p><strong>4.</strong> User tab → assign users → save → User Comparison to push the resolved single-role assignments into each user's master record.</p>
+</blockquote>
+<h2 id="automation-scale-equivalent-8">Automation &amp; Scale Equivalent</h2>
+<p>There is no bulk composite-role builder distinct from PFCG itself, but the merge-vs-reimport choice during a Refresh is the closest thing to a diff/reconciliation operation classic ABAP authorization offers — Merge computes a delta (additions in a “New menu options” folder, removals flagged red as empty folders) rather than blindly overwriting, which is conceptually similar to a Terraform plan showing add/remove before apply.</p>
+<h2 id="architects-note-8">Architect's Note</h2>
+<p>The stale-composite-menu failure modes described above are a genuine, underappreciated audit risk: a composite role's displayed menu is not a reliable source of truth for what a user can actually do unless someone has disciplined about running comparisons after every contained-role change. Any access review process should verify against the underlying single roles' authorization data, not the composite menu alone.</p>
+<p><em>Source: ADM940 — “Implementing a Composite Role Strategy”</em></p>
+<p><strong>MODULE 10</strong></p>
+<h1 id="implementing-a-derived-role-strategy">Implementing a Derived Role Strategy</h1>
+<p><em>Inheriting a menu while varying only organizational-level authorization values.</em></p>
+<p><strong>Key transactions:</strong> PFCG</p>
+<h2 id="concept-9">Concept</h2>
+<p>Derived roles solve the “same job, different plant/company code” problem: two roles that should have an identical menu but different organizational-level authorization values (e.g., two warehouse supervisors, different plants). A derived role references an existing (“imparting”) role via the Derive from Role field and inherits its ENTIRE menu structure — which cannot be edited in the derived role; changes must be made in the imparting role and propagate automatically to every role deriving from it. User assignments are explicitly NOT inherited — each derived role needs its own user assignment.</p>
+<p>Two distinct comparison operations exist: “Generate Derived Roles” (run from the imparting role) copies normal (non-org-level) fields to all derived roles and regenerates profiles, but never overwrites organizational-level values already set in a derived role. “Transfer Data” (run from the derived role) is for initial fill — copies all general authorization values from the template, and fills any still-empty organizational level with the template's value. The inheritance relationship can be canceled, but that cancellation cannot be undone — the role then behaves as a normal, independent role.</p>
+<h2 id="screen-click-through-9">Screen Click-Through</h2>
+<p><em>[SCREEN: Creating a derived role from an existing imparting role]</em></p>
+<p><strong>PFCG</strong> Create Single Role, using the Derive from Role field</p>
+<blockquote>
+<p><strong>1.</strong> Enter the new role name, choose Create Single Role, enter a description.</p>
+<p><strong>2.</strong> Enter the imparting (template) role's name in the Derive from Role field — save.</p>
+<p><strong>3.</strong> Menu tab — confirm the menu is already fully populated and read-only (inherited, cannot be edited here).</p>
+<p><strong>4.</strong> Authorizations tab → Change Authorization Data → Organizational Levels — set the values unique to this derived role (e.g., Plant: 1010).</p>
+<p><strong>5.</strong> Choose Copy Data to pull in the remaining general authorization values from the imparting role (organizational levels you've already set are preserved, not overwritten).</p>
+<p><strong>6.</strong> Generate the profile, save.</p>
+</blockquote>
+<h2 id="automation-scale-equivalent-9">Automation &amp; Scale Equivalent</h2>
+<p>For a family of derived roles sharing one imparting role (e.g., ten plants, one warehouse-supervisor job), “Generate Derived Roles” run from the imparting role is itself the bulk operation — one action regenerates every derived role's non-org-level authorization data in a single pass, which is the nearest classic-ABAP equivalent to applying a shared base configuration across many instances.</p>
+<h2 id="architects-note-9">Architect's Note</h2>
+<p>Derived roles are the cleanest classic-ABAP mechanism for the same-permission-template-different-scope pattern that cloud IAM solves with parameterized policies or scoped role assignments (e.g., an AWS IAM policy templated per resource tag). This is a strong, concrete talking point for translating classic SAP role strategy into language a non-SAP cloud audience will immediately recognize.</p>
+<p><em>Source: ADM940 — “Implementing a Derived Role Strategy”</em></p>
+<p><strong>MODULE 11</strong></p>
+<h1 id="outlining-subtleties-of-authorization-maintenance">Outlining Subtleties of Authorization Maintenance</h1>
+<p><em>Reading traffic lights and status texts correctly — and the mass-maintenance tool for changing many roles at once.</em></p>
+<p><strong>Key transactions:</strong> PFCG, PFCGMASSVAL</p>
+<h2 id="concept-10">Concept</h2>
+<p>Traffic light meaning, precisely: Green = all fields below this level have a value (but this does NOT mean you can skip checking them — SAP proposals still need review). Yellow = at least one non-organizational-level field below has no proposed/entered value. Red = at least one organizational-level field below is unmaintained. Never assign organizational levels directly in the tree structure — always use the central Organizational Levels button (Ctrl+F8), or you trigger the critical “Changed” status unintentionally.</p>
+<p>Four status texts govern how Role Maintenance treats a field's value: Standard (unchanged from SAP defaults, filled or not), Maintained (a previously-empty default field now has a value), Changed (an SAP-proposed value was overridden), Manual (an authorization added entirely outside Role Maintenance's proposal). The “Yellow Traffic Light Problem”: once a field's status becomes Changed, Role Maintenance can no longer cleanly reconnect that entry to future menu updates — the recommended fix is to copy the standard instance, set the template to inactive, then make changes only to the copy, preserving traceability.</p>
+<h2 id="screen-click-through-10">Screen Click-Through</h2>
+<p><em>[SCREEN: Interpreting traffic lights and using mass maintenance across many roles]</em></p>
+<p><strong>PFCG</strong> Authorizations tab — reading status</p>
+<blockquote>
+<p><strong>1.</strong> Expand an authorization object showing a yellow or red light; click it to be prompted whether to assign full authorization (*) to every unmaintained field beneath — useful for test roles, risky for production ones.</p>
+<p><strong>2.</strong> Use Expert Mode for Profile Generation → “Read old status and merge with new data” whenever you want SAP defaults re-read after a menu change, rather than silently keeping stale authorization data.</p>
+</blockquote>
+<p><strong>PFCGMASSVAL</strong> Mass Maintenance of Authorization Values in Roles</p>
+<blockquote>
+<p><strong>3.</strong> Enter a role name mask (e.g., GR##_*) to select many roles at once.</p>
+<p><strong>4.</strong> Choose “Execute with prior simulation”, select “Change Organizational Levels”, choose Add, enter the field (e.g., BUKRS) and the values to add.</p>
+<p><strong>5.</strong> Execute — the system first shows a simulated preview of every change before you commit; execute again to apply.</p>
+</blockquote>
+<h2 id="automation-scale-equivalent-10">Automation &amp; Scale Equivalent</h2>
+<p>PFCGMASSVAL genuinely is classic ABAP's closest analog to a plan-then-apply IaC workflow: it explicitly simulates the change set across every matched role before committing, which is the same review-before-apply discipline as `terraform plan` → `terraform apply`. This is worth using verbatim as the bridging example when explaining classic SAP authorization maintenance to an infrastructure-as-code-fluent audience.</p>
+<h2 id="architects-note-10">Architect's Note</h2>
+<p>The instruction to never assign organizational levels directly in the authorization tree is a subtle but real risk: a well-meaning administrator who bypasses the Organizational Levels button to “save a click” silently degrades a field's status to Changed, breaking future automatic merges. This is exactly the kind of tribal-knowledge gotcha that should be written into any organization's authorization concept documentation, not left to be rediscovered by trial and error.</p>
+<p><em>Source: ADM940 — “Outlining Subtleties of Authorization Maintenance”</em></p>
+<p><strong>MODULE 12</strong></p>
+<h1 id="investigating-installation-and-upgrade-tasks">Investigating Installation and Upgrade Tasks</h1>
+<p><em>Standing up Role Maintenance for the first time, and keeping it correct across upgrades.</em></p>
+<p><strong>Key transactions:</strong> RZ11, SU25, SU24, SU02</p>
+<h2 id="concept-11">Concept</h2>
+<p>Two prerequisites activate Role Maintenance after a fresh install: the profile parameter auth/no_check_in_some_cases must equal “Y” (this is the default), and the default tables USOBX_C / USOBT_C (customer copies of SAP-delivered USOBX / USOBT) must be initially filled via transaction SU25, step 1 — re-running this step later would silently overwrite any customizations you've made, so it is strictly a one-time action.</p>
+<p>USOBX defines which authorization checks Role Maintenance is even aware of for a given transaction; USOBT defines the default values proposed for each transaction/object pair. Once filled, SU24 is used to adjust this behavior per transaction, governed by two independent settings: Authorization Default Status (Yes = core-functionality requirement with proposed values; Yes, Without Values = required but values are customer-system-specific; No = not required) and Check Indicator (Check = always enforced; Do Not Check = disabled, and this option is unavailable for HR/Basis objects).</p>
+<p>After a release upgrade, new authorization checks can silently appear in existing transactions. SU25's post-upgrade steps handle this: Automatic Comparison with SU22 Data (writes new SAP defaults into customer tables), Modification Comparison with SU22 Data (shows your customized values side-by-side with new SAP defaults for reconciliation), Search for Obsolete Applications, Update of Application Groups, and Roles to be Checked (the guided list of every role affected by new checks, with a Red/Yellow/Green merge-mode status you can toggle to control whether PFCG auto-merges when you next open an affected role).</p>
+<p>The role SAP_NEW is a backward-compatibility bridge: it grants access to every newly-introduced authorization check so upgraded users aren't suddenly locked out, but it uses full authorization (*) on organizational levels, so it must be assigned temporarily and removed user-by-user as your authorization concept catches up — not left in place indefinitely.</p>
+<h2 id="screen-click-through-11">Screen Click-Through</h2>
+<p><em>[SCREEN: Verifying and adjusting authorization defaults for a specific transaction]</em></p>
+<p><strong>RZ11</strong> Verify auth/no_check_in_some_cases = Y (should already be set)</p>
+<p><strong>SU24</strong> Maintain Authorization Default Values</p>
+<blockquote>
+<p><strong>1.</strong> Enter a transaction code (e.g., FD03), execute.</p>
+<p><strong>2.</strong> Review the Authorization Default Values list — note which objects show Yes, Yes Without Values, or No status.</p>
+<p><strong>3.</strong> Choose Complete Object List to also see objects flagged No (not proposed into roles by default).</p>
+</blockquote>
+<h2 id="automation-scale-equivalent-11">Automation &amp; Scale Equivalent</h2>
+<p>Report SU24_AUTO_REPAIR detects and automatically fixes inconsistencies in SU24 data that would otherwise silently break PFCG or SU25 upgrade post-processing — run this proactively rather than reactively after an upgrade. For customer-tuned SU24 data, transport it as a whole via SU25 step 3 (Transport of Customer Tables) rather than reconstructing it manually in every downstream system.</p>
+<h2 id="architects-note-11">Architect's Note</h2>
+<p>The one-time-only nature of SU25's initial fill step is a genuine “break glass” risk in a poorly-documented landscape: someone unfamiliar with this constraint who re-runs it “just to be safe” will silently wipe out years of customization. This deserves explicit runbook documentation and access restriction, not just tribal knowledge.</p>
+<p><em>Source: ADM940 — “Investigating Installation and Upgrade Tasks”</em></p>
+<p><strong>MODULE 13</strong></p>
+<h1 id="maintaining-access-control-and-user-administration">Maintaining Access Control and User Administration</h1>
+<p><em>System-wide hardening: password policy, special users, security policies, and table-level access control.</em></p>
+<p><strong>Key transactions:</strong> SM30 (USR40), RZ11, SU01, SECPOL, SE54, RSUSR_LOCK_USERS</p>
+<h2 id="concept-12">Concept</h2>
+<p>Password control operates on two levels. Immutable baseline rules (cannot be disabled): minimum 6 characters, cannot start with ? or !, cannot be “pass”, must differ from the previous password by at least one character. Configurable rules via ~30 login/* profile parameters, including: login/min_password_lng (length), login/min_password_digits / _letters / _lowercase / _uppercase / _specials (composition), login/password_expiration_time (forced rotation), login/password_max_idle_initial and _productive (dormant-password expiry — distinct for admin-set vs. user-chosen passwords), login/min_password_diff (change delta requirement), login/fails_to_session_end and login/fails_to_user_lock (lockout thresholds), login/failed_user_auto_unlock (auto-unlock at midnight — disabled by default since NetWeaver 7.0), login/disable_multi_gui_login (block concurrent sessions).</p>
+<p>Special users requiring explicit hardening: SAP* is the only user with no true master record — hardcoded in the kernel with default password “PASS” and unrestricted access; if its master record is ever deleted, the special hardcoded behavior reactivates unless login/no_automatic_user_sapstar is set greater than zero. DDIC maintains the ABAP Dictionary and is the only user able to log on during a release installation. Both should be assigned to the SUPER user group in client 000/001. The EarlyWatch user (client 066, password SUPPORT) should never be deleted, only password-changed.</p>
+<p>Security Policies (transaction SECPOL) let you override default password/logon rules for specific user populations — e.g., stricter rules for administrators — without imposing that burden on every standard user. login/server_logon_restriction (values 0–4) can lock down application server logon entirely or restrict it to users whose security policy carries SERVER_LOGON_PRIVILEGE=1, for maintenance windows.</p>
+<p>Table-level authorization runs through a family of objects: S_TABU_DIS (group-based access via authorization group DICBERCLS, checked by SM31/SM30/SE16), S_TABU_NAM (exact table-name-level check, only evaluated if S_TABU_DIS fails — enables fine-grained access without needing a dedicated authorization group), S_TABU_CLI (cross-client table maintenance), S_TABU_LIN (row-level/organizational-criterion restriction, e.g., limit visible rows to one country or plant).</p>
+<h2 id="screen-click-through-12">Screen Click-Through</h2>
+<p><em>[SCREEN: Setting up a stricter security policy for privileged users]</em></p>
+<p><strong>SECPOL</strong> Define and apply a custom security policy</p>
+<blockquote>
+<p><strong>1.</strong> Change mode → New Entries → enter a policy name and short text → save.</p>
+<p><strong>2.</strong> Double-click Attributes → New Entries → add attribute name (e.g., MIN_PASSWORD_LENGTH) and value (e.g., 8) → repeat for each attribute you want to override.</p>
+<p><strong>3.</strong> Choose Effective to preview the full resulting policy (your overrides plus all retained defaults).</p>
+<p><strong>4.</strong> Apply to users individually via SU01's Logon Data tab, or in bulk via SU10 (User Mass Maintenance).</p>
+</blockquote>
+<p><em>[SCREEN: Finding and restricting a specific table's access group]</em></p>
+<p><strong>SE54</strong> Generate Table Maintenance Dialog — look up or assign authorization groups</p>
+<blockquote>
+<p><strong>5.</strong> Select “Assign Authoriz. Group”, Display, enter the table name to find its current authorization group.</p>
+</blockquote>
+<h2 id="automation-scale-equivalent-12">Automation &amp; Scale Equivalent</h2>
+<p>Report RSUSR_LOCK_USERS can be scheduled as a background job to automatically lock inactive users on a defined selection criteria — the closest classic-ABAP equivalent to an automated dormant-account deprovisioning policy that cloud IAM tooling handles natively. Security policies applied via SU10 in bulk are the scale mechanism for rolling out a hardened password policy to an entire privileged-user population in one pass rather than user-by-user.</p>
+<h2 id="architects-note-12">Architect's Note</h2>
+<p>This lesson is the single richest source in the entire course for a direct “classic SAP hardening vs. modern cloud hardening” comparison table: SAP* / DDIC parallel cloud break-glass/root accounts; login/fails_to_user_lock parallels cloud IAM lockout policies; SECPOL parallels conditional access / differentiated MFA policy by user risk tier; S_TABU_LIN's row-level restriction parallels attribute-based row-level security in a modern data platform. Build this comparison explicitly into any capstone material.</p>
+<p><em>Source: ADM940 — “Maintaining Access Control and User Administration”</em></p>
+<p><strong>MODULE 14</strong></p>
+<h1 id="implementing-user-and-authorization-management-strategies">Implementing User and Authorization Management Strategies</h1>
+<p><em>Separation of duties for administrators themselves — dual and treble control.</em></p>
+<p><strong>Key transactions:</strong> SU01, PFCG, SUPC, SU10</p>
+<h2 id="concept-13">Concept</h2>
+<p>A dedicated family of S_USER_* authorization objects lets you restrict what an ADMINISTRATOR can do, not just what an end user can do: S_USER_GRP (which user groups an admin may manage), S_USER_AGR (which role names an admin may touch), S_USER_TCD (which transactions an admin may add into roles — prevents inclusion of critical transactions), S_USER_VAL (which field values an admin may assign for a given object/field), S_USER_PRO (which profile names an admin may assign), S_USER_AUT (which specific authorizations an admin may create), S_USER_SAS (a consolidated successor object checked in SU01/SU10/PFCG/PFUD, replacing the need to separately check S_USER_GRP/AGR/PRO/SYS — can be reverted via Customizing switch CHECK_S_USER_SAS=NO in table PRGN_CUST), and S_USER_ADM (governs access to admin-level functions like viewing users with default passwords or changing Customizing tables).</p>
+<p>Two governance models: Principle of Dual Control splits User Administration from combined Authorization Maintenance + Generation. Principle of Treble Control splits into three fully separate roles: the Authorization Data Administrator (creates roles, selects transactions, maintains authorization data — saves with a T-... proposed profile name, but CANNOT generate the profile or touch users); the Authorization Profile Administrator (runs SUPC, reviews and generates profiles, but cannot change users, role data, or generate any profile containing S_USER_* objects — preventing self-escalation); the User Administrator (assigns the finished role via SU01, but cannot alter role data or generate profiles). No single administrator in a treble-control setup can both define and grant access to sensitive S_USER_* authorizations.</p>
+<p>Decentralization can be organized by application area/module, location, or department, technically implemented by grouping users into user groups (S_USER_GRP-scoped) and correspondingly restricting which roles/profiles each decentralized admin may assign (S_USER_AGR/S_USER_PRO).</p>
+<h2 id="screen-click-through-13">Screen Click-Through</h2>
+<p><em>[SCREEN: The treble-control workflow across three separate administrators]</em></p>
+<p><strong>PFCG</strong> Authorization Data Administrator's steps</p>
+<blockquote>
+<p><strong>1.</strong> Create the role, select transactions, maintain authorization data, save (accepting the proposed T-... profile name) — stop here; this administrator has no rights to generate or assign.</p>
+</blockquote>
+<p><strong>SUPC</strong> Authorization Profile Administrator's steps</p>
+<blockquote>
+<p><strong>2.</strong> Choose All Roles, filter to the role ID needing generation, choose Display Profile to review, then generate the authorization profile.</p>
+</blockquote>
+<p><strong>SU01</strong> User Administrator's steps</p>
+<blockquote>
+<p><strong>3.</strong> Assign the now-generated role to the target user, save — the profile is entered into that user's master record.</p>
+</blockquote>
+<h2 id="automation-scale-equivalent-13">Automation &amp; Scale Equivalent</h2>
+<p>There is no single tool that enforces treble control automatically — it IS the automation, in the sense that dividing S_USER_* authorization objects across three distinct role profiles is itself the control mechanism, functioning identically in spirit to separating Terraform plan-authors from apply-executors from IAM-grant-approvers in a modern CI/CD pipeline. The parallel is worth stating explicitly and precisely, not just gestured at.</p>
+<h2 id="architects-note-13">Architect's Note</h2>
+<p>This lesson is the clearest evidence in the entire course that classic SAP authorization already implements a real separation-of-duties / no-single-admin-self-escalation control — which directly refutes any assumption that on-prem ABAP security is inherently less rigorous than cloud-native IAM. It's simply expressed in older, transaction-based language rather than policy-as-code.</p>
+<p><em>Source: ADM940 — “Implementing User and Authorization Management Strategies”</em></p>
+<p><strong>MODULE 15</strong></p>
+<h1 id="troubleshooting-authorization-checks">Troubleshooting Authorization Checks</h1>
+<p><em>Systematic diagnosis — from a single failed check to a full authorization audit.</em></p>
+<p><strong>Key transactions:</strong> SU53, ST01/STAUTHTRACE, SUIM, S_BCE_68002111</p>
+<h2 id="concept-14">Concept</h2>
+<p>Two diagnostic tools for authorization failures, in order of increasing power. SU53 (authorization error analysis) shows up to 100 recent failed checks per user, over the last 3 hours max, stored in a ring buffer in shared memory sized by profile parameter auth/su53_buffer_entries; callable for any user from any session, not just the session where the failure occurred. If SU53 reports “all checks so far successful,” the problem is NOT an authorization issue — look elsewhere.</p>
+<p>The System Trace for Authorization Checks (STAUTHTRACE, or the general-purpose ST01 with the Authorization Check component selected) is more powerful: it records EVERY authorization check — object, fields, tested values, and return code (0 = success; any other value indicates failure, with cause depending on the underlying program) — across a defined activation window, optionally scoped to one user, and optionally across multiple application servers.</p>
+<p>Beyond individual-check troubleshooting, the User Information System (accessed via SA38/report RSUSR998, or directly through the SAP Menu's Information System) provides audit-grade reporting: compare two users' authorizations side by side, list every user holding a specific critical authorization combination, display change documents for a profile, generate where-used lists. Key executable reports: RSUSR002 (users by complex criteria), RSUSR008/RSUSR008_009_NEW (critical authorization combinations), RSUSR020/030/040 (profiles/authorizations/objects by criteria), RSUSR070 (roles by criteria), RSUSR100/101 (change documents for users/profiles), RSUSR003 (audit SAP*/DDIC password status across all clients), RSUSR200 (users by logon date and password change).</p>
+<p>The Audit Information System (AIS) is a role-based toolkit specifically for auditors, built in PFCG under role IDs prefixed SAP_AUDITOR_*, deliberately split into paired Authorization roles (suffix _A — manual authorization values, no menu) and Transaction roles (menu, no authorization values) — this split exists because attaching a menu directly generates default authorization values far broader than “Display Only,” which is unsuitable for an auditor's intentionally narrow access.</p>
+<h2 id="screen-click-through-14">Screen Click-Through</h2>
+<p><em>[SCREEN: Full diagnostic sequence for a failed authorization, and a cross-user comparison]</em></p>
+<p><strong>SU53</strong> Immediately after a failure</p>
+<blockquote>
+<p><strong>1.</strong> System → Utilities → Display Authorization Check (or enter SU53 directly).</p>
+<p><strong>2.</strong> Double-click the failed object row to expand the user's actual authorization data for that object and compare against what was required.</p>
+</blockquote>
+<p><strong>Information System</strong> Comparing two users' authorizations</p>
+<blockquote>
+<p><strong>3.</strong> SAP Menu → Tools → Administration → User Maintenance → Information System → Comparisons → Of Users.</p>
+<p><strong>4.</strong> Enter User A and User B, execute — mismatched values are flagged red; double-click to drill into specifics.</p>
+</blockquote>
+<h2 id="automation-scale-equivalent-14">Automation &amp; Scale Equivalent</h2>
+<p>Every report listed above (RSUSR002, RSUSR008, RSUSR200, etc.) is directly schedulable as a background job via SA38/SM36, making this the most “automatable” lesson in the course for building a recurring, unattended access-review pipeline — arguably the closest classic ABAP gets to continuous compliance monitoring without a third-party GRC tool.</p>
+<h2 id="architects-note-14">Architect's Note</h2>
+<p>The AIS's deliberate authorization-role/transaction-role split is a subtle but important least-privilege design lesson: bundling menu and authorization generation together, even for a role intended to be read-only, tends to over-grant by default. This is a directly transferable principle for designing any least-privilege role in ANY system, cloud or on-prem.</p>
+<p><em>Source: ADM940 — “Troubleshooting Authorization Checks”</em></p>
+<p><strong>MODULE 16</strong></p>
+<h1 id="using-traces-to-maintain-role-menus-and-authorizations">Using Traces to Maintain Role Menus and Authorizations</h1>
+<p><em>Turning captured runtime behavior directly into role menus and authorization values.</em></p>
+<p><strong>Key transactions:</strong> PFCG, ST01/STAUTHTRACE, SU24</p>
+<h2 id="concept-15">Concept</h2>
+<p>Rather than manually guessing which transactions and authorization values a role needs, you can capture ACTUAL usage via the system trace and import it directly. This works in three places: (1) role menu construction in PFCG — Menu tab → Copy Menus → Import from Trace pulls in every application a traced user actually executed; (2) authorization field values in PFCG — at the individual authorization level, choose the Trace symbol to pull observed field values directly into that authorization; (3) SU24 default value maintenance — the same Trace function can seed authorization defaults for a transaction from observed real-world usage rather than a blind guess.</p>
+<h2 id="screen-click-through-15">Screen Click-Through</h2>
+<p><em>[SCREEN: Building a role's menu and authorizations entirely from captured trace data]</em></p>
+<p><strong>STAUTHTRACE</strong> Activate a scoped trace before the user performs their normal work</p>
+<blockquote>
+<p><strong>1.</strong> Enter the target username in “Trace for user only”, choose Activate Trace.</p>
+<p><strong>2.</strong> Have the user (or you, impersonating their workflow) execute the relevant transactions normally.</p>
+<p><strong>3.</strong> Return to STAUTHTRACE, choose Deactivate Trace, then Evaluate Trace to review captured checks — objects, fields, tested values, and success/failure per check.</p>
+</blockquote>
+<p><strong>PFCG</strong> Import the trace directly into a new or existing role</p>
+<blockquote>
+<p><strong>4.</strong> Create the role, Menu tab → From Menus → Import from Trace → select System Trace (STAUTHTRACE) → Local → enter the traced username → Evaluate.</p>
+<p><strong>5.</strong> Select the relevant transactions from the trace results, Transfer, then Insert as List, save — the role menu now reflects exactly what was observed.</p>
+<p><strong>6.</strong> Authorizations tab → Change Authorization Data → for a specific authorization object, choose the Evaluate Trace Data icon (Ctrl+F5) → select the object → pull observed field values directly in.</p>
+<p><strong>7.</strong> Generate the profile as usual.</p>
+</blockquote>
+<h2 id="automation-scale-equivalent-15">Automation &amp; Scale Equivalent</h2>
+<p>This lesson IS itself the automation pattern for role design — it replaces manual, error-prone guessing of required authorizations with an evidence-based capture-and-import workflow. The nearest cloud parallel is generating a least-privilege IAM policy from CloudTrail/Access Advisor usage logs rather than hand-writing permissions; the underlying philosophy (derive access from observed behavior, not assumption) is identical.</p>
+<h2 id="architects-note-15">Architect's Note</h2>
+<p>Trace-derived roles are only as good as the traced session's completeness — if the traced user didn't exercise every edge case (error paths, less-common menu options) during the capture window, the resulting role will under-grant for those paths. This is the same coverage-gap risk as any behavior-derived least-privilege policy in cloud IAM, and should be flagged as a limitation, not treated as a guarantee of correctness.</p>
+<p><em>Source: ADM940 — “Using Traces to Maintain Role Menus and Authorizations”</em></p>
+<p><strong>MODULE 17</strong></p>
+<h1 id="transporting-authorization-components">Transporting Authorization Components</h1>
+<p><em>Moving user data, roles, profiles, and default values between clients and systems.</em></p>
+<p><strong>Key transactions:</strong> SCCL/SCCLN, SCC8/SCC8N, SCC9/SCC9N, PFCG, SM30 (PRGN_CUST), SUPC</p>
+<h2 id="concept-16">Concept</h2>
+<p>Four transportable components: user master records, roles, authorization profiles (transported WITH their role — standalone profile transport via SU02 is mentioned only for completeness, not recommended), and authorization default values (USOBX_C/USOBT_C).</p>
+<p>User master records move via client copy mechanisms: Local Client Copy (SCCL/SCCLN — same database, no network transport, schedule overnight as a background job to avoid inconsistency) or cross-system copy, either as a Client Transport (SCC8/SCC8N — OS-level file export) or a Remote Client Copy (SCC9/SCC9N — direct network copy). Critically, only the COMPLETE user master can be copied this way — not individual users; for selective user distribution, Central User Administration (Lesson 18) is required instead.</p>
+<p>Role transport behavior depends entirely on whether Central User Administration (CUA) is in use. WITHOUT CUA: roles CAN be transported with user assignments via a Customizing request (Role Maintenance → Utilities → Mass Transport); authorization profiles transport by default alongside roles unless explicitly suppressed via table PRGN_CUST entry PROFILE_TRANSPORT:=NO (which then requires a mass-generation step target-side via SUPC before any user comparison will work); user-assignment transport can be blocked with PRGN_CUST entry USER_REL_IMPORT:=NO, and importing WITH assignments completely REPLACES the target system's existing assignments for that role — a destructive operation if unexpected. WITH CUA: roles MUST be transported WITHOUT user assignments (USER_REL_IMPORT:=NO is mandatory), because assignments are centrally managed and distributed from the CUA central system — any transported assignment would be silently deleted on the next CUA distribution cycle anyway.</p>
+<p>Cross-release role exchange (when transport requests between differing release levels aren't possible) uses Role → Upload/Download in PFCG; download excludes generated profiles and user assignments, so an uploaded role typically needs re-editing and re-generation target-side.</p>
+<p>Authorization default values (USOBX_C/USOBT_C) transport as a complete replacement of the target system's settings — there is no selective/partial transport for these tables, so any target-side customizations not present in the source will be lost.</p>
+<h2 id="screen-click-through-16">Screen Click-Through</h2>
+<p><em>[SCREEN: Creating a transport request for a role, without user assignment]</em></p>
+<p><strong>PFCG</strong> Transport a single role's definition</p>
+<blockquote>
+<p><strong>1.</strong> Enter the role name, choose Transport Role (Ctrl+Shift+F9).</p>
+<p><strong>2.</strong> Select which objects to include (e.g., Generated Profiles of Single Roles), execute.</p>
+<p><strong>3.</strong> Choose Own Requests, then Create Request, enter a short description, save.</p>
+<p><strong>4.</strong> Select the newly created request, choose (F2), confirm — the role is now attached to that transport request, ready for release into the Transport Management System.</p>
+</blockquote>
+<h2 id="automation-scale-equivalent-16">Automation &amp; Scale Equivalent</h2>
+<p>Role transport via Customizing requests, moved through the standard SAP Transport Management System (STMS), IS the classic-ABAP equivalent of a CI/CD promotion pipeline — dev → QA → production, gated by the same transport-release mechanics covered in Module 6 (AppSec/DevSecOps) of the earlier BTP-focused study guide. For automating transport creation itself at scale, CTS+ (Change and Transport System, extended) supports scripted/API-driven transport creation, which is the practical automation layer above manual PFCG transport clicks.</p>
+<h2 id="architects-note-16">Architect's Note</h2>
+<p>The destructive replace-not-merge behavior of user-assignment transport (“entire assignment for the role in the target system is replaced”) is a genuine production incident risk if a transport is released without the USER_REL_IMPORT:=NO safeguard in a landscape that wasn't expecting it. Any transport governance runbook should make this an explicit, checked gate before release — not an assumption.</p>
+<p><em>Source: ADM940 — “Transporting Authorization Components”</em></p>
+<p><strong>MODULE 18</strong></p>
+<h1 id="working-with-the-central-user-administration">Working with the Central User Administration</h1>
+<p><em>One central client governing user data, role/profile assignment, and lock status across an entire system landscape.</em></p>
+<p><strong>Key transactions:</strong> SALE/BD54, SM59, BD64, SCUA, SCUM, SCUG, SU01</p>
+<h2 id="concept-17">Concept</h2>
+<p>Central User Administration (CUA) designates one “central system” (client) to manage user master data across multiple “child systems” (other clients/systems in the landscape), built on ALE (Application Link Enabling) — asynchronous, business-controlled message exchange between loosely linked SAP systems. Critically, CUA does NOT require every user to exist in every child system — child-system users don't need to exist in the central system either, by design.</p>
+<p>Four categories of data CUA can distribute: user master record data (address, logon data, defaults, parameters); role/profile ASSIGNMENT per child system (not the underlying authorization values, which remain locally maintained — different Customizing/release levels across child systems make centrally-owned authorization data impractical); the initial password (distributed encoded); and user lock status, including a CUA-specific “global lock” spanning all child systems, cancelable centrally or locally.</p>
+<p>Setup sequence: define every system (central + all children) as a named Logical System via transaction BD54; establish RFC connections between central and each child via SM59, named identically to the logical systems; define what data flows where via the ALE Distribution Model, created in transaction BD64 on the central system and generated out to each child; activate centrally via SCUA.</p>
+<p>Per-field control is set in SCUM (central system only), with five possible field attributes: Global (centrally-maintained only — read-only in child systems, auto-distributed on save), Default (a default value pushed once at user creation, then purely locally maintained thereafter with no return path), Redistribution (maintainable both centrally and in child systems — local changes flow back to center and then out to all other children), Local (child-system-only — central changes are never distributed for this field), Everywhere (changeable both centrally and locally, but WITHOUT redistribution on local change — explicitly reserved for user locks only, not general SU01 fields).</p>
+<p>Migrating pre-existing users into a newly-activated CUA landscape uses transaction SCUG, run once per child system. Based on matching user ID and name, each existing user is categorized as: New User (ID not yet in CUA — copied in directly), Identical User (ID and full name already match — copied in, with existing role/profile assignments from that system preserved), or Different User (ID matches but name differs — requires manual reconciliation: correct the name in whichever system is wrong, or if genuinely two different people share an ID, rename in the child system before copying).</p>
+<p>After CUA activation, SU01 in the central system grows a Systems tab (listing which child systems a user is distributed to) and adds a Systems column to the Roles and Profiles tabs, letting you assign different roles per child system from one screen; a Text Comparison button pulls role/profile names and descriptions from child systems into the central system's F4 value help, since those are still locally defined and maintained. For ongoing landscape health, report RSUSR_CUA_LANDSCAPE_CHECK (run only from the central system, also embedded in SCUA) audits RFC connectivity and distribution health across every child system.</p>
+<h2 id="screen-click-through-17">Screen Click-Through</h2>
+<p><em>[SCREEN: Setting up CUA and migrating an existing user]</em></p>
+<p><strong>BD54</strong> Define logical systems (central system names ALL systems; each child names only itself + the center)</p>
+<blockquote>
+<p><strong>1.</strong> IDoc Interface/ALE → Basic Settings → Logical Systems → Define Logical System — create an entry per system in the landscape.</p>
+</blockquote>
+<p><strong>SM59</strong> Create matching RFC connections (name = logical system name)</p>
+<blockquote>
+<p><strong>2.</strong> Central system: create one RFC destination to each child. Each child system: create one RFC destination back to the center.</p>
+</blockquote>
+<p><strong>BD64</strong> Build and generate the ALE distribution model (central system only)</p>
+<blockquote>
+<p><strong>3.</strong> Define the model, generate it out to every child system.</p>
+</blockquote>
+<p><strong>SCUA</strong> Activate CUA centrally</p>
+<p><strong>SCUM</strong> Set field attributes (Global / Default / Redistribution / Local / Everywhere) per SU01 field</p>
+<p><strong>SCUG</strong> Migrate existing users, once per child system</p>
+<blockquote>
+<p><strong>4.</strong> Review each user's classification (New / Identical / Different) and resolve any “Different User” conflicts before copying.</p>
+</blockquote>
+<h2 id="automation-scale-equivalent-17">Automation &amp; Scale Equivalent</h2>
+<p>CUA IS the built-in automation layer for user administration at landscape scale — it exists specifically to eliminate the alternative of manually replicating every user change across every system by hand. Its ALE-based distribution model is architecturally the same pattern as a modern identity-provisioning hub (like SAP IPS, or any SCIM-based provisioning engine) pushing user lifecycle events out to multiple downstream systems — CUA is the on-premise, pre-cloud ancestor of exactly that pattern, which is directly useful context when explaining IPS (Module covered in the BTP-focused guide) to someone coming from classic SAP administration.</p>
+<h2 id="architects-note-17">Architect's Note</h2>
+<p>This lesson is the natural closing bridge to the rest of the SAP Cloud Security Architect series: CUA's central-system-distributes-to-children model is structurally identical to how SAP Identity Provisioning Service (IPS) later generalized the same idea to cloud and hybrid landscapes. Understanding CUA deeply makes IPS's source/target framework immediately intuitive rather than a new concept to learn from scratch — explicitly make this connection when sequencing this module against the earlier BTP identity modules.</p>
+<p><em>Source: ADM940 — “Working with the Central User Administration”</em></p>
+<h1 id="module-1-summary-bridge-to-later-modules">Module 1 Summary &amp; Bridge to Later Modules</h1>
+<p>This module covered all 18 lessons of SAP's classic S/4HANA / Business Suite authorization concept course (ADM940), in original sequence: the business case for authorizations, the five-level object hierarchy, how and where checks are enforced, full SU01 mechanics, the S/4HANA Business User model, PFCG role-building (standard, Customizing, composite, derived roles), the subtleties of authorization maintenance status, installation/upgrade administration, system-wide access-control hardening, administrator separation-of-duties, troubleshooting and audit tooling, trace-driven role design, transport mechanics, and Central User Administration.</p>
+<div class="tablewrap"><table>
+
+<tbody>
+<tr class="odd">
+<td><p><strong>Where this connects to the rest of the SAP Cloud Security Architect track</strong></p>
+<ul>
+<li><p>The Business User Concept (Lesson 6) is the on-prem identity foundation that SAP Cloud Identity Services (IAS/IPS) federates against — revisit this lesson before deep-diving IAS trust configuration.</p></li>
+<li><p>Central User Administration (Lesson 18) is architecturally the direct ancestor of SAP Identity Provisioning Service's source/target distribution model — understanding CUA makes IPS intuitive rather than novel.</p></li>
+<li><p>The S_USER_* administrator-separation objects (Lesson 14) are the on-prem precedent for the CIEM/entitlement-governance principles covered in the BTP-focused Domain 4 (IAG) and Domain 8 (Cross-Cloud Capstone) material.</p></li>
+<li><p>Transport mechanics (Lesson 17) parallel the BTP cTMS / transport-gating material covered in the earlier DevSecOps domain — both are promotion pipelines with quality/security gates.</p></li>
+</ul></td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="whats-next">What's Next</h2>
+<p>The next modules in this series (built one at a time, per your direction) will cover:</p>
+<ul>
+<li><p>Module 2 — Architecting Security for SAP Business Technology Platform (20 lessons): cloud deployment models, shared responsibility, BTP account/identity/authorization reference architecture, hybrid connectivity, DevSecOps, and AI security.</p></li>
+<li><p>Module 3 — Managing Security and Administration in SAP Analytics Cloud (18 lessons): SAC administration, users/teams/roles, object and data-level security, SAML/custom authentication, and content lifecycle management.</p></li>
+</ul>
+</article></div></section>
+<footer class="site"><div class="wrap"><p><b>John Kayode-Abusi</b><br>Cybersecurity Engineering Practitioner | Security across AI, Cloud, Product, Platform, Infrastructure and ERP<br>linkedin.com/in/johnkayode-abusi &middot; YouTube: @SecureTechWithJKA</p><p>A dagger (&dagger;) marks a claim I could not fully confirm. Confirm it in your own tenant before presenting it as fact. Click paths, menu names and transaction codes change between releases. Learning notes, not SAP documentation.</p><p><a href="https://github.com/jkayodeabusi/sap-security-learning">Source on GitHub</a></p></div></footer>
+</body>
+</html>

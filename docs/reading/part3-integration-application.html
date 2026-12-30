@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Part 3: Integration and application security | SAP Security, End to End</title>
+<meta name="description" content="Part 3: Integration and application security">
+<meta name="author" content="John Kayode-Abusi">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../viewer.css">
+<style>:root{--accent:#3b39c9}</style>
+</head>
+<body>
+<header class="bar"><div class="wrap"><a class="brand" href="../index.html">SAP Security, End to End</a><nav aria-label="Pages"><a href="../index.html">Map</a><a href="../s4hana.html">S/4HANA</a><a href="../hana.html">HANA</a><a href="../btp.html">BTP</a><a href="../grc-iag.html">GRC + IAG</a><a href="../diagram.html">Diagram</a><a href="../library.html" aria-current="page">Library</a></nav></div></header>
+<div class="hero" style="padding:28px 0 18px"><div class="wrap"><p class="kicker"><a href="../library.html" style="color:inherit">Library</a> / Study material</p>
+<h1 style="font-size:clamp(26px,4vw,38px)">Part 3: Integration and application security</h1>
+<div class="btns"><a class="btn" href="https://github.com/jkayodeabusi/sap-security-learning/raw/main/study-material/Part3_Integration_Application_Security.docx">Download the .docx</a></div></div></div>
+<section><div class="wrap"><details class="toc"><summary>Contents (19 sections)</summary><ol><li><a href="#part-3-overview">Part 3 Overview</a></li><li><a href="#domain-integration-suite-security">Domain: Integration Suite Security</a></li><li><a href="#securing-integration-suite-iflows-apis-and-event-mesh">Securing Integration Suite: iFlows, APIs, and Event Mesh</a></li><li><a href="#concept">Concept</a></li><li><a href="#where-to-find-this-integration-suite-launchpad">Where to Find This — Integration Suite Launchpad</a></li><li><a href="#automation-tooling">Automation &amp;amp; Tooling</a></li><li><a href="#architects-note">Architect&#x27;s Note</a></li><li><a href="#domain-application-security-devsecops">Domain: Application Security &amp;amp; DevSecOps</a></li><li><a href="#application-security-sast-clean-core-and-transport-gates">Application Security: SAST, Clean Core, and Transport Gates</a></li><li><a href="#concept-1">Concept</a></li><li><a href="#where-to-find-this-sap-gui-and-adt">Where to Find This — SAP GUI and ADT</a></li><li><a href="#automation-tooling-1">Automation &amp;amp; Tooling</a></li><li><a href="#architects-note-1">Architect&#x27;s Note</a></li><li><a href="#sap-fiori-launchpad-security-catalogs-roles-and-spaces">SAP Fiori Launchpad Security: Catalogs, Roles, and Spaces</a></li><li><a href="#concept-2">Concept</a></li><li><a href="#where-to-find-this-sap-gui">Where to Find This — SAP GUI</a></li><li><a href="#automation-tooling-2">Automation &amp;amp; Tooling</a></li><li><a href="#architects-note-2">Architect&#x27;s Note</a></li><li><a href="#part-3-summary-whats-next">Part 3 Summary &amp;amp; What&#x27;s Next</a></li></ol></details><article class="reading"><p><strong>SAP BTP &amp; CLOUD SECURITY ARCHITECT</strong></p>
+<p><strong>CONSULTANT-READY LEARNING SERIES</strong></p>
+<p><em>Part 3 of 5 — Integration &amp; Application Security</em></p>
+<p>Securing every integration doorway, shipping clean code, and locking down the Fiori launchpad</p>
+<p>Prepared for</p>
+<p><strong>John Kayode-Abusi</strong></p>
+<p>Product Security Leader | Multi-Cloud, AI &amp; Data, Platform &amp; Software, Governance &amp; Assurance (GA)</p>
+
+<h1 id="part-3-overview">Part 3 Overview</h1>
+<p>Part 3 moves from who can access what to how the systems themselves talk to each other and stay secure as code moves through a pipeline. It covers Integration Suite — the connective tissue between S/4HANA, BTP, and everything outside the SAP landscape — application security tooling for custom code, and SAP Fiori launchpad security, which closes the second major gap identified against real job-market expectations.</p>
+<h1 id="domain-integration-suite-security">Domain: Integration Suite Security</h1>
+<p><strong>TOPIC 3.1</strong></p>
+<h1 id="securing-integration-suite-iflows-apis-and-event-mesh">Securing Integration Suite: iFlows, APIs, and Event Mesh</h1>
+<p><em>Every integration is a doorway into the landscape — this topic is about locking each one deliberately.</em></p>
+<p><strong>Key references:</strong> SAP Learning: Architecting Security for SAP BTP, Unit 4; Mentors Pool Integration Suite training material</p>
+<h2 id="concept">Concept</h2>
+<p>SAP Integration Suite isn't one product — it's a set of capabilities working together. Cloud Integration is where iFlows live and execute, the cloud-native successor to on-premise SAP PI/PO. API Management controls and secures APIs exposed to consumers. Event Mesh handles asynchronous, event-driven communication on a publish-subscribe model. All three are reachable through one unified launchpad.</p>
+<p>Every iFlow needs an explicit authentication decision at its sender adapter. Basic Authentication is the simplest option, suitable for trusted, service-to-service calls. For anything reached from a browser-based client, X-CSRF Token protection matters — without it, the endpoint is exposed to cross-site request forgery. OAuth client credentials is the right choice for genuine machine-to-machine integration with no human session involved. Getting this decision wrong — Basic Auth on a browser-facing endpoint, for instance — is one of the most common findings in a real SAP integration security review.</p>
+<p>API Management wraps every exposed API in a proxy, where policies — rate limiting, OAuth token validation, custom security rules — get enforced before a request ever reaches the backend. Event Mesh secures asynchronous traffic through queues and topics, with access rules configured per message client — each client gets its own credentials and scoped access, which is the actual segmentation boundary for event-driven communication.</p>
+<h2 id="where-to-find-this-integration-suite-launchpad">Where to Find This — Integration Suite Launchpad</h2>
+<p><strong>Design &gt; Integrations and APIs</strong> Build and configure iFlows inside packages</p>
+<p><strong>Monitor &gt; Manage Integration Content</strong> View deployed iFlows, status, and runtime endpoints</p>
+<p><strong>API Management &gt; API Portal</strong> Wrap exposed APIs in a proxy and attach policies</p>
+<blockquote>
+<p><strong>1.</strong> In Design, open or create a package, then build an iFlow with sender and receiver adapters.</p>
+<p><strong>2.</strong> On the sender adapter, choose the authentication method deliberately based on who or what is calling this endpoint — not by copying the last iFlow's pattern.</p>
+<p><strong>3.</strong> In API Management, wrap any exposed API in a proxy and attach rate limiting and OAuth validation policies before deployment.</p>
+<p><strong>4.</strong> In Event Mesh, create message clients with scoped credentials per consumer, rather than sharing one broad client across multiple integrations.</p>
+</blockquote>
+<h2 id="automation-tooling">Automation &amp; Tooling</h2>
+<p>Integration Suite content can be exported and imported as packages, giving you a promotion pipeline across dev, test, and production environments — this is the closest thing to infrastructure-as-code this domain offers, though it's package-based promotion rather than declarative configuration.</p>
+<h2 id="architects-note">Architect's Note</h2>
+<p>Security artifact and credential lifecycle management deserves its own explicit policy: every credential, certificate, and key used across an integration landscape needs a defined rotation schedule. A static, never-rotated key sitting in an iFlow's credential store is one of the most frequently cited findings in real SAP integration security assessments — don't let it become one of yours.</p>
+<h1 id="domain-application-security-devsecops">Domain: Application Security &amp; DevSecOps</h1>
+<p><strong>TOPIC 3.2</strong></p>
+<h1 id="application-security-sast-clean-core-and-transport-gates">Application Security: SAST, Clean Core, and Transport Gates</h1>
+<p><em>Catching vulnerable code before it ships, not after an incident review.</em></p>
+<p><strong>Key references:</strong> SAP Learning: Architecting Security for SAP BTP, Unit 6</p>
+<h2 id="concept-1">Concept</h2>
+<p>SAP's Secure Development and Operations Lifecycle treats security as continuous and automated at every stage — plan, develop, test, pre-release, release, and beyond — rather than a gate bolted on at the end. Two native tools operationalize this for ABAP: SAP Code Vulnerability Analyzer (CVA), which scans ABAP source for injection vulnerabilities, cross-site scripting, and other SAP-specific weaknesses, and ABAP Test Cockpit (ATC), SAP's built-in static analysis engine, which performs coding-standard, runtime-error, performance, and security checks together, configured through check variants that combine CVA rules with standard Code Inspector checks.</p>
+<p>The genuinely consequential moment is at transport release: ATC can run automatically as a quality gate between development and the next system in the landscape, and if critical findings are present, the transport can be configured to block outright rather than merely warn. A gate that only runs in a scheduled nightly job catches problems after code has already moved forward — a gate wired into the release action itself is what actually prevents vulnerable code from advancing.</p>
+<p>Clean Core is the architectural discipline underneath all of this: keep the S/4HANA core unmodified, and push custom logic to side-by-side extensions on BTP instead. This directly changes the risk calculus of any given piece of custom code — Key User and Classic extensibility carry a smaller blast radius than Developer or Side-by-Side extensibility, and security review intensity should scale accordingly.</p>
+<h2 id="where-to-find-this-sap-gui-and-adt">Where to Find This — SAP GUI and ADT</h2>
+<p><strong>ATC (transaction)</strong> Configure check variants, review findings by severity, manage exemptions</p>
+<p><strong>Transport Organizer</strong> Release dialog with the ATC Q-Gate check enforced at release</p>
+<blockquote>
+<p><strong>1.</strong> In ATC, configure a check variant that includes CVA checks alongside standard Code Inspector rules.</p>
+<p><strong>2.</strong> Run the variant against a target package; review findings sorted by severity, drilling into the exact flagged line of code.</p>
+<p><strong>3.</strong> For a genuine false positive or accepted risk, submit a formal exemption request rather than silently suppressing the finding — exemptions should go through their own approval workflow.</p>
+<p><strong>4.</strong> Configure the transport release dialog so critical ATC findings block release outright, not just log a warning.</p>
+</blockquote>
+<h2 id="automation-tooling-1">Automation &amp; Tooling</h2>
+<p>CVA and ATC integrate directly into CI/CD as automated quality gates — this is genuinely scriptable, not console-only. For CAP applications built on Node.js, there is no SAP-native equivalent; use standard JavaScript security tooling such as SonarQube or ESLint with security-focused plugins instead, and say so plainly to any stakeholder who assumes SAP-native tooling covers CAP the same way it covers ABAP.</p>
+<h2 id="architects-note-1">Architect's Note</h2>
+<p>The single most common real-world failure here is deploying ATC in log-only mode indefinitely: teams turn scanning on, get overwhelmed by the initial flood of findings, and never flip the switch to actually enforce blocking. Set a realistic remediation timeline up front and commit to a specific enforcement date — a scanner nobody obeys provides no real security benefit, only the appearance of one.</p>
+<p><strong>TOPIC 3.3</strong></p>
+<h1 id="sap-fiori-launchpad-security-catalogs-roles-and-spaces">SAP Fiori Launchpad Security: Catalogs, Roles, and Spaces</h1>
+<p><em>The launchpad content model most cloud-focused SAP security training skips entirely — and one of the most frequently named gaps in real job postings.</em></p>
+<p><strong>Key references:</strong> SAP Learning: Exploring the Authorization Concept for SAP Fiori on SAP S/4HANA</p>
+<h2 id="concept-2">Concept</h2>
+<p>Fiori security is built on a layered content model. A technical catalog contains the full set of tiles and target mappings a system makes available. A business catalog is a curated subset of that technical catalog, scoped to reflect what one specific business role actually needs — the business catalog is what actually gets assigned to users, not the technical catalog directly.</p>
+<p>Business catalogs and business roles are managed through two tools: the SAP Fiori Launchpad Content Manager and the SAP Fiori Launchpad Designer. To access the Content Manager, an administrator needs the authorization role SAP_FLP_ADMIN. The Content Manager lets you browse existing launchpad content and build business catalogs from it, and distinguishes between two change scopes: system-wide changes are stored in the configuration scope, while client-specific changes are stored in the customizing scope — an important distinction when you're troubleshooting why a change appears in one client but not another.</p>
+<p>Business roles for Fiori content are created the same way any PFCG role is created — the difference is that a Fiori-enabled role's menu is built from assigned business catalogs rather than individual transaction codes, and its groups (or, in the newer Spaces and Pages model, its Spaces and Pages) determine how those catalog tiles are actually laid out for the end user. This is precisely the point where Fiori authorization meets the classic ABAP authorization model from Part 1 — the underlying OData services and CDS views that Fiori apps call are still governed by conventional authorization objects and SU24 default values, checked the same way any other ABAP authorization check is.</p>
+<h2 id="where-to-find-this-sap-gui">Where to Find This — SAP GUI</h2>
+<p><strong>/n/ui2/flpcm_cust</strong> Fiori Launchpad Content Manager (customizing scope) — the primary tool for building business catalogs</p>
+<p><strong>/n/ui2/flpd_cust</strong> Fiori Launchpad Designer (customizing scope) — the classic tile/target-mapping editor</p>
+<p><strong>PFCG</strong> Business role creation, assigning business catalogs and Spaces/Pages to the role menu</p>
+<blockquote>
+<p><strong>1.</strong> In the Launchpad Content Manager, ensure the Catalogs tab is selected, then create a new business catalog with a clear ID and title (e.g., a catalog for a specific business role like Financial Accounting).</p>
+<p><strong>2.</strong> Add or reference tiles and target mappings from the relevant technical catalog into your new business catalog — you're curating a subset, not building from nothing.</p>
+<p><strong>3.</strong> In PFCG, create or edit a business role and assign the business catalog to its menu; assign Spaces and Pages (or groups, in the classic model) to control layout.</p>
+<p><strong>4.</strong> Assign the finished role to a test user and verify in the actual Fiori launchpad that only the intended tiles appear — then use the Authorization Trace to confirm no missing authorizations are silently blocking a tile's underlying OData call.</p>
+</blockquote>
+<h2 id="automation-tooling-2">Automation &amp; Tooling</h2>
+<p>Fiori launchpad content management is console and transport-based, the same as classic PFCG role design — there is no infrastructure-as-code path for catalog or business role definition. Content moves between systems through standard transport requests, same as any other ABAP Customizing or Workbench object.</p>
+<h2 id="architects-note-2">Architect's Note</h2>
+<p>Treating Fiori security as 'just another UI concern' is the mistake that creates the real gap here. A business catalog is an authorization artifact, not a cosmetic one — curating it carelessly, or copying an overly broad technical catalog wholesale into a business role, silently reintroduces exactly the over-provisioning problem the rest of this series exists to prevent. Review Fiori business catalogs with the same rigor you'd apply to a PFCG role's authorization objects, because functionally, that's what they are.</p>
+<h1 id="part-3-summary-whats-next">Part 3 Summary &amp; What's Next</h1>
+<p>Part 3 covered Integration Suite security end to end, ABAP application security tooling and the Clean Core discipline that shapes real risk, and SAP Fiori launchpad security — business catalogs, business roles, and the point where Fiori authorization meets the classic authorization model from Part 1.</p>
+<div class="tablewrap"><table>
+
+<tbody>
+<tr class="odd">
+<td><p><strong>Coming in Part 4 — Data, Analytics &amp; AI Security</strong></p>
+<ul>
+<li><p>HANA Cloud data masking and anonymization: Data Access Control vs. Model Data Privacy</p></li>
+<li><p>SAP Analytics Cloud security: users, teams, roles, and object-level content security</p></li>
+<li><p>AI Core, Joule, and Generative AI Hub: resource group isolation, grounding strategy, and the OWASP Top 10 for LLMs applied to SAP</p></li>
+<li><p>SAP Business Data Cloud and SAP Databricks: the newest layer sitting above HANA Cloud and DataSphere</p></li>
+</ul></td>
+</tr>
+</tbody>
+</table></div>
+</article></div></section>
+<footer class="site"><div class="wrap"><p><b>John Kayode-Abusi</b><br>Cybersecurity Engineering Practitioner | Security across AI, Cloud, Product, Platform, Infrastructure and ERP<br>linkedin.com/in/johnkayode-abusi &middot; YouTube: @SecureTechWithJKA</p><p>A dagger (&dagger;) marks a claim I could not fully confirm. Confirm it in your own tenant before presenting it as fact. Click paths, menu names and transaction codes change between releases. Learning notes, not SAP documentation.</p><p><a href="https://github.com/jkayodeabusi/sap-security-learning">Source on GitHub</a></p></div></footer>
+</body>
+</html>

@@ -1,0 +1,164 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Part 5: Cross-cloud capstone and consultant readiness | SAP Security, End to End</title>
+<meta name="description" content="Part 5: Cross-cloud capstone and consultant readiness">
+<meta name="author" content="John Kayode-Abusi">
+<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="../viewer.css">
+<style>:root{--accent:#3b39c9}</style>
+</head>
+<body>
+<header class="bar"><div class="wrap"><a class="brand" href="../index.html">SAP Security, End to End</a><nav aria-label="Pages"><a href="../index.html">Map</a><a href="../s4hana.html">S/4HANA</a><a href="../hana.html">HANA</a><a href="../btp.html">BTP</a><a href="../grc-iag.html">GRC + IAG</a><a href="../diagram.html">Diagram</a><a href="../library.html" aria-current="page">Library</a></nav></div></header>
+<div class="hero" style="padding:28px 0 18px"><div class="wrap"><p class="kicker"><a href="../library.html" style="color:inherit">Library</a> / Study material</p>
+<h1 style="font-size:clamp(26px,4vw,38px)">Part 5: Cross-cloud capstone and consultant readiness</h1>
+<div class="btns"><a class="btn" href="https://github.com/jkayodeabusi/sap-security-learning/raw/main/study-material/Part5_CrossCloud_Capstone_Consultant_Readiness.docx">Download the .docx</a></div></div></div>
+<section><div class="wrap"><details class="toc"><summary>Contents (17 sections)</summary><ol><li><a href="#part-5-overview">Part 5 Overview</a></li><li><a href="#domain-cross-cloud-capstone">Domain: Cross-Cloud Capstone</a></li><li><a href="#rise-with-sap-the-shared-responsibility-line">RISE with SAP: The Shared Responsibility Line</a></li><li><a href="#concept">Concept</a></li><li><a href="#where-to-find-this">Where to Find This</a></li><li><a href="#automation-tooling">Automation &amp;amp; Tooling</a></li><li><a href="#architects-note">Architect&#x27;s Note</a></li><li><a href="#sap-identity-vs.-aws-azure-and-gcp-a-direct-comparison">SAP Identity vs. AWS, Azure, and GCP: A Direct Comparison</a></li><li><a href="#concept-1">Concept</a></li><li><a href="#where-to-find-this-1">Where to Find This</a></li><li><a href="#automation-tooling-1">Automation &amp;amp; Tooling</a></li><li><a href="#architects-note-1">Architect&#x27;s Note</a></li><li><a href="#consultant-readiness">Consultant Readiness</a></li><li><a href="#consultant-readiness-scenario-practice">Consultant Readiness: Scenario Practice</a></li><li><a href="#concept-2">Concept</a></li><li><a href="#architects-note-2">Architect&#x27;s Note</a></li><li><a href="#series-summary">Series Summary</a></li></ol></details><article class="reading"><p><strong>SAP BTP &amp; CLOUD SECURITY ARCHITECT</strong></p>
+<p><strong>CONSULTANT-READY LEARNING SERIES</strong></p>
+<p><em>Part 5 of 5 — Cross-Cloud Capstone &amp; Consultant Readiness</em></p>
+<p>Where SAP meets AWS, Azure, and GCP — and how to demonstrate all five parts in a real interview</p>
+<p>Prepared for</p>
+<p><strong>John Kayode-Abusi</strong></p>
+<p>Product Security Leader | Multi-Cloud, AI &amp; Data, Platform &amp; Software, Governance &amp; Assurance (GA)</p>
+
+<h1 id="part-5-overview">Part 5 Overview</h1>
+<p>Every prior part in this series treated SAP as the whole landscape. It never is. RISE with SAP runs on top of a hyperscaler — AWS, Azure, or Google Cloud — which means every SAP Cloud Security Architect is, whether they realize it or not, also operating inside whichever hyperscaler's infrastructure SAP negotiated on their behalf. This closing part makes that relationship explicit, and closes the series with consultant-readiness material grounded in real interview and job-market expectations.</p>
+<h1 id="domain-cross-cloud-capstone">Domain: Cross-Cloud Capstone</h1>
+<p><strong>TOPIC 5.1</strong></p>
+<h1 id="rise-with-sap-the-shared-responsibility-line">RISE with SAP: The Shared Responsibility Line</h1>
+<p><em>Who's actually accountable when the hyperscaler underneath RISE has an incident.</em></p>
+<p><strong>Key references:</strong> This session's prior research; SAP RISE documentation</p>
+<h2 id="concept">Concept</h2>
+<p>RISE with SAP bundles infrastructure, SAP's own technical managed services, software, and support under a single SAP contract and SLA — what SAP calls the 'one hand to shake' model. But that single contract does not mean SAP owns every layer of security. The shared responsibility split runs like this: SAP, acting as prime contractor, handles 'Security of the Cloud' — patching the hyperscaler's operating system and database layer. The customer retains 'Security in the Cloud' — application-level security, data protection, user access, and role management, regardless of which hyperscaler sits underneath the contract.</p>
+<p>This creates what's increasingly called the assurance gap: organizations sign one RISE contract and assume SAP handles everything, when in reality, every domain covered across all five parts of this series — platform account structure, identity, governance, integration, application security, and data/AI security — remains squarely the customer's responsibility. Hyperscaler choice isn't purely an infrastructure decision either: BTP's regional service coverage genuinely varies by hyperscaler, often narrower on AWS and GCP than on Azure for specific services in specific regions. Validate actual service availability against the specific hyperscaler in the contract; never assume parity across all three.</p>
+<h2 id="where-to-find-this">Where to Find This</h2>
+<p>This is a documentation and contractual review exercise, not a console configuration task. Obtain the official SAP Roles and Responsibilities document specific to the RISE contract in question, and walk through it line by line against the domains covered in this series.</p>
+<h2 id="automation-tooling">Automation &amp; Tooling</h2>
+<p>Not directly applicable — but the practical translation matters: everything on the customer's side of this line is exactly the set of controls that belongs in your own security program, your own IaC pipelines, and your own audit evidence. RISE will never automate your side of the line for you.</p>
+<h2 id="architects-note">Architect's Note</h2>
+<p>The assurance gap is not theoretical — it's the most common finding in a real security review conducted roughly a year after a RISE go-live, once an organization finally does a proper post-implementation assessment. Get the official Roles and Responsibilities document on day one of any RISE engagement, not as an afterthought once a gap has already been discovered the hard way.</p>
+<p><strong>TOPIC 5.2</strong></p>
+<h1 id="sap-identity-vs.-aws-azure-and-gcp-a-direct-comparison">SAP Identity vs. AWS, Azure, and GCP: A Direct Comparison</h1>
+<p><em>Translating everything in this series into language the rest of the cloud security world already speaks.</em></p>
+<p><strong>Key references:</strong> This session's prior research</p>
+<h2 id="concept-1">Concept</h2>
+<p>Every concept covered across Parts 1 through 4 has a direct equivalent in the native cloud world — different vendor terminology, same underlying architecture problem. Building fluency in this translation is what actually distinguishes a 'SAP Security Architect' from a 'Cloud Security Architect with real SAP depth,' and it's the single most valuable skill this series can leave you with.</p>
+<div class="tablewrap"><table>
+
+<thead>
+<tr class="header">
+<th><strong>Concept</strong></th>
+<th><strong>SAP</strong></th>
+<th><strong>AWS</strong></th>
+<th><strong>Azure</strong></th>
+<th><strong>GCP</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>Platform-level identity</td>
+<td>Platform UAA / account role collections</td>
+<td>IAM</td>
+<td>Entra ID (platform)</td>
+<td>Cloud IAM</td>
+</tr>
+<tr class="even">
+<td>Application-level authorization</td>
+<td>XSUAA + role collections</td>
+<td>Cognito</td>
+<td>Entra ID App Roles</td>
+<td>Identity Platform</td>
+</tr>
+<tr class="odd">
+<td>Federated identity provider</td>
+<td>SAP IAS</td>
+<td>IAM Identity Center</td>
+<td>Entra ID Federation</td>
+<td>Workforce Identity Federation</td>
+</tr>
+<tr class="even">
+<td>User provisioning</td>
+<td>SAP IPS</td>
+<td>SCIM</td>
+<td>Entra ID Provisioning</td>
+<td>Cloud Identity</td>
+</tr>
+<tr class="odd">
+<td>Entitlement governance</td>
+<td>IAG / GRC Access Control</td>
+<td>IAM Access Analyzer</td>
+<td>Entra ID Governance</td>
+<td>Policy Intelligence</td>
+</tr>
+</tbody>
+</table></div>
+<h2 id="where-to-find-this-1">Where to Find This</h2>
+<p>This comparison is a reference artifact you build and keep current for your own consulting practice — not a single console. Update it as each cloud's native tooling evolves; all four vendors iterate their identity and governance offerings regularly.</p>
+<h2 id="automation-tooling-1">Automation &amp; Tooling</h2>
+<p>Not applicable at the comparison level — but each individual native tool listed does have its own IaC ecosystem (Terraform providers exist for all four platforms), and a genuinely cross-cloud architect should be comfortable reading and writing infrastructure code against at least SAP BTP and one hyperscaler natively.</p>
+<h2 id="architects-note-1">Architect's Note</h2>
+<p>Position SAP IAG and GRC Access Control explicitly as your organization's SAP-specific entry in a broader CIEM — Cloud Infrastructure Entitlement Management — strategy that spans every cloud in the landscape, not as a separate, siloed concern. The goal was never one governance tool across every cloud; it's a coherent governance strategy across all of them, with the right tool doing the right job in each one.</p>
+<h1 id="consultant-readiness">Consultant Readiness</h1>
+<p><strong>TOPIC 5.3</strong></p>
+<h1 id="consultant-readiness-scenario-practice">Consultant Readiness: Scenario Practice</h1>
+<p><em>How the eight domains actually get tested in a real interview or client engagement.</em></p>
+<p><strong>Key references:</strong> Synthesis of Parts 1–5</p>
+<h2 id="concept-2">Concept</h2>
+<p>Real SAP Security Architect and GRC Consultant interviews rarely ask isolated trivia — they present a scenario and ask you to reason through it, the same way a real engagement would unfold. The scenarios below are structured the way an actual interview panel or client conversation tends to run, drawing on every domain covered across this series.</p>
+<h3 id="practice-scenario-1-platform-identity">Practice Scenario 1 — Platform &amp; Identity</h3>
+<p>“A client is standing up their first BTP landscape for a new S/4HANA Cloud implementation. They ask you to recommend an account model. What questions do you ask before recommending one, and why?”</p>
+<p>A strong answer references the account model patterns from Part 1 — development-stage-based, data/API-separated, functional-area-based — and explicitly ties the recommendation to the client's actual team structure, compliance requirements, and CI/CD maturity, rather than defaulting to a single 'best practice' pattern without qualification.</p>
+<h3 id="practice-scenario-2-governance">Practice Scenario 2 — Governance</h3>
+<p>“Your client has both an on-premise S/4HANA system and a growing BTP footprint. Their audit team asks whether they need SAP GRC Access Control, SAP Cloud IAG, or both. How do you answer?”</p>
+<p>A strong answer draws the exact boundary covered in Part 2: GRC Access Control for the on-premise core's segregation-of-duties risk, IAG for cloud and hybrid entitlements, and the IAG Bridge as the connective mechanism — never positioning one as simply replacing the other.</p>
+<h3 id="practice-scenario-3-application-security">Practice Scenario 3 — Application Security</h3>
+<p>“A developer asks why their CAP application isn't covered by the same SAST tooling as the ABAP side of the landscape. What do you tell them?”</p>
+<p>A strong answer states plainly, per Part 3, that SAP's native CVA and ATC tooling is ABAP-specific, and that CAP applications need standard JavaScript security tooling like SonarQube or ESLint with security plugins instead — an honest answer, not a deflection.</p>
+<h3 id="practice-scenario-4-data-ai">Practice Scenario 4 — Data &amp; AI</h3>
+<p>“Leadership wants to roll out Joule to the customer service team as quickly as possible. What do you push back on, and why?”</p>
+<p>A strong answer insists on sequencing, per Part 4: confirm Data Access Control, Model Data Privacy, and appropriate HANA masking are already correctly configured on every data source Joule will touch, before Joule itself goes live — because Joule inherits whatever gap already exists rather than creating new discipline on its own.</p>
+<h3 id="practice-scenario-5-cross-cloud">Practice Scenario 5 — Cross-Cloud</h3>
+<p>“The board asks: if our RISE contract runs on Azure and Azure has a major incident, is that SAP's problem or ours?”</p>
+<p>A strong answer states the shared responsibility split precisely, per Part 5: SAP owns Security of the Cloud (infrastructure patching), the customer owns Security in the Cloud (application, data, and access controls) — regardless of hyperscaler, and regardless of the fact that RISE presents as a single contract.</p>
+<h2 id="architects-note-2">Architect's Note</h2>
+<p>The common thread across every scenario above is the same: a strong answer never picks a single tool or single right answer in isolation — it reasons about tradeoffs, sequencing, and organizational context, the same discipline threaded through every topic in this series. That is, in the end, the actual difference between an administrator who can operate SAP's security tools and an architect who can be trusted to design a program around them.</p>
+<h1 id="series-summary">Series Summary</h1>
+<p>This five-part series covered all eight functional domains of SAP BTP and Cloud Security architecture, built fresh from official SAP Learning content, SAP's own product and architecture documentation, and current job-market research — not reorganized from any single prior document, and explicitly closing the two gaps a real benchmark against job-market expectations identified: SAP GRC Access Control and SAP Fiori launchpad security.</p>
+<div class="tablewrap"><table>
+
+<thead>
+<tr class="header">
+<th><strong>Part</strong></th>
+<th><strong>Domains Covered</strong></th>
+</tr>
+</thead>
+<tbody>
+<tr class="odd">
+<td>1</td>
+<td>Platform &amp; Account Model; Identity &amp; Access Management</td>
+</tr>
+<tr class="even">
+<td>2</td>
+<td>Cloud Identity Services (IAS/IPS); Identity Access Governance (Cloud IAG + on-prem GRC Access Control)</td>
+</tr>
+<tr class="odd">
+<td>3</td>
+<td>Integration Suite Security; AppSec &amp; DevSecOps (incl. Fiori authorization)</td>
+</tr>
+<tr class="even">
+<td>4</td>
+<td>Data &amp; AI Security (HANA, SAP Analytics Cloud, AI Core, Joule, Business Data Cloud)</td>
+</tr>
+<tr class="odd">
+<td>5</td>
+<td>Cross-Cloud Capstone; Consultant Readiness</td>
+</tr>
+</tbody>
+</table></div>
+<p>This series is complete. Where you take it next — hands-on lab work against a trial or sandbox environment, a portfolio project built around one specific domain, or deeper research into any single topic — is entirely your call.</p>
+</article></div></section>
+<footer class="site"><div class="wrap"><p><b>John Kayode-Abusi</b><br>Cybersecurity Engineering Practitioner | Security across AI, Cloud, Product, Platform, Infrastructure and ERP<br>linkedin.com/in/johnkayode-abusi &middot; YouTube: @SecureTechWithJKA</p><p>A dagger (&dagger;) marks a claim I could not fully confirm. Confirm it in your own tenant before presenting it as fact. Click paths, menu names and transaction codes change between releases. Learning notes, not SAP documentation.</p><p><a href="https://github.com/jkayodeabusi/sap-security-learning">Source on GitHub</a></p></div></footer>
+</body>
+</html>
