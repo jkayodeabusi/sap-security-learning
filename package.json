@@ -1,0 +1,20 @@
+{
+  "name": "sap-security-learning",
+  "version": "1.0.0",
+  "private": true,
+  "description": "SAP security end to end: S/4HANA, HANA, BTP and GRC/IAG. Decks, diagrams and learning notes.",
+  "author": "John Kayode-Abusi",
+  "scripts": {
+    "icons": "node src/decks/icons.js",
+    "build:hana": "node src/decks/build_hana.js",
+    "build:btp": "node src/decks/build_btp.js",
+    "build": "npm run icons && npm run build:hana && npm run build:btp"
+  },
+  "dependencies": {
+    "pptxgenjs": "^3.12.0",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "react-icons": "^5.3.0",
+    "sharp": "^0.33.5"
+  }
+}

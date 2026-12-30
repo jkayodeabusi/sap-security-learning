@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SAP Security, End to End</title>
+<meta name="description" content="Learning notes on SAP security across S/4HANA, HANA, BTP, GRC and IAG, with a data flow diagram.">
+<meta name="author" content="John Kayode-Abusi">
+<link rel="stylesheet" href="style.css">
+<style>:root{--accent:#3b39c9}</style>
+</head>
+<body>
+<header class="bar"><div class="wrap"><a class="brand" href="index.html">SAP Security, End to End</a><nav aria-label="Pages"><a href="index.html" aria-current="page">Map</a><a href="s4hana.html">S/4HANA</a><a href="hana.html">HANA</a><a href="btp.html">BTP</a><a href="grc-iag.html">GRC + IAG</a><a href="diagram.html">Diagram</a></nav></div></header>
+<div class="hero"><div class="wrap"><p class="kicker">SAP security &middot; end to end</p><h1>Connecting SAP security across BTP, S/4HANA, HANA, GRC and IAG</h1>
+<p class="lead">How I am learning it, one data flow diagram at a time. Four layers, one request: a visual, annotated pipeline for each layer, the tools and entry points, what a security consultant delivers, and how each layer ties to the others.</p>
+<div class="btns"><a class="btn solid" href="diagram.html">See the diagram</a><a class="btn" href="https://github.com/jkayodeabusi/sap-security-learning">Source on GitHub</a></div></div></div>
+<section><div class="wrap"><h2>The four layers</h2><p class="sub">S/4HANA sits above its embedded HANA database. BTP sits beside S/4HANA, not below HANA, and has its own SAP HANA Cloud, so there are two HANA instances with two admin models. Identity (SAP Cloud Identity Services: IAS signs in, IPS provisions) runs across S/4HANA and BTP. Governance (GRC Access Control on-premise, SAP IAG on BTP) sits across all of it.</p>
+<div class="layer-cards"><a class="layer-card" style="--c:#3b39c9" href="s4hana.html"><h3>S/4HANA</h3><p>The business system. Seven jobs: who may do what, how they connect, hardening, logging, data protection, code safety, patching.</p><span class="go">Open the page &rarr;</span></a><a class="layer-card" style="--c:#0a7c86" href="hana.html"><h3>HANA DB</h3><p>The database. Account, Role, Privilege, Object, Evidence. The database sees one technical user from S/4HANA.</p><span class="go">Open the page &rarr;</span></a><a class="layer-card" style="--c:#c2410c" href="btp.html"><h3>BTP</h3><p>The platform. Tenant, Identity, Role, Connect, Evidence. Three environments, three role models.</p><span class="go">Open the page &rarr;</span></a><a class="layer-card" style="--c:#15803d" href="grc-iag.html"><h3>GRC + IAG</h3><p>The governance layer. Rules, Analyze, Request, Emergency, Review. Access Control on-premise, IAG in the cloud.</p><span class="go">Open the page &rarr;</span></a></div></div></section>
+<section><div class="wrap"><h2>The map</h2><div class="map"><a href="diagram.html"><img src="assets/SAP_End_to_End_Security_DFD.png" width="2000" height="1660" alt="Data flow diagram of the four SAP security layers and their flows."></a></div>
+<p class="pipe-note"><a href="diagram.html">Open the diagram with the legend for all flows F1 to F19.</a></p></div></section>
+<section><div class="wrap"><h2>How to read the pipelines</h2><p class="sub">HANA, BTP and GRC/IAG each use a five-stage pipeline. When access or governance is wrong, name the stage that failed, then fix it there. S/4HANA uses seven jobs instead.</p>
+<div class="tablewrap"><table><thead><tr><th>Layer</th><th>Stage 1</th><th>Stage 2</th><th>Stage 3</th><th>Stage 4</th><th>Stage 5</th></tr></thead><tbody>
+<tr><td>HANA DB</td><td>Account</td><td>Role</td><td>Privilege</td><td>Object</td><td>Evidence</td></tr>
+<tr><td>BTP</td><td>Tenant</td><td>Identity</td><td>Role</td><td>Connect</td><td>Evidence</td></tr>
+<tr><td>GRC + IAG</td><td>Rules</td><td>Analyze</td><td>Request</td><td>Emergency</td><td>Review</td></tr></tbody></table></div></div></section>
+<section><div class="wrap"><h2>Decks, scripts and notes</h2><p class="sub">Everything on these pages is built from the decks. They are in the repository, with speaker notes.</p>
+<ul><li><a href="https://github.com/jkayodeabusi/sap-security-learning/tree/main/decks">Decks</a>: the four layer decks (PPTX and PDF), the fundamentals deck, and an archive of earlier editions.</li>
+<li><a href="https://github.com/jkayodeabusi/sap-security-learning/tree/main/writing">Writing</a>: article drafts and YouTube series scripts.</li>
+<li><a href="https://github.com/jkayodeabusi/sap-security-learning/tree/main/study-material">Study material</a>: modules, labs and the study guide.</li>
+<li><a href="https://github.com/jkayodeabusi/sap-security-learning/tree/main/src">Source</a>: the code that builds the decks, the diagram, the cover and this site.</li></ul></div></section>
+<footer class="site"><div class="wrap"><p><b>John Kayode-Abusi</b><br>Cybersecurity Engineering Practitioner | Security across AI, Cloud, Product, Platform, Infrastructure and ERP<br>linkedin.com/in/johnkayode-abusi &middot; YouTube: @SecureTechWithJKA</p><p>A dagger (&dagger;) marks a claim I could not fully confirm. Confirm it in your own tenant before presenting it as fact. Click paths, menu names and transaction codes change between releases. Learning notes, not SAP documentation.</p><p><a href="https://github.com/jkayodeabusi/sap-security-learning">Source on GitHub</a></p></div></footer>
+</body>
+</html>

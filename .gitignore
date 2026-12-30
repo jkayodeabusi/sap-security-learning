@@ -1,0 +1,8 @@
+node_modules/
+src/decks/icons/
+__pycache__/
+*.pyc
+.DS_Store
+# personal photo used only for the local cover build
+portrait.png
+*.tmp
