@@ -17,10 +17,10 @@ Click a link and it opens as a web page. No download, no install. Original Power
 
 ## Decks (slide viewer with speaker notes)
 
-- [Security in S/4HANA, end to end](https://jkayodeabusi.github.io/sap-security-learning/decks/s4hana-security.html) · 16 slides
+- [Security in S/4HANA, end to end](https://jkayodeabusi.github.io/sap-security-learning/decks/s4hana-security.html) · 25 slides
 - [SAP HANA security, end to end](https://jkayodeabusi.github.io/sap-security-learning/decks/hana-security.html) · 19 slides
 - [SAP BTP security, end to end](https://jkayodeabusi.github.io/sap-security-learning/decks/btp-security.html) · 20 slides
-- [SAP GRC and IAG, end to end](https://jkayodeabusi.github.io/sap-security-learning/decks/grc-iag-security.html) · 21 slides
+- [SAP GRC and IAG, end to end](https://jkayodeabusi.github.io/sap-security-learning/decks/grc-iag-security.html) · 22 slides
 - [SAP security fundamentals](https://jkayodeabusi.github.io/sap-security-learning/decks/fundamentals.html) · 40 slides
 - [SAP BTP security: 10-step path (earlier edition)](https://jkayodeabusi.github.io/sap-security-learning/decks/archive-btp-10-step.html) · 14 slides · archive
 - [Cloud security architect series opener (earlier edition)](https://jkayodeabusi.github.io/sap-security-learning/decks/archive-series-opener.html) · 11 slides · archive

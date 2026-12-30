@@ -8,7 +8,8 @@
     "icons": "node src/decks/icons.js",
     "build:hana": "node src/decks/build_hana.js",
     "build:btp": "node src/decks/build_btp.js",
-    "build": "npm run icons && npm run build:hana && npm run build:btp"
+    "build": "npm run build:hana && npm run build:btp && npm run build:s4",
+    "build:s4": "node src/decks/build_s4.js"
   },
   "dependencies": {
     "pptxgenjs": "^3.12.0",

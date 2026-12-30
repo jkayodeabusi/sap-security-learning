@@ -233,8 +233,7 @@ def grc_page():
 def s4_page():
     L = C.S4
     body = f'''<div class="hero"><div class="wrap"><p class="kicker">{e(L["kicker"])}</p><h1>{e(L["title"])}</h1>
-<p class="lead">{e(L["lead"])}</p>{deck_buttons(L)}</div></div>
-<section><div class="wrap"><div class="callout" style="--c:var(--s3);--t:#fff7dc"><b>{e(L["note"][0])}.</b> {e(L["note"][1])}</div></div></section>'''
+<p class="lead">{e(L["lead"])}</p>{deck_buttons(L)}</div></div>'''
     li = []
     for j in L["jobs"]:
         n = j["n"]
@@ -250,11 +249,16 @@ def s4_page():
 <aside class="rail"><div class="of">JOB {n} OF 7</div><h2>{e(j["q"])}</h2><div class="lab">THE BUSINESS PROBLEM</div><p>{e(j["problem"])}</p>
 <div class="lab">FRONT DOORS</div><p>{e(j["door"])}</p></aside>
 <div><h3 style="color:var(--c)">{e(j["group"])}</h3><div class="cards">{cards}</div></div></div></div></section>'''
-    body += f'<section><div class="wrap"><h2>How S/4HANA ties to the other layers</h2><div class="grid4" style="grid-template-columns:repeat(auto-fit,minmax(280px,1fr))">'
-    body += ('<div class="panel" style="--c:var(--s2)"><h3>HANA</h3><ul><li>People are controlled in ABAP. The database sees one technical user, typically SAPHANADB.</li><li>A direct database account skips PFCG and CDS access controls. Review it.</li></ul><p><a href="hana.html">Read the HANA page &rarr;</a></p></div>'
-             '<div class="panel" style="--c:var(--s3)"><h3>BTP</h3><ul><li>BTP checks the person in the app. S/4HANA checks whoever arrives.</li><li>Avoid shared technical users on destinations.</li></ul><p><a href="btp.html">Read the BTP page &rarr;</a></p></div>'
-             '<div class="panel" style="--c:var(--s4)"><h3>Governance</h3><ul><li>SU01 and PFCG are where access is built. GRC is where it is judged.</li><li>No connector, no analysis.</li></ul><p><a href="grc-iag.html">Read the GRC and IAG page &rarr;</a></p></div>')
-    body += f'</div><div class="callout" style="--c:var(--ink);--t:var(--gray)"><b>The takeaway.</b> {e(L["final"])}</div></div></section>'
+    body += f'<section><div class="wrap"><h2>Entry points: four ways in</h2><p class="sub">Same system, different front doors. Pick the door that matches your role.</p>{entries(L)}</div></section>'
+    body += f'<section><div class="wrap"><h2>{e(L["first_hour_title"])}</h2><p class="sub">Annotated starting points for a security review on Private or ECC.</p>{first_hour(L)}</div></section>'
+    body += f'<section><div class="wrap"><h2>What a security consultant is expected to deliver</h2><p class="sub">Four phases. The seven jobs, seen as a job.</p>{phases(L)}</div></section>'
+    body += f'<section><div class="wrap"><h2>How it ties to the other layers</h2>{ties(L)}</div></section>'
+    a, b = L["shared"]
+    body += (f'<section><div class="wrap"><h2>Who does what on RISE and Public Cloud</h2><p class="sub">Shared responsibility depends on the edition. The exact split depends on your contract &dagger;.</p><div class="two"><div class="box ok"><h3>SAP runs</h3><p>{e(a)}</p></div>'
+             f'<div class="box" style="background:var(--t3);border:1px solid #f2c4a8"><h3>You own</h3><p>{e(b)}</p></div></div></div></section>')
+    body += f'<section><div class="wrap"><h2>What I checked, and what is still open</h2><p class="sub">Honest edges. Confirm the open items in your own system before you present them as fact.</p>{checked_open(L)}</div></section>'
+    read = "".join(f"<li>{e(x)}</li>" for x in L["reading"])
+    body += f'<section><div class="wrap"><h2>Where to read more</h2><p class="sub">Search these titles on the SAP Help Portal, SAP Learning and GitHub. Releases differ.</p><ul>{read}</ul><div class="callout" style="--c:var(--accent);--t:var(--gray)"><b>The takeaway.</b> {e(L["final"])}</div></div></section>'
     body += prev_next("s4hana")
     page(L["file"], f'{L["kicker"]}: {L["title"]}', L["lead"], body, L["color"])
 

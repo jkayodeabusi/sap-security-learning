@@ -40,6 +40,9 @@ const CH = {
   both: { label: "CLOUD + ON-PREM", w: 1.4, fill: "E8ECF0", color: INK },
   legacy: { label: "LEGACY", w: 0.7, fill: "FBD5D5", color: "9B1C1C" },
   verify: { label: "† VERIFY", w: 0.78, fill: "FFF1C2", color: "7A4B00" },
+  ecc: { label: "ECC", w: 0.5, fill: "E8ECF0", color: INK },
+  private: { label: "PRIVATE", w: 0.72, fill: INK, color: WHITE },
+  public: { label: "PUBLIC", w: 0.66, fill: "FFD84D", color: INK },
 };
 function chipsWidth(kinds) { return kinds.reduce((a, k) => a + CH[k].w + 0.06, 0); }
 function drawChips(s, kinds, rightX, y) {
@@ -77,12 +80,12 @@ function card(s, o) {
     );
   }
 }
-function panel(s, n, question, problem, doors, iconName) {
-  const st = ST[n];
+function panel(s, n, question, problem, doors, iconName, opts = {}) {
+  const st = ST[opts.colorIdx || n], total = opts.total || 5;
   s.addShape(SH.rect, { x: 0, y: 0, w: 4.0, h: 7.5, fill: { color: st.c }, line: { color: st.c, width: 0 } });
   s.addShape(SH.ellipse, { x: 0.5, y: 0.45, w: 0.85, h: 0.85, fill: { color: WHITE }, line: { color: WHITE, width: 0 } });
   s.addImage({ path: icon(iconName || ICON[n], st.ic), x: 0.72, y: 0.67, w: 0.41, h: 0.41 });
-  s.addText(`STAGE ${n} OF 5`, { x: 0.5, y: 1.5, w: 3.2, h: 0.28, fontFace: "Calibri", fontSize: 11, bold: true, color: WHITE, charSpacing: 3, margin: 0 });
+  s.addText(opts.label || `STAGE ${n} OF 5`, { x: 0.5, y: 1.5, w: 3.2, h: 0.28, fontFace: "Calibri", fontSize: 11, bold: true, color: WHITE, charSpacing: 3, margin: 0 });
   s.addText(question, { x: 0.5, y: 1.82, w: 3.2, h: 1.35, fontFace: "Georgia", fontSize: 21, bold: true, color: WHITE, margin: 0, valign: "top" });
   s.addText("THE BUSINESS PROBLEM", { x: 0.5, y: 3.3, w: 3.2, h: 0.25, fontFace: "Calibri", fontSize: 10, bold: true, color: WHITE, charSpacing: 2, margin: 0 });
   s.addText(problem, { x: 0.5, y: 3.58, w: 3.2, h: 1.55, fontFace: "Calibri", fontSize: 12.5, color: WHITE, margin: 0, valign: "top" });
@@ -91,7 +94,7 @@ function panel(s, n, question, problem, doors, iconName) {
     doors.map((d, i) => ({ text: d, options: { bullet: { indent: 12 }, breakLine: i < doors.length - 1 } })),
     { x: 0.5, y: 5.47, w: 3.25, h: 1.3, fontFace: "Calibri", fontSize: 11.5, color: WHITE, margin: 0, valign: "top", paraSpaceAfter: 3 }
   );
-  for (let i = 1; i <= 5; i++) {
+  for (let i = 1; i <= total; i++) {
     s.addShape(SH.ellipse, {
       x: 0.5 + (i - 1) * 0.3, y: 7.1, w: 0.16, h: 0.16,
       fill: i === n ? { color: WHITE } : { color: st.c }, line: { color: WHITE, width: 1 },

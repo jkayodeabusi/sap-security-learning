@@ -305,7 +305,6 @@ const ICONS = ["user", "users", "lock", "db", "eye"];
       if (j < 4) arrow(s, x + 1.78, y + 0.43, ln[3], 0.18, 0.28);
     });
   });
-  strip(s, 0.5, 6.9, 12.3, 0.0001, "", "", INK, GRAYBG);
   s.addText("Click paths reflect the current SAP interfaces and can change between releases. Confirm in your own tenant.", { x: 0.5, y: 6.9, w: 12.3, h: 0.25, fontFace: "Calibri", fontSize: 10.5, italic: true, color: FAINT, margin: 0 });
   footer(s);
   s.addNotes("Four doors. A cloud administrator starts in the BTP cockpit, goes to the subaccount, opens Instances and Subscriptions, launches SAP HANA Cloud Central, picks the instance and uses the Actions menu to open the Cockpit or the Database Explorer. A developer takes the Business Application Studio route and delivers roles as code. An evidence script uses the HANA client: store credentials once with hdbuserstore, then run hdbsql with the key, so no passwords sit in scripts. On the S/4HANA side, DBACOCKPIT is the ABAP-side window, and under RISE you will often request access or evidence from SAP through an assisted service request. Say clearly that menu names change by release.");

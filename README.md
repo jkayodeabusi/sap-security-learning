@@ -41,7 +41,7 @@ Pages: map, S/4HANA, HANA, BTP, GRC + IAG, the diagram with its flow legend, and
 
 ```bash
 npm install
-npm run build                      # HANA and BTP decks → decks/
+npm run build                      # HANA, BTP and S/4HANA decks → decks/ (make PDFs with soffice)
 python3 src/diagrams/dfd.py        # diagram SVG → diagrams/
 python3 src/diagrams/render_png.py # diagram PNG (needs Playwright + Chromium)
 python3 src/cover/cover.py my_photo.png   # cover (you supply the photo)
@@ -60,9 +60,7 @@ PDFs are made from the PPTX with LibreOffice: `soffice --headless --convert-to p
 
 ## Known gaps
 
-- The **GRC/IAG** and **S/4HANA** deck builders were lost, so those two decks have no source here. The PPTX files are the source of truth.
-- The **S/4HANA** deck still carries the earlier headline and uses the seven-jobs layout.
-- The GRC deck does not yet include the "GRC for SAP HANA" successor note (shown † on the website).
+- The **GRC/IAG** deck builder was lost, so that deck has no full source here. The PPTX is the source of truth. Its landscape-note slide (slide 4) is added by `src/decks/add_grc_note.py`.
 - The portrait photo used on the cover is not committed. The finished cover image is.
 
 ## Not in this repository, on purpose
