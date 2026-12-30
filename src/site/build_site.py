@@ -320,12 +320,17 @@ def main():
     open(os.path.join(DOCS, ".nojekyll"), "w").close()
     import library
     library.build(sys.argv[1:])
+    import root_stubs
+    root_stubs.build()
     index_page()
     s4_page()
     pipeline_layer_page(C.HANA, "Where SAP HANA sits")
     pipeline_layer_page(C.BTP, "Three environments, not one")
     grc_page()
     diagram_page()
+    import root_stubs
+    n = len(root_stubs.build())
+    print("root redirect pages:", n)
     print("site built:", sorted(os.listdir(DOCS)))
 
 

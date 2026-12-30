@@ -58,6 +58,13 @@ PDFs are made from the PPTX with LibreOffice: `soffice --headless --convert-to p
 - Menu paths, transaction codes and tool names change between releases and editions.
 - Code-style text uses Courier New so it renders the same in every viewer.
 
+## Publishing the site
+
+The real site lives in `docs/`. GitHub Pages can serve either the repo root or `/docs`:
+
+- **Preferred:** Settings → Pages → Deploy from a branch → `main` → `/docs`.
+- **Either way works.** `python3 src/site/build_site.py` also writes small redirect pages at the repo root (`src/site/root_stubs.py`), so URLs such as `/decks/s4hana-security.html` reach the real page even when Pages serves the root.
+
 ## Known gaps
 
 - The **GRC/IAG** deck builder was lost, so that deck has no full source here. The PPTX is the source of truth. Its landscape-note slide (slide 4) is added by `src/decks/add_grc_note.py`.
